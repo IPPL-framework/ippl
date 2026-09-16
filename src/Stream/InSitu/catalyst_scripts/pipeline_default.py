@@ -349,18 +349,18 @@ for cname, ctype in _channels:
     _sources[cname] = proxy
 
     if ctype == "multimesh":
-        # Particle channel: multimesh with particles, boundingbox, transform
+        # Particle channel: multimesh with block_main, block_help, block_transform
         if options.EnableCatalystLive:
             _log(f"Creating ExtractBlock filter(s) for particle channel '{cname}' (Live view)")
             particles = ExtractBlock(
                 registrationName=f"{cname}.bunch",
                 Input=proxy,
-                Selectors=['//particles']
+                Selectors=['//main', '//block_main']
             )
             helper = ExtractBlock(
                 registrationName=f"{cname}.box",
                 Input=proxy,
-                Selectors=['//boundingbox']
+                Selectors=['//help', '//block_help']
             )
             particles.UpdatePipeline()
             helper.UpdatePipeline()
@@ -376,7 +376,7 @@ for cname, ctype in _channels:
         transform = ExtractBlock(
             registrationName=f"{cname}.transform",
             Input=proxy,
-            Selectors=['//transform']
+            Selectors=['//block_transform']
         )
         transform.UpdatePipeline()
         _filters[cname+"_transform"] = transform
