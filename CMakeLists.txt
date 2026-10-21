@@ -80,6 +80,7 @@ option(IPPL_ENABLE_SCRIPTS "Generate job script templates for some benchmarks/te
 option(IPPL_ENABLE_BENCHMARK "Enable Google Benchmark-based benchmarks" OFF)
 
 option(IPPL_ENABLE_CATALYST "Enable ParaView Catalyst" OFF)
+option(IPPL_ENABLE_OPENPMD "Enable openPMD particle and field I/O" OFF)
 set(Catalyst_DIR
     ""
     CACHE
