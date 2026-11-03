@@ -81,6 +81,7 @@ option(IPPL_ENABLE_BENCHMARK "Enable Google Benchmark-based benchmarks" OFF)
 
 option(IPPL_ENABLE_CATALYST "Enable ParaView Catalyst" OFF)
 option(IPPL_ENABLE_OPENPMD "Enable openPMD particle and field I/O" OFF)
+set(IPPL_OPENPMD_BACKENDS "HDF5" CACHE STRING "openPMD backends: HDF5;ADIOS2")
 set(Catalyst_DIR
     ""
     CACHE
