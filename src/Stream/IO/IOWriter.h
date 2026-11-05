@@ -24,6 +24,12 @@ namespace ippl {
             addAttribute(attribute.get_name(),
                          detail::io::attributeSource(attribute, std::move(metadata)));
         }
+        /** Bind an attribute under a different record name, e.g. "weighting". */
+        template <class Attribute>
+        void bind(std::string_view name, const Attribute& attribute, RecordMetadata metadata) {
+            addAttribute(std::string(name),
+                         detail::io::attributeSource(attribute, std::move(metadata)));
+        }
 
     private:
         friend class IOWriter;

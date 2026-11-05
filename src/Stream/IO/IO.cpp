@@ -29,12 +29,13 @@ namespace ippl {
         std::optional<std::uint64_t> lastStep_m;
         bool closed_m = false;
         std::string schema_m;
-        bool selected(const ParticleOutputBinding& binding, const std::string& name) const {
+        bool selected(const ParticleOutputBinding& binding, const std::string& name,
+                      const std::string& canonical) const {
             if (name == "position")
                 return true;
             if (name == "ippl_id")
                 return binding.selection_m.includesParticleIds();
-            return binding.selection_m.selects(name);
+            return binding.selection_m.selects(canonical);
         }
         std::string validate() const {
             auto out = stream();
@@ -66,19 +67,22 @@ namespace ippl {
                             species + ": unknown selected/excluded attribute " + name);
                 for (const auto& [name, identity] : names)
                     if (binding.selection_m.selects(name))
-                        require(binding.records_m.contains(name),
+                        require(std::any_of(binding.records_m.begin(), binding.records_m.end(),
+                                            [&](const auto& record) {
+                                                return record.second.name_m() == name;
+                                            }),
                                 species + ": missing binding for " + name);
                 out << "particles " << std::quoted(species) << ' '
                     << binding.selection_m.includesRankIds() << ' ';
                 for (const auto& [name, source] : binding.records_m) {
                     if (name != "position" && name != "ippl_id")
                         require(
-                            names.contains(name) && names.at(name) == source.identity_m
-                                && source.name_m() == name,
+                            names.contains(source.name_m())
+                                && names.at(source.name_m()) == source.identity_m,
                             species
                                 + ": attribute renamed, removed or belongs to another container: "
                                 + name);
-                    if (!selected(binding, name))
+                    if (!selected(binding, name, source.name_m()))
                         continue;
                     validateRecord(source, species + "_" + name);
                     require(source.size_m() == binding.count_m(),
@@ -196,7 +200,7 @@ namespace ippl {
                     data.info_m.name = name;
                     data.local_m     = binding->count_m();
                     for (const auto& [record, source] : binding->records_m)
-                        if (self.selected(*binding, record))
+                        if (self.selected(*binding, record, source.name_m()))
                             data.info_m.records.emplace(record, source.info_m);
                     schema.particles_m.push_back(std::move(data));
                 }
@@ -239,7 +243,7 @@ namespace ippl {
                     "Output schema or global field geometry changed; create a new segment");
             for (const auto& [name, binding] : self.particles_m)
                 for (const auto& [recordName, source] : binding->records_m)
-                    if (self.selected(*binding, recordName))
+                    if (self.selected(*binding, recordName, source.name_m()))
                         require(std::isfinite(source.info_m.metadata.timeOffset.constant
                                               + source.info_m.metadata.timeOffset.timestepFraction
                                                     * step.dt),
@@ -282,7 +286,7 @@ namespace ippl {
                 data.local_m      = binding->count_m();
                 data.offset_m     = offset;
                 for (const auto& [record, source] : binding->records_m)
-                    if (self.selected(*binding, record)) {
+                    if (self.selected(*binding, record, source.name_m())) {
                         data.info_m.records.emplace(record, source.info_m);
                         data.sources_m.emplace(record, source);
                     }
