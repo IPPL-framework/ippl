@@ -72,8 +72,10 @@ namespace alpine_stream {
                 auto& species = writer_m->addParticles("electrons", *this->pcontainer_m,
                                                        {.lengthUnitSI = options_m.lengthUnitSI});
                 // Kick-drift-kick leaves both R and P at the completed step's time.
+                // The record name is bound explicitly here so the output files do
+                // not depend on the container's Catalyst-facing attribute names.
                 species.bind(
-                    this->pcontainer_m->P,
+                    "velocity", this->pcontainer_m->P,
                     {{options_m.lengthUnitSI / options_m.writer.timeUnitSI, {1, 0, -1, 0, 0, 0, 0}},
                      {"x", "y", "z"}});
                 writer_m->setParticleAttributeSelection(
