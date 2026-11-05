@@ -162,10 +162,10 @@ namespace {
                                                          count);
             auto q =
                 reader.readParticleComponent<double>(step, "electrons", "charge", "", start, count);
-            auto ids  = reader.readParticleComponent<std::int64_t>(step, "electrons", "ippl_id", "",
-                                                                   start, count);
-            auto tags = reader.readParticleComponent<std::int64_t>(step, "electrons", "tag64", "",
-                                                                   start, count);
+            auto ids   = reader.readParticleComponent<std::int64_t>(step, "electrons", "id", "",
+                                                                    start, count);
+            auto tags  = reader.readParticleComponent<std::int64_t>(step, "electrons", "tag64", "",
+                                                                    start, count);
             auto ranks = reader.readParticleComponent<std::int32_t>(step, "electrons", "ippl_rank",
                                                                     "", start, count);
             auto zeros = reader.readParticleComponent<double>(step, "electrons", "positionOffset",

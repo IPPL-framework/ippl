@@ -82,8 +82,7 @@ namespace ippl {
                                        detail::io::attributeSource(particles.R, metadata));
             if constexpr (ParticleContainer::EnableIDs)
                 binding->records_m.emplace(
-                    "ippl_id",
-                    detail::io::attributeSource(particles.ID, RecordMetadata{{1.0, {}}, {}}));
+                    "id", detail::io::attributeSource(particles.ID, RecordMetadata{{1.0, {}}, {}}));
             return addParticleSource(std::move(speciesName), std::move(binding));
         }
         template <class Field>

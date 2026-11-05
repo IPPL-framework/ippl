@@ -176,7 +176,7 @@ namespace {
         EXPECT_EQ(info.name, "electrons");
         EXPECT_EQ(info.count, 5u);
         EXPECT_FALSE(info.records.contains("debug"));
-        EXPECT_FALSE(info.records.contains("ippl_id"));
+        EXPECT_FALSE(info.records.contains("id"));
         EXPECT_FALSE(info.records.contains("ippl_rank"));
         EXPECT_DOUBLE_EQ(info.records.at("velocity").metadata.timeOffset.constant, -0.05);
         const auto count = rank == 0 ? 5u : 0u;
@@ -305,7 +305,7 @@ namespace {
         EXPECT_FALSE(info.particles[1].records.contains("ippl_rank"));
         const auto offset = std::uint64_t(ippl::Comm->rank()) * 3;
         const auto ids    = input.readParticleComponent<typename Particles::index_type>(
-            0, "subset", "ippl_id", "", offset, 3);
+            0, "subset", "id", "", offset, 3);
         const auto original =
             Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), particles.ID.getView());
         const auto ranks =
@@ -343,7 +343,7 @@ namespace {
             input.open();
             const auto info = input.inspect(color).particles.at(0);
             EXPECT_EQ(info.count, std::uint64_t(size));
-            EXPECT_FALSE(info.records.contains("ippl_id"));
+            EXPECT_FALSE(info.records.contains("id"));
             const auto x =
                 input.readParticleComponent<double>(color, "electrons", "position", "x", rank, 1);
             const auto ranks = input.readParticleComponent<std::int32_t>(color, "electrons",

@@ -133,7 +133,7 @@ namespace {
             MPI_Exscan(&count, &offset, 1, MPI_UINT64_T, MPI_SUM, ippl::Comm->getCommunicator());
             if (ippl::Comm->rank() == 0)
                 offset = 0;
-            EXPECT_EQ(reader.readParticleComponent<std::int64_t>(step, "electrons", "ippl_id", "",
+            EXPECT_EQ(reader.readParticleComponent<std::int64_t>(step, "electrons", "id", "",
                                                                  offset, count),
                       values.ids);
             for (unsigned d = 0; d < axes.size(); ++d) {

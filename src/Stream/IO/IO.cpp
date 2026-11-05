@@ -33,7 +33,7 @@ namespace ippl {
                       const std::string& canonical) const {
             if (name == "position")
                 return true;
-            if (name == "ippl_id")
+            if (name == "id")
                 return binding.selection_m.includesParticleIds();
             return binding.selection_m.selects(canonical);
         }
@@ -75,7 +75,7 @@ namespace ippl {
                 out << "particles " << std::quoted(species) << ' '
                     << binding.selection_m.includesRankIds() << ' ';
                 for (const auto& [name, source] : binding.records_m) {
-                    if (name != "position" && name != "ippl_id")
+                    if (name != "position" && name != "id")
                         require(
                             names.contains(source.name_m())
                                 && names.at(source.name_m()) == source.identity_m,

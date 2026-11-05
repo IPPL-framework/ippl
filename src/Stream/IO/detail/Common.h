@@ -92,8 +92,8 @@ namespace ippl::detail::io {
         });
     }
     inline bool reserved(const std::string& name) {
-        return name == "position" || name == "positionOffset" || name == "ippl_id"
-               || name == "ippl_rank" || name == "id";
+        return name == "position" || name == "positionOffset" || name == "id"
+               || name == "ippl_rank";
     }
     inline Buffer buffer(DataType type, std::size_t count = 0) {
         switch (type) {

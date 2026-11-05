@@ -96,7 +96,7 @@ namespace ippl::detail::io {
                                  unsigned component) {
             if (record == "position")
                 return std::array<std::string, 3>{"x", "y", "z"}.at(component);
-            if (record == "ippl_id")
+            if (record == "id")
                 return "id";
             if (record == "ippl_rank")
                 return "rank";
