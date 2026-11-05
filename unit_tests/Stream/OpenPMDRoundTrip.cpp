@@ -6,9 +6,9 @@
 // chunk writes and MPI collectives. IPPL_TEST_BP5 selects BP5; otherwise the suite uses HDF5.
 //
 
-#include <cstdlib>
 #include "Ippl.h"
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -107,8 +107,8 @@ namespace {
         writer.close();
         ippl::IOReader reader(settings.directory, comm);
         reader.open();
-        const auto values = reader.readParticleComponent<T>(
-            1, "sample", "value", "", 0, particles.getLocalNum());
+        const auto values =
+            reader.readParticleComponent<T>(1, "sample", "value", "", 0, particles.getLocalNum());
         EXPECT_EQ(values.size(), particles.getLocalNum());
         for (const auto stored : values)
             EXPECT_EQ(stored, value) << name;
@@ -129,11 +129,11 @@ namespace {
         ippl::IOOptions options() const {
             // Three doubles fit: forces repeated bounded chunks in the small arrays.
             ippl::IOOptions settings;
-            settings.directory = path_m;
+            settings.directory       = path_m;
             settings.openPMD.backend = std::getenv("IPPL_TEST_BP5") ? ippl::OpenPMDBackend::BP5
-                                                                  : ippl::OpenPMDBackend::HDF5;
-            settings.timeUnitSI = 2.0;
-            settings.stagingBytes = 72;
+                                                                    : ippl::OpenPMDBackend::HDF5;
+            settings.timeUnitSI      = 2.0;
+            settings.stagingBytes    = 72;
             return settings;
         }
         MPI_Comm communicator() const { return ippl::Comm->getCommunicator(); }
@@ -262,9 +262,12 @@ namespace {
             }
         input.close();
         // Inspect with the backend directly, independently of IPPL's reader.
-        ::openPMD::Series raw((path_m / (options().openPMD.backend == ippl::OpenPMDBackend::BP5
-            ? "data_%T.bp5" : "data_%T.h5")).string(), ::openPMD::Access::READ_ONLY,
-                              communicator());
+        ::openPMD::Series raw(
+            (path_m
+             / (options().openPMD.backend == ippl::OpenPMDBackend::BP5 ? "data_%T.bp5"
+                                                                       : "data_%T.h5"))
+                .string(),
+            ::openPMD::Access::READ_ONLY, communicator());
         auto component = raw.iterations[4].meshes["rho"][::openPMD::RecordComponent::SCALAR];
         EXPECT_EQ(component.getExtent(), (::openPMD::Extent{7, 5}));
         EXPECT_DOUBLE_EQ(component.unitSI(), 4.0);
@@ -371,7 +374,7 @@ namespace {
     TEST_F(OpenPMDTest, RejectUnknownBackend) {
         Layout layout;
         ippl::ParticleBase<Layout> particles(layout);
-        auto settings    = options();
+        auto settings            = options();
         settings.openPMD.backend = static_cast<ippl::OpenPMDBackend>(99);
         ippl::IOWriter output(settings, communicator());
         output.addParticles("electrons", particles, {.lengthUnitSI = 1.0});
@@ -400,9 +403,9 @@ namespace {
         if (!ippl::Comm->rank())
             std::filesystem::create_directories(path_m);
         ippl::Comm->barrier();
-        for (const auto& descriptor : {"IPPL_OPENPMD 3 BP5 data_%T.bp5",
-                                      "IPPL_OPENPMD 2 BP5 ../data_%T.bp5",
-                                      "IPPL_OPENPMD 1 data_%T.h5 extra"}) {
+        for (const auto& descriptor :
+             {"IPPL_OPENPMD 3 BP5 data_%T.bp5", "IPPL_OPENPMD 2 BP5 ../data_%T.bp5",
+              "IPPL_OPENPMD 1 data_%T.h5 extra"}) {
             if (!ippl::Comm->rank())
                 std::ofstream(path_m / "ippl-series.txt") << descriptor;
             ippl::Comm->barrier();
@@ -414,17 +417,19 @@ namespace {
     // Reject configuration that conflicts with the selected backend or synchronous BP5 output
     // before creating an output directory.
     TEST_F(OpenPMDTest, RejectConflictingConfigurationBeforeCreation) {
-        const std::vector<std::string> configs = options().openPMD.backend == ippl::OpenPMDBackend::BP5
-            ? std::vector<std::string>{R"({"backend":"hdf5"})",
-                  R"({"adios2":{"engine":{"type":"sst"}}})",
-                  R"({"adios2":{"engine":{"parameters":{"AsyncWrite":"On"}}}})",
-                  R"({"adios2":{"engine":{"preferred_flush_target":"buffer"}}})",
-                  R"({"adios2":{"engine":{"access_mode":"append"}}})"}
-            : std::vector<std::string>{R"({"backend":"adios2"})"};
+        const std::vector<std::string> configs =
+            options().openPMD.backend == ippl::OpenPMDBackend::BP5
+                ? std::vector<
+                      std::string>{R"({"backend":"hdf5"})",
+                                   R"({"adios2":{"engine":{"type":"sst"}}})",
+                                   R"({"adios2":{"engine":{"parameters":{"AsyncWrite":"On"}}}})",
+                                   R"({"adios2":{"engine":{"preferred_flush_target":"buffer"}}})",
+                                   R"({"adios2":{"engine":{"access_mode":"append"}}})"}
+                : std::vector<std::string>{R"({"backend":"adios2"})"};
         for (const auto& config : configs) {
             Layout layout;
             ippl::ParticleBase<Layout> particles(layout);
-            auto settings = options();
+            auto settings                  = options();
             settings.openPMD.backendConfig = config;
             ippl::IOWriter writer(settings, communicator());
             writer.addParticles("electrons", particles, {.lengthUnitSI = 1.0});
