@@ -33,6 +33,10 @@ namespace alpine_stream {
         bool solve          = true;
         OutputKind kind     = OutputKind::Particles;
         double lengthUnitSI = 1.0;
+        // Collective-IO selection for the HDF5-based backends; empty selects
+        // each backend's default.  Values: all|data|metadata|none, choosing
+        // whether dataset data and/or HDF5 metadata are written collectively.
+        std::string collective;
         ippl::IOOptions writer{.directory = "openpmd", .openPMD = {}, .h5hut = {}};
     };
 

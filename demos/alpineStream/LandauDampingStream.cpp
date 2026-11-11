@@ -14,8 +14,8 @@ namespace {
         std::cout
             << "LandauDampingStream nx ny nz totalParticles steps solver lbThreshold LeapFrog\n"
                "  [preconditioner arguments] [--output-dir PATH] [--io-backend "
-               "openpmd-hdf5|openpmd-bp5|h5hut] [--no-output] [--no-solve]\n"
-               "  [--output-kind particles|fields] [--staging-mib 64] "
+               "openpmd-hdf5|openpmd-bp5|h5hut] [--collective all|data|metadata|none]\n"
+               "  [--no-output] [--no-solve] [--output-kind particles|fields] [--staging-mib 64] "
                "[--length-unit-si 1] [--time-unit-si 1] [IPPL options]\n"
                "Writes particles (positions, velocities, IDs) or fields after every timestep.\n"
                "--no-solve skips the field solve and particle push in every step (IO-only\n"
@@ -23,6 +23,11 @@ namespace {
                "solver 'none' selects a lean IO benchmark initialization: particles only, no\n"
                "  field solver, load balancing or initial solves (implies --no-solve).\n"
                "totalParticles is a global count, not particles per cell.\n"
+               "--collective selects which HDF5 operations use collective transfer on the\n"
+               "  HDF5-based backends: 'data' = dataset writes, 'metadata' = metadata\n"
+               "  reads/writes, 'all' = both, 'none' = neither (all independent).\n"
+               "  The same selection can be made at run time with the env var\n"
+               "  IPPL_STREAM_COLLECTIVE (default: all); --collective takes precedence.\n"
                "For PCG, supply a preconditioner such as jacobi after LeapFrog.\n"
                "Output path: CLI > IPPL_IO_OUTPUT_DIR > IPPL_OPENPMD_OUTPUT_DIR > openpmd.\n"
                "openPMD/HDF5 is the default; H5hut must be enabled at build time. PATH must not "
@@ -120,7 +125,12 @@ int main(int argc, char* argv[]) {
                 options.enabled = false;
             else if (token == "--no-solve")
                 options.solve = false;
-            else if (token == "--staging-mib") {
+            else if (token == "--collective") {
+                const auto mode = next();
+                if (mode != "all" && mode != "data" && mode != "metadata" && mode != "none")
+                    throw IpplException(TestName, "collective must be all, data, metadata or none");
+                options.collective = mode;
+            } else if (token == "--staging-mib") {
                 const auto mib            = integer<std::size_t>(next(), "staging-mib");
                 constexpr std::size_t MIB = 1024 * 1024;
                 if (mib > std::numeric_limits<std::size_t>::max() / MIB)
@@ -145,6 +155,46 @@ int main(int argc, char* argv[]) {
                 std::cerr << TestName
                           << ": solver none: lean IO benchmark initialization "
                              "(field solver, load balancing and initial solves skipped)\n";
+        }
+
+        // Collective-IO selection. HDF5 has independent switches for dataset
+        // data (dxpl transfer mode) and for metadata reads/writes (file access
+        // properties). Precedence: --collective > IPPL_STREAM_COLLECTIVE env
+        // var > backend defaults (openPMD/HDF5: collective data + collective
+        // metadata; H5hut: collective data + collective metadata when the
+        // H5hut build supports it). For openPMD/HDF5, the data mode goes into
+        // the backend JSON and the metadata mode via
+        // OPENPMD_HDF5_COLLECTIVE_METADATA (openPMD 0.17 reads the latter
+        // only from the environment, before the Series is created); H5hut
+        // exposes both through its file properties.
+        std::string collective = options.collective;
+        if (collective.empty()) {
+            if (const char* env = std::getenv("IPPL_STREAM_COLLECTIVE"); env && *env)
+                collective = env;
+        }
+        if (!collective.empty()) {
+            if (collective != "all" && collective != "data" && collective != "metadata"
+                && collective != "none")
+                throw IpplException(TestName,
+                                    "IPPL_STREAM_COLLECTIVE must be all, data, "
+                                    "metadata or none");
+            const bool collectiveData = collective == "all" || collective == "data";
+            const bool collectiveMeta = collective == "all" || collective == "metadata";
+            if (options.writer.backend == ippl::IOBackend::OpenPMD
+                && options.writer.openPMD.backend == ippl::OpenPMDBackend::HDF5) {
+                options.writer.openPMD.backendConfig =
+                    std::string(R"({"hdf5":{"independent_stores":)")
+                    + (collectiveData ? "false" : "true") + "}}";
+                setenv("OPENPMD_HDF5_COLLECTIVE_METADATA", collectiveMeta ? "ON" : "OFF", 1);
+            } else if (options.writer.backend == ippl::IOBackend::H5hut) {
+                options.writer.h5hut.transferMode       = collectiveData
+                                                              ? ippl::H5hutTransferMode::Collective
+                                                              : ippl::H5hutTransferMode::Independent;
+                options.writer.h5hut.collectiveMetadata = collectiveMeta;
+            } else if (ippl::Comm->rank() == 0)
+                std::cerr << TestName
+                          << ": warning: collective mode ignored for the "
+                             "selected backend\n";
         }
 
         const auto total        = IpplTimings::getTimer("total");

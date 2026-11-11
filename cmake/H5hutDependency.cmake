@@ -56,6 +56,11 @@ return H5SetPropFileMPIOCollective(p, &comm) + H5CloseProp(p); }" IPPL_H5HUT_MPI
     if(NOT IPPL_H5HUT_MPI_API)
       message(FATAL_ERROR "H5hut does not provide the required parallel 2.0 API")
     endif()
+    unset(IPPL_H5HUT_COLL_METADATA CACHE)
+    check_c_source_compiles("#include <H5hut.h>
+int main(void) { h5_prop_t p = H5CreateFileProp();
+return H5SetPropFileCollMetadata(p, 1) + H5CloseProp(p); }" IPPL_H5HUT_COLL_METADATA)
+    set(IPPL_H5HUT_COLL_METADATA "${IPPL_H5HUT_COLL_METADATA}" PARENT_SCOPE)
     set(IPPL_H5HUT_PACKAGE_HINT "${H5hut_DIR}" PARENT_SCOPE)
     # Installed IPPL repeats header/library discovery when no config package is available.
     if(NOT H5hut_DIR OR H5hut_DIR MATCHES "NOTFOUND$")
@@ -85,6 +90,7 @@ return H5SetPropFileMPIOCollective(p, &comm) + H5CloseProp(p); }" IPPL_H5HUT_MPI
     FetchContent_MakeAvailable(h5hut)
   endif()
   add_library(H5hut::H5hut ALIAS H5hut)
+  set(IPPL_H5HUT_COLL_METADATA TRUE PARENT_SCOPE)
   # Normalize upstream's unqualified link names for both build/install exports.
   set_property(TARGET H5hut PROPERTY LINK_LIBRARIES "${IPPL_IO_HDF5_TARGET};MPI::MPI_C")
   set_property(TARGET H5hut PROPERTY INTERFACE_LINK_LIBRARIES "${IPPL_IO_HDF5_TARGET};MPI::MPI_C")

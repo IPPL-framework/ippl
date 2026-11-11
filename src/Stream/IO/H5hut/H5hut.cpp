@@ -1,6 +1,7 @@
 #include <H5hut.h>
 #include <charconv>
 #include <fstream>
+#include <iostream>
 
 #include "Stream/IO/H5hut/Metadata.h"
 
@@ -29,7 +30,8 @@ namespace ippl::detail::io {
             h5_file_t handle_m = 0;
             const Session& session_m;
             File(const std::filesystem::path& path, bool write, const Session& session,
-                 H5hutTransferMode mode = H5hutTransferMode::Collective)
+                 H5hutTransferMode mode  = H5hutTransferMode::Collective,
+                 bool collectiveMetadata = false)
                 : session_m(session) {
                 h5_prop_t properties = H5CreateFileProp();
                 MPI_Comm comm        = session.comm_m;
@@ -47,6 +49,12 @@ namespace ippl::detail::io {
                                   ? H5SetPropFileMPIOCollective(properties, &comm)
                                   : H5SetPropFileMPIOIndependent(properties, &comm),
                               "MPI file properties");
+#if IPPL_H5HUT_HAVE_COLL_METADATA
+                        check(H5SetPropFileCollMetadata(properties, collectiveMetadata ? 1 : 0),
+                              "collective metadata property");
+#else
+                        (void)collectiveMetadata;
+#endif
                     });
                     handle_m =
                         H5OpenFile(path.c_str(), write ? H5_O_WRONLY : H5_O_RDONLY, properties);
@@ -219,6 +227,12 @@ namespace ippl::detail::io {
                 require(options.h5hut.transferMode == H5hutTransferMode::Collective
                             || options.h5hut.transferMode == H5hutTransferMode::Independent,
                         "Invalid H5hut transfer mode");
+#if !IPPL_H5HUT_HAVE_COLL_METADATA
+                if (options.h5hut.collectiveMetadata && session.rank_m == 0)
+                    std::cerr << "H5hut: collective metadata requested but this H5hut "
+                                 "lacks H5SetPropFileCollMetadata; using independent "
+                                 "metadata\n";
+#endif
             }
             void validate(const Snapshot& snapshot) const override {
                 require(snapshot.step_m.step <= INT64_MAX, "H5hut step exceeds int64 range");
@@ -248,9 +262,13 @@ namespace ippl::detail::io {
                         return;
                     writeText(options_m.directory / "ippl-series.txt", "IPPL_IO 1 H5HUT\n");
                     writeText(options_m.directory / "ippl-backend.json",
-                              options_m.h5hut.transferMode == H5hutTransferMode::Collective
-                                  ? "{\"backend\":\"h5hut\",\"transferMode\":\"collective\"}\n"
-                                  : "{\"backend\":\"h5hut\",\"transferMode\":\"independent\"}\n");
+                              std::string("{\"backend\":\"h5hut\",\"transferMode\":")
+                                  + (options_m.h5hut.transferMode == H5hutTransferMode::Collective
+                                         ? "\"collective\""
+                                         : "\"independent\"")
+                                  + ",\"collectiveMetadata\":"
+                                  + (options_m.h5hut.collectiveMetadata ? "true" : "false")
+                                  + "}\n");
                 });
             }
             void write(const Snapshot& snapshot) override {
@@ -258,7 +276,8 @@ namespace ippl::detail::io {
                 const auto step = snapshot.step_m.step;
                 for (const auto& particle : snapshot.particles_m) {
                     File file(particlePath(options_m.directory, particle.info_m.name, step), true,
-                              session_m, options_m.h5hut.transferMode);
+                              session_m, options_m.h5hut.transferMode,
+                              options_m.h5hut.collectiveMetadata);
                     file.step(step);
                     writeMetadata(file, snapshot, options_m.timeUnitSI, text);
                     collective(session_m, [&] {
@@ -303,7 +322,8 @@ namespace ippl::detail::io {
                         if (active.comm_m == MPI_COMM_NULL)
                             return;
                         File file(fieldPath(options_m.directory, field.info_m.name, step), true,
-                                  active, options_m.h5hut.transferMode);
+                                  active, options_m.h5hut.transferMode,
+                                  options_m.h5hut.collectiveMetadata);
                         file.step(step);
                         writeMetadata(file, snapshot, options_m.timeUnitSI, text);
                         collective(active, [&] {

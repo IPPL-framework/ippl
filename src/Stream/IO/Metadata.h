@@ -29,6 +29,13 @@ namespace ippl {
     };
     struct H5hutSettings {
         H5hutTransferMode transferMode = H5hutTransferMode::Collective;
+        // Collective metadata operations (H5Pset_all_coll_metadata_ops /
+        // H5Pset_coll_metadata_write); requires an H5hut built with the
+        // H5SetPropFileCollMetadata API and HDF5 >= 1.10.  Default 'true'
+        // mirrors openPMD's collective-metadata default; builds against
+        // H5hut versions without the API fall back to independent metadata
+        // with a warning.
+        bool collectiveMetadata = true;
     };
     struct IOOptions {
         std::filesystem::path directory;
