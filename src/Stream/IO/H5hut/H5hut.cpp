@@ -1,5 +1,8 @@
 #include <H5hut.h>
+#include <cctype>
 #include <charconv>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 
@@ -10,6 +13,44 @@ namespace ippl::detail::io {
         using namespace h5hut;
         void check(h5_err_t result, const char* operation) {
             require(result >= 0, std::string("H5hut failed: ") + operation);
+        }
+        /*!
+         * File-raw-data alignment in bytes from H5HUT_FILE_ALIGN (decimal
+         * or with k/m/g suffix, case-insensitive; 0 or unset = HDF5
+         * default).  Aligning dataset starts to the Lustre stripe size
+         * keeps every step's writes stripe-aligned, which matters for
+         * collective MPI-IO throughput at scale.
+         */
+        unsigned long long fileAlignBytes() {
+            const char* value = std::getenv("H5HUT_FILE_ALIGN");
+            if (!value || !*value) {
+                return 0;
+            }
+            unsigned long long bytes = 0;
+            const char* first        = value;
+            const char* last         = value + std::strlen(value);
+            auto [ptr, ec]           = std::from_chars(first, last, bytes);
+            if (ec != std::errc()) {
+                return 0;
+            }
+            if (ptr != last && (last - ptr == 1)) {
+                switch (std::tolower(*ptr)) {
+                    case 'k':
+                        bytes *= 1024ull;
+                        break;
+                    case 'm':
+                        bytes *= 1024ull * 1024ull;
+                        break;
+                    case 'g':
+                        bytes *= 1024ull * 1024ull * 1024ull;
+                        break;
+                    default:
+                        return 0;
+                }
+            } else if (ptr != last) {
+                return 0;
+            }
+            return bytes;
         }
         h5_int64_t nativeType(DataType type) {
             switch (type) {
@@ -55,6 +96,11 @@ namespace ippl::detail::io {
 #else
                         (void)collectiveMetadata;
 #endif
+                        if (const unsigned long long alignBytes = fileAlignBytes();
+                            alignBytes > 0) {
+                            check(H5SetPropFileAlign(properties, alignBytes),
+                                  "file alignment property");
+                        }
                     });
                     handle_m =
                         H5OpenFile(path.c_str(), write ? H5_O_WRONLY : H5_O_RDONLY, properties);
