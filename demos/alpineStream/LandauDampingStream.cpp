@@ -14,10 +14,14 @@ namespace {
         std::cout
             << "LandauDampingStream nx ny nz totalParticles steps solver lbThreshold LeapFrog\n"
                "  [preconditioner arguments] [--output-dir PATH] [--io-backend "
-               "openpmd-hdf5|openpmd-bp5|h5hut] [--no-output]\n"
-               "  [--output-kind particles|fields] [--staging-mib 64] [--length-unit-si 1] "
-               "[--time-unit-si 1] [IPPL options]\n"
+               "openpmd-hdf5|openpmd-bp5|h5hut] [--no-output] [--no-solve]\n"
+               "  [--output-kind particles|fields] [--staging-mib 64] "
+               "[--length-unit-si 1] [--time-unit-si 1] [IPPL options]\n"
                "Writes particles (positions, velocities, IDs) or fields after every timestep.\n"
+               "--no-solve skips the field solve and particle push in every step (IO-only\n"
+               "  benchmark mode); time still advances, initialization is unchanged.\n"
+               "solver 'none' selects a lean IO benchmark initialization: particles only, no\n"
+               "  field solver, load balancing or initial solves (implies --no-solve).\n"
                "totalParticles is a global count, not particles per cell.\n"
                "For PCG, supply a preconditioner such as jacobi after LeapFrog.\n"
                "Output path: CLI > IPPL_IO_OUTPUT_DIR > IPPL_OPENPMD_OUTPUT_DIR > openpmd.\n"
@@ -114,6 +118,8 @@ int main(int argc, char* argv[]) {
                     throw IpplException(TestName, "output-kind must be particles or fields");
             } else if (token == "--no-output")
                 options.enabled = false;
+            else if (token == "--no-solve")
+                options.solve = false;
             else if (token == "--staging-mib") {
                 const auto mib            = integer<std::size_t>(next(), "staging-mib");
                 constexpr std::size_t MIB = 1024 * 1024;
@@ -129,6 +135,16 @@ int main(int argc, char* argv[]) {
                 (void)next();  // already handled by ippl::initialize
             else
                 throw IpplException(TestName, "Unknown argument: " + token);
+        }
+
+        // solver "none" is the IO-benchmark mode: lean initialization without
+        // field solver or physics; the per-step solve must be off as well.
+        if (solver == "none") {
+            options.solve = false;
+            if (ippl::Comm->rank() == 0)
+                std::cerr << TestName
+                          << ": solver none: lean IO benchmark initialization "
+                             "(field solver, load balancing and initial solves skipped)\n";
         }
 
         const auto total        = IpplTimings::getTimer("total");

@@ -1,6 +1,7 @@
 #ifndef IPPL_LANDAU_DAMPING_STREAM_MANAGER_H
 #define IPPL_LANDAU_DAMPING_STREAM_MANAGER_H
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -8,6 +9,7 @@
 #include <iomanip>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <type_traits>
 
 #include "Manager/datatypes.h"
@@ -23,7 +25,12 @@ namespace alpine_stream {
         Fields
     };
     struct OutputOptions {
-        bool enabled        = true;
+        bool enabled = true;
+        // Physics switch: false skips the field solve and particle push in
+        // every step (IO-only benchmark mode); time still advances and all
+        // output happens unchanged.  Initialization (particles, grid,
+        // solver setup) is unaffected.
+        bool solve          = true;
         OutputKind kind     = OutputKind::Particles;
         double lengthUnitSI = 1.0;
         ippl::IOOptions writer{.directory = "openpmd", .openPMD = {}, .h5hut = {}};
@@ -54,8 +61,76 @@ namespace alpine_stream {
                 throw IpplException("LandauDampingStream", "Invalid units or particle count");
         }
 
+        // Minimal initialization for solver "none" (IO benchmark mode):
+        // domain, containers and particles only. No field solver, no FFT
+        // planning, no load balancing, no warmup/initial solves and no
+        // energy diagnostics -- none of these affect the IO path in
+        // --no-solve runs, so they are pure init-time dead weight here.
+        void pre_runIOBenchmark() {
+            const double pi = Kokkos::numbers::pi_v<double>;
+            for (unsigned i = 0; i < DIM; ++i)
+                this->domain_m[i] = ippl::Index(this->nr_m[i]);
+            this->decomp_m.fill(true);
+            this->kw_m     = 0.5;
+            this->alpha_m  = 0.05;
+            this->rmin_m   = 0.0;
+            this->rmax_m   = 2 * pi / this->kw_m;
+            this->hr_m     = this->rmax_m / this->nr_m;
+            this->Q_m      = std::reduce(this->rmax_m.begin(), this->rmax_m.end(), -1.,
+                                         std::multiplies<double>());
+            this->origin_m = this->rmin_m;
+            this->dt_m =
+                std::min(.05, 0.5 * *std::min_element(this->hr_m.begin(), this->hr_m.end()));
+            this->it_m            = 0;
+            this->time_m          = 0.0;
+            this->isAllPeriodic_m = true;
+
+            this->setFieldContainer(std::make_shared<FieldContainer_t>(
+                this->hr_m, this->rmin_m, this->rmax_m, this->decomp_m, this->domain_m,
+                this->origin_m, this->isAllPeriodic_m));
+            this->fcontainer_m->initializeFields("none");
+            this->setParticleContainer(std::make_shared<ParticleContainer_t>(
+                this->fcontainer_m->getMesh(), this->fcontainer_m->getFL(), false));
+
+            // Uniform random particles with unit-scale random velocities
+            // (driftParticles advances R by P*dt every step so each step
+            // writes fresh bytes); remainder spread over the first ranks:
+            // placement does not matter for the IO payload, only the
+            // per-rank counts do.
+            static IpplTimings::TimerRef particleCreation =
+                IpplTimings::getTimer("particlesCreation");
+            IpplTimings::startTimer(particleCreation);
+            const int ranks           = ippl::Comm->size();
+            const int rank            = ippl::Comm->rank();
+            const size_type perRank   = this->totalP_m / static_cast<size_type>(ranks);
+            const size_type remainder = this->totalP_m % static_cast<size_type>(ranks);
+            const size_type localP = perRank + (static_cast<size_type>(rank) < remainder ? 1 : 0);
+            this->pcontainer_m->create(localP);
+
+            auto R            = this->pcontainer_m->R.getView();
+            const auto rmin   = this->rmin_m;
+            const auto extent = this->rmax_m - this->rmin_m;
+            Kokkos::Random_XorShift64_Pool<> randPool(static_cast<size_type>(42 + 100 * rank));
+            auto P = this->pcontainer_m->P.getView();
+            Kokkos::parallel_for(
+                localP, KOKKOS_LAMBDA(const size_type i) {
+                    auto gen = randPool.get_state();
+                    for (unsigned d = 0; d < DIM; ++d) {
+                        R(i)[d] = rmin[d] + extent[d] * gen.drand();
+                        P(i)[d] = 2.0 * gen.drand() - 1.0;
+                    }
+                    randPool.free_state(gen);
+                });
+            Kokkos::fence();
+            ippl::Comm->barrier();
+            IpplTimings::stopTimer(particleCreation);
+        }
+
         void pre_run() override {
-            LandauWithIds::pre_run();
+            if (this->solver_m == "none")
+                pre_runIOBenchmark();
+            else
+                LandauWithIds::pre_run();
             if (!options_m.enabled)
                 return;
 
@@ -105,9 +180,47 @@ namespace alpine_stream {
         void advance() override {
             Kokkos::fence("Landau advance start");
             IpplTimings::startTimer(advanceTimer_m);
-            LandauWithIds::advance();
+            // IO-only mode keeps the timer running (the summary indexes the
+            // per-step timer measurements); it skips the physics but drifts
+            // the particles so every step writes fresh bytes.
+            if (options_m.solve)
+                LandauWithIds::advance();
+            else
+                driftParticles();
             Kokkos::fence("Landau advance end");
             IpplTimings::stopTimer(advanceTimer_m);
+        }
+
+        // IO-only runs must not rewrite byte-identical data every step:
+        // frozen particles let the pack/staging path ride in caches and the
+        // filesystem see no new dirty pages. Apply the LeapFrog drift (no
+        // field: P stays constant), wrapping positions into the periodic
+        // domain, so each step's output depends on the step number.
+        void driftParticles() {
+            auto R                 = this->pcontainer_m->R.getView();
+            auto P                 = this->pcontainer_m->P.getView();
+            const auto rmin        = this->rmin_m;
+            const auto extent      = this->rmax_m - this->rmin_m;
+            const double dt        = this->dt_m;
+            const size_type localP = this->pcontainer_m->getLocalNum();
+            Kokkos::parallel_for(
+                localP, KOKKOS_LAMBDA(const size_type i) {
+                    for (unsigned d = 0; d < DIM; ++d) {
+                        double x = R(i)[d] + P(i)[d] * dt - rmin[d];
+                        x        = Kokkos::fmod(x, extent[d]);
+                        if (x < 0)
+                            x += extent[d];
+                        R(i)[d] = rmin[d] + x;
+                    }
+                });
+            Kokkos::fence("Landau IO-only drift end");
+        }
+
+        void dump() override {
+            // IO-only mode skips the per-step energy diagnostics; the base
+            // post_step still updates time and iteration for the output.
+            if (options_m.solve)
+                LandauWithIds::dump();
         }
 
         void post_step() override {
@@ -124,6 +237,9 @@ namespace alpine_stream {
             }
             Kokkos::fence("Landau timestep end");
             IpplTimings::stopTimer(stepTimer_m);
+            // Persist this step's row immediately so a run killed by a
+            // timeout still leaves one summary row per completed step.
+            appendSummaryRow();
         }
 
         void closeOutput() {
@@ -166,45 +282,11 @@ namespace alpine_stream {
             MPI_Bcast(&failed, 1, MPI_INT, 0, ippl::Comm->getCommunicator());
             if (failed)
                 throw IpplException("LandauDampingStream", "Cannot open timing summary " + path);
-            if (rank == 0) {
-                output << "step,time,dt,ranks,nx,ny,nz,particles,io_enabled,io_backend,output_kind,"
-                          "payload_bytes,"
-                          "advance_max_s,io_sync_max_s,io_write_min_s,io_write_mean_s,"
-                          "io_write_max_s,step_max_s,payload_GiB_per_s\n";
-                output << std::setprecision(17);
-            }
-            const auto& advance = IpplTimings::getMeasurements(advanceTimer_m);
-            const auto& sync    = IpplTimings::getMeasurements(syncTimer_m);
-            const auto& write   = IpplTimings::getMeasurements(writeTimer_m);
-            const auto& step    = IpplTimings::getMeasurements(stepTimer_m);
-            const auto bytes    = outputBytes();
-            double time         = 0;
-            for (std::size_t i = 0; i < step.size(); ++i) {
-                time += this->dt_m;
-                std::array<double, 4> local{advance.at(i), options_m.enabled ? sync.at(i) : 0,
-                                            options_m.enabled ? write.at(i) : 0, step.at(i)};
-                std::array<double, 4> minimum{}, maximum{}, sum{};
-                const auto comm = ippl::Comm->getCommunicator();
-                MPI_Reduce(local.data(), minimum.data(), 4, MPI_DOUBLE, MPI_MIN, 0, comm);
-                MPI_Reduce(local.data(), maximum.data(), 4, MPI_DOUBLE, MPI_MAX, 0, comm);
-                MPI_Reduce(local.data(), sum.data(), 4, MPI_DOUBLE, MPI_SUM, 0, comm);
-                if (rank == 0) {
-                    const double throughput =
-                        maximum[2] > 0 ? bytes / 1073741824.0 / maximum[2] : 0;
-                    output << i + 1 << ',' << time << ',' << this->dt_m << ',' << ranks << ','
-                           << this->nr_m[0] << ',' << this->nr_m[1] << ',' << this->nr_m[2] << ','
-                           << this->totalP_m << ',' << options_m.enabled << ','
-                           << (options_m.writer.backend == ippl::IOBackend::H5hut ? "h5hut"
-                               : options_m.writer.openPMD.backend == ippl::OpenPMDBackend::BP5
-                                   ? "bp5"
-                                   : "hdf5")
-                           << ','
-                           << (options_m.kind == OutputKind::Particles ? "particles" : "fields")
-                           << ',' << bytes << ',' << maximum[0] << ',' << maximum[1] << ','
-                           << minimum[2] << ',' << sum[2] / ranks << ',' << maximum[2] << ','
-                           << maximum[3] << ',' << throughput << '\n';
-                }
-            }
+            if (rank == 0)
+                output << summaryHeader() << std::setprecision(17);
+            const auto& step = IpplTimings::getMeasurements(stepTimer_m);
+            for (std::size_t i = 0; i < step.size(); ++i)
+                writeSummaryRow(output, i);
             if (rank == 0) {
                 output.close();
                 failed = !output;
@@ -214,7 +296,69 @@ namespace alpine_stream {
                 throw IpplException("LandauDampingStream", "Cannot write timing summary " + path);
         }
 
+        // Append the row for the most recently completed step to the summary
+        // file. Called from post_step() so runs killed by a timeout still
+        // leave one CSV row per finished step. Collective reductions run
+        // outside the step timers; rank 0 appends and flushes immediately.
+        void appendSummaryRow(const std::string& path = "io_summary.csv") const {
+            const int rank = ippl::Comm->rank();
+            std::ofstream output;
+            if (rank == 0) {
+                output.open(path, std::ios::app);
+                if (output) {
+                    output.seekp(0, std::ios::end);
+                    if (output.tellp() == 0)
+                        output << summaryHeader() << std::setprecision(17);
+                }
+            }
+            const auto& step = IpplTimings::getMeasurements(stepTimer_m);
+            writeSummaryRow(output, step.size() - 1);
+            if (rank == 0)
+                output.flush();
+        }
+
     private:
+        static const char* summaryHeader() {
+            return "step,time,dt,ranks,nx,ny,nz,particles,io_enabled,solve_enabled,"
+                   "io_backend,output_kind,"
+                   "payload_bytes,"
+                   "advance_max_s,io_sync_max_s,io_write_min_s,io_write_mean_s,"
+                   "io_write_max_s,step_max_s,payload_GiB_per_s\n";
+        }
+
+        // Reduce one step's timers across all ranks (collective: every rank
+        // must call this) and, on rank 0, append the CSV row to ``output``.
+        void writeSummaryRow(std::ofstream& output, std::size_t i) const {
+            const int rank      = ippl::Comm->rank();
+            const int ranks     = ippl::Comm->size();
+            const auto& advance = IpplTimings::getMeasurements(advanceTimer_m);
+            const auto& sync    = IpplTimings::getMeasurements(syncTimer_m);
+            const auto& write   = IpplTimings::getMeasurements(writeTimer_m);
+            const auto& step    = IpplTimings::getMeasurements(stepTimer_m);
+            const auto bytes    = outputBytes();
+            std::array<double, 4> local{advance.at(i), options_m.enabled ? sync.at(i) : 0,
+                                        options_m.enabled ? write.at(i) : 0, step.at(i)};
+            std::array<double, 4> minimum{}, maximum{}, sum{};
+            const auto comm = ippl::Comm->getCommunicator();
+            MPI_Reduce(local.data(), minimum.data(), 4, MPI_DOUBLE, MPI_MIN, 0, comm);
+            MPI_Reduce(local.data(), maximum.data(), 4, MPI_DOUBLE, MPI_MAX, 0, comm);
+            MPI_Reduce(local.data(), sum.data(), 4, MPI_DOUBLE, MPI_SUM, 0, comm);
+            if (rank == 0) {
+                const double time       = (i + 1) * this->dt_m;
+                const double throughput = maximum[2] > 0 ? bytes / 1073741824.0 / maximum[2] : 0;
+                output << i + 1 << ',' << time << ',' << this->dt_m << ',' << ranks << ','
+                       << this->nr_m[0] << ',' << this->nr_m[1] << ',' << this->nr_m[2] << ','
+                       << this->totalP_m << ',' << options_m.enabled << ','
+                       << (options_m.solve ? 1 : 0) << ','
+                       << (options_m.writer.backend == ippl::IOBackend::H5hut              ? "h5hut"
+                           : options_m.writer.openPMD.backend == ippl::OpenPMDBackend::BP5 ? "bp5"
+                                                                                           : "hdf5")
+                       << ',' << (options_m.kind == OutputKind::Particles ? "particles" : "fields")
+                       << ',' << bytes << ',' << maximum[0] << ',' << maximum[1] << ','
+                       << minimum[2] << ',' << sum[2] / ranks << ',' << maximum[2] << ','
+                       << maximum[3] << ',' << throughput << '\n';
+            }
+        }
         OutputOptions options_m;
         std::unique_ptr<ippl::IOWriter> writer_m;
         IpplTimings::TimerRef openTimer_m    = IpplTimings::getTimer("ioOpen");
