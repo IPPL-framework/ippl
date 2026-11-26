@@ -91,6 +91,12 @@ namespace ippl {
                 int mg_min_cells = static_cast<int>(this->params_m.template get<int>(
                     "min_cells_per_rank_per_dim",pcg_preconditioner_defaults::mg_min_cells));
                 bool mg_communication = communication;
+                auto mgCoarseSolver = this->params_m.template get<std::string>(
+                    "mg_coarse_solver", pcg_preconditioner_defaults::mg_coarse_solver);
+                int mgCoarseMaxIterations = this->params_m.template get<int>(
+                    "mg_coarse_max_iterations", pcg_preconditioner_defaults::mg_coarse_max_iterations);
+                double mgCoarseTolerance = this->params_m.template get<double>(
+                    "mg_coarse_tolerance", pcg_preconditioner_defaults::mg_coarse_tolerance);
 
                 Inform warn("PoissonCG");
                 // After reading in preconditioner parameters, if they are invalid,
@@ -132,7 +138,8 @@ namespace ippl {
                         IPPL_SOLVER_OPERATOR_WRAPPER(negative_inverse_diagonal_laplace, lhs_type),
                         IPPL_SOLVER_OPERATOR_WRAPPER(diagonal_laplace, lhs_type), alpha, beta,
                         preconditioner_type, level, degree, richardson_iterations, inner, outer,
-                        omega, mg_pre, mg_post, mg_omega, mg_min_cells, mg_communication);
+                        omega, mg_pre, mg_post, mg_omega, mg_min_cells, mg_communication,
+                        mgCoarseSolver, mgCoarseMaxIterations, mgCoarseTolerance);
                 } else {
                     algo_m->setPreconditioner(
                         IPPL_SOLVER_OPERATOR_WRAPPER(-laplace, lhs_type),
@@ -142,7 +149,8 @@ namespace ippl {
                         IPPL_SOLVER_OPERATOR_WRAPPER(negative_inverse_diagonal_laplace, lhs_type),
                         IPPL_SOLVER_OPERATOR_WRAPPER(diagonal_laplace, lhs_type), alpha, beta,
                         preconditioner_type, level, degree, richardson_iterations, inner, outer,
-                        omega, mg_pre, mg_post, mg_omega, mg_min_cells, mg_communication);
+                        omega, mg_pre, mg_post, mg_omega, mg_min_cells, mg_communication,
+                        mgCoarseSolver, mgCoarseMaxIterations, mgCoarseTolerance);
                 }
             } else {
                 algo_m = std::move(

@@ -9,10 +9,13 @@
 #include "Ippl.h"
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <iostream>
 #include <memory>
 #include <ostream>
+#include <string>
+#include <type_traits>
 #include <vector>
 
 #include "Field/BcTypes.h"
@@ -25,6 +28,7 @@
 #include "Index/Index.h"
 #include "Index/NDIndex.h"
 #include "Kokkos_NumericTraits.hpp"
+#include "LinearSolvers/CG.h"
 #include "LinearSolvers/Preconditioner.h"
 
 namespace ippl {
@@ -129,17 +133,37 @@ namespace ippl {
          * @param min_cells_per_rank_per_dim Minimum number of cells per rank per dimension on the
          * coarsest level (default: 4).
          * @param communication Whether to perform halo communication (default: true).
+         * @param coarseSolver Coarse solver: "jacobi" (default) or "cg".
+         * @param coarseMaxIterations Jacobi steps or CG iteration limit (default: 50).
+         * @param coarseTolerance Relative CG residual tolerance (default: 1e-12).
          */
         multigrid_preconditioner(OperatorF&& op, unsigned pre_smooth_iters = 2,
                                  unsigned post_smooth_iters = 2, double omega_jacobi = 0.8,
-                                 int min_cells_per_rank_per_dim = 4, bool communication = true)
+                                 int min_cells_per_rank_per_dim = 4, bool communication = true,
+                                 std::string coarseSolver =
+                                     pcg_preconditioner_defaults::mg_coarse_solver,
+                                 int coarseMaxIterations =
+                                     pcg_preconditioner_defaults::mg_coarse_max_iterations,
+                                 double coarseTolerance =
+                                     pcg_preconditioner_defaults::mg_coarse_tolerance)
             : preconditioner<Field>("Multigrid")
             , op_(std::forward<OperatorF>(op))
             , nu1_(pre_smooth_iters)
             , nu2_(post_smooth_iters)
             , omega_(omega_jacobi)
             , min_cells_per_rank_per_dim_(min_cells_per_rank_per_dim)
-            , communication_(communication) {}
+            , communication_(communication)
+            , coarseSolver_m(std::move(coarseSolver))
+            , coarseMaxIterations_m(coarseMaxIterations) {
+            if (coarseSolver_m != "jacobi" && coarseSolver_m != "cg")
+                throw IpplException("multigrid_preconditioner",
+                                    "Unknown coarse solver; use jacobi or cg.");
+            if (coarseMaxIterations_m <= 0 || !std::isfinite(coarseTolerance) || coarseTolerance <= 0)
+                throw IpplException("multigrid_preconditioner",
+                                    "Coarse iterations and tolerance must be positive and finite.");
+            coarseParams_m.add("max_iterations", coarseMaxIterations_m);
+            coarseParams_m.add("tolerance", static_cast<typename Field::value_type>(coarseTolerance));
+        }
 
         // --- DEBUGGING ---
 
@@ -293,6 +317,12 @@ namespace ippl {
                 }
 
                 L_.emplace_back(level_mesh, level_layout, level_bcs);
+            }
+
+            if (coarseSolver_m == "cg") {
+                coarseCg_m = std::make_unique<CoarseCG>();
+                coarseCg_m->setOperator(op_);
+                coarseCg_m->initializeFields(*L_.back().mesh_ptr, *L_.back().layout_ptr);
             }
 
             IpplTimings::stopTimer(init_fields);
@@ -484,6 +514,17 @@ namespace ippl {
         bool communication_;
         bool is_all_periodic_ = false;
 
+        // Plain CG only uses OperatorRet; the remaining operator types belong to
+        // its inherited preconditioner interface and are unused here.
+        using OperatorRet = std::invoke_result_t<OperatorF&, Field&>;
+        using Scalar = typename Field::value_type;
+        using CoarseCG = CG<OperatorRet, OperatorRet, OperatorRet, OperatorRet,
+                            Scalar, Scalar, Field>;
+        std::string coarseSolver_m;
+        int coarseMaxIterations_m;
+        ParameterList coarseParams_m;
+        std::unique_ptr<CoarseCG> coarseCg_m;
+
         // --- DEBUGGING ---
 
         bool debug_print_ = false;
@@ -596,8 +637,7 @@ namespace ippl {
          */
         void vcycle(size_t level) {
             if (level == L_.size() - 1) {
-                // Coarsest grid: just smooth a lot (or use a direct solver)
-                smooth_jacobi(level, 50);
+                solveCoarse(level);
                 return;
             }
             smooth_jacobi(level, nu1_);  // Pre-smoothing
@@ -605,6 +645,14 @@ namespace ippl {
             vcycle(level + 1);           // Recursively go down one level
             prolong_add(level);          // Pass level
             smooth_jacobi(level, nu2_);  // Post-smoothing
+        }
+
+        void solveCoarse(size_t level) {
+            auto& lev = L_[level];
+            if (coarseSolver_m == "cg")
+                (*coarseCg_m)(lev.u, lev.f, coarseParams_m);
+            else
+                smooth_jacobi(level, coarseMaxIterations_m);
         }
 
         /**
