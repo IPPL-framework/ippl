@@ -2,9 +2,8 @@
 # OpenMP benchmark on Eiger
 # -----------------------------------------------------------------------------
 ippl-benchmark-openmp:
-  extends: .uenv-runner-eiger-zen2
+  extends: .baremetal-runner-eiger-zen2
   stage: benchmark
-  image: "prgenv-gnu/25.6:v2"
   needs: ["ippl-build-openmp-release", "ippl-test-openmp-release-4-ranks"]
   variables:
     SLURM_JOB_NUM_NODES: 1
@@ -24,6 +23,7 @@ ippl-benchmark-openmp:
     - echo "CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA"
     - echo "IPPL_RUN_BENCHMARKS=$IPPL_RUN_BENCHMARKS"
     - export BUILD_PATH=$(pwd)/$BUILD_DIR
+    - export LD_LIBRARY_PATH=$BUILD_PATH/lib:$LD_LIBRARY_PATH
     - pwd
     - env | sort | grep CI
   script:

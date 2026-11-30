@@ -2,9 +2,8 @@
 # ROCm benchmark on Beverin MI300
 # -----------------------------------------------------------------------------
 ippl-benchmark-rocm:
-  extends: .uenv-runner-beverin-mi300
+  extends: .baremetal-runner-beverin-mi300
   stage: benchmark
-  image: "prgenv-gnu/25.07-6.3.3:v12"
   needs: ["ippl-build-rocm6_3-release", "ippl-test-rocm6_3-release-4-ranks"]
   variables:
     SLURM_JOB_NUM_NODES: 1
@@ -17,13 +16,17 @@ ippl-benchmark-rocm:
     SRUN_FLAGS: "--uenv=${ROCM6_3_UENV} --view=${WITH_UENV_VIEW} --repo=$SCRATCH/.uenv-images-ci-beverin"
     BUILD_DIR: "build-$CI_COMMIT_SHORT_SHA-release"
     SLURM_NTASKS: 4
-    SLURM_CPUS_PER_TASK: 32
+    SLURM_CPUS_PER_TASK: 8
     BENCHER_TESTBED: "mi300-rocm-1node"
   before_script:
     - echo "CI_PROJECT_URL=$CI_PROJECT_URL"
     - echo "CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA"
     - echo "IPPL_RUN_BENCHMARKS=$IPPL_RUN_BENCHMARKS"
     - export BUILD_PATH=$(pwd)/$BUILD_DIR
+    - export WRAPPER="$BUILD_PATH/scripts/landau/strong-scaling-alps/wrapper-mi300.sh"
+    - export SRUN_FLAGS="$SRUN_FLAGS $WRAPPER"
+    - export LD_LIBRARY_PATH=$BUILD_PATH/lib:$LD_LIBRARY_PATH
+    - export HSA_XNACK=1
     - pwd
     - env | sort | grep CI
   script:

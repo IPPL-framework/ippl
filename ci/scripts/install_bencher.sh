@@ -8,6 +8,10 @@
 
 set -euo pipefail
 
-curl --proto '=https' --tlsv1.2 -sSfL https://bencher.dev/download/install-cli.sh | sh
+export PATH="$HOME/.cargo/bin:$PATH"
+
+if ! command -v bencher >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSfL https://bencher.dev/download/install-cli.sh | sh
+fi
 
 bencher --version
