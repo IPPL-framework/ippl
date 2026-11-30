@@ -28,7 +28,7 @@ ippl-benchmark-openmp:
     - env | sort | grep CI
   script:
     - ./ci/scripts/install_bencher.sh
-    - export PATH=$HOME/.cargo/bin:$PATH
+    - export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/bencher/$(uname -m)/bin:$PATH"
     - ./ci/scripts/run_benchmark.sh
   artifacts:
     paths:
