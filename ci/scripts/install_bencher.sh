@@ -16,9 +16,12 @@ BENCHER_PREFIX="${XDG_DATA_HOME:-$HOME/.local/share}/bencher/$(uname -m)"
 export CARGO_HOME="$BENCHER_PREFIX"
 export PATH="$BENCHER_PREFIX/bin:$PATH"
 
-if ! bencher --version >/dev/null 2>&1; then
+# Test the binary in our own prefix explicitly: a bare `bencher` lookup could pick up
+# a stale/foreign-arch binary elsewhere on PATH (and bash would cache that path).
+if ! "$BENCHER_PREFIX/bin/bencher" --version >/dev/null 2>&1; then
   mkdir -p "$BENCHER_PREFIX"
   curl --proto '=https' --tlsv1.2 -sSfL https://bencher.dev/download/install-cli.sh | sh -s -- --no-modify-path
 fi
 
-bencher --version
+hash -r
+"$BENCHER_PREFIX/bin/bencher" --version
