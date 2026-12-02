@@ -19,7 +19,7 @@ namespace ippl {
         using Base = SolverAlgorithm<FieldLHS, FieldRHS>;
         typedef typename Base::lhs_type::value_type T;
 
-      public:
+    public:
         using typename Base::lhs_type, typename Base::rhs_type;
         using OperatorF    = std::function<OperatorRet(lhs_type&)>;
         using LowerF       = std::function<LowerRet(lhs_type&)>;
@@ -109,10 +109,11 @@ namespace ippl {
                 pcg_preconditioner_defaults::mg_omega,  // This is a dummy default parameter, actual
                                                         // default parameter should be set in main
             int mg_min_cells_per_rank_per_dim = pcg_preconditioner_defaults::mg_min_cells,
-            bool mg_communication = pcg_preconditioner_defaults::mg_communication,
-            std::string mg_coarse_solver = pcg_preconditioner_defaults::mg_coarse_solver,
+            bool mg_communication             = pcg_preconditioner_defaults::mg_communication,
+            std::string mg_coarse_solver      = pcg_preconditioner_defaults::mg_coarse_solver,
             int mg_coarse_max_iterations = pcg_preconditioner_defaults::mg_coarse_max_iterations,
-            double mg_coarse_tolerance = pcg_preconditioner_defaults::mg_coarse_tolerance) override {
+            double mg_coarse_tolerance =
+                pcg_preconditioner_defaults::mg_coarse_tolerance) override {
             if (preconditioner_type == "jacobi") {
                 // Turn on damping parameter
                 /*
@@ -257,7 +258,7 @@ namespace ippl {
             }
         }
 
-      protected:
+    protected:
         std::unique_ptr<preconditioner<FieldLHS>> preconditioner_m;
 
         /*

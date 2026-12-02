@@ -2,11 +2,12 @@
 #ifndef IPPL_CG_H
 #define IPPL_CG_H
 
+#include "Ippl.h"
+
 #include <algorithm>
 #include <array>
 #include <string>
 
-#include "Ippl.h"
 #include "FEM/FEMVector.h"
 #include "SolverAlgorithm.h"
 
@@ -21,14 +22,14 @@ namespace ippl {
         inline constexpr double ssor_omega         = 1.57079632679;
 
         // Multigrid preconditioner defaults
-        inline constexpr int mg_pre_smooth     = 2;
-        inline constexpr int mg_post_smooth    = 2;
-        inline constexpr double mg_omega       = 0.8;
-        inline constexpr int mg_min_cells = 4;
-        inline constexpr bool mg_communication = false;
+        inline constexpr int mg_pre_smooth            = 2;
+        inline constexpr int mg_post_smooth           = 2;
+        inline constexpr double mg_omega              = 0.8;
+        inline constexpr int mg_min_cells             = 4;
+        inline constexpr bool mg_communication        = false;
         inline constexpr const char* mg_coarse_solver = "jacobi";
         inline constexpr int mg_coarse_max_iterations = 50;
-        inline constexpr double mg_coarse_tolerance = 1e-12;
+        inline constexpr double mg_coarse_tolerance   = 1e-12;
 
         inline constexpr std::array<const char*, 8> valid_types = {
             "jacobi",         "newton",       "chebyshev", "richardson",
@@ -46,7 +47,7 @@ namespace ippl {
         using Base = SolverAlgorithm<FieldLHS, FieldRHS>;
         typedef typename Base::lhs_type::value_type T;
 
-      public:
+    public:
         using typename Base::lhs_type, typename Base::rhs_type;
         using OperatorF    = std::function<OperatorRet(lhs_type&)>;
         using LowerF       = std::function<LowerRet(lhs_type&)>;
@@ -128,8 +129,7 @@ namespace ippl {
                                                         // default parameter should be set in main
             [[maybe_unused]] int mg_min_cells_per_rank_per_dim =
                 pcg_preconditioner_defaults::mg_min_cells,
-            [[maybe_unused]] bool mg_communication =
-                pcg_preconditioner_defaults::mg_communication,
+            [[maybe_unused]] bool mg_communication = pcg_preconditioner_defaults::mg_communication,
             [[maybe_unused]] std::string mg_coarse_solver =
                 pcg_preconditioner_defaults::mg_coarse_solver,
             [[maybe_unused]] int mg_coarse_max_iterations =
@@ -239,7 +239,7 @@ namespace ippl {
 
         virtual T getResidue() const { return residueNorm; }
 
-      protected:
+    protected:
         OperatorF op_m;
         T residueNorm    = 0;
         int iterations_m = 0;
@@ -259,7 +259,7 @@ namespace ippl {
              FEMVector<T>> : public SolverAlgorithm<FEMVector<T>, FEMVector<T>> {
         using Base = SolverAlgorithm<FEMVector<T>, FEMVector<T>>;
 
-      public:
+    public:
         using typename Base::lhs_type, typename Base::rhs_type;
         using OperatorF    = std::function<OperatorRet(lhs_type&)>;
         using LowerF       = std::function<LowerRet(lhs_type&)>;
@@ -371,7 +371,7 @@ namespace ippl {
 
         virtual T getResidue() const { return residueNorm; }
 
-      protected:
+    protected:
         OperatorF op_m;
         T residueNorm    = 0;
         int iterations_m = 0;

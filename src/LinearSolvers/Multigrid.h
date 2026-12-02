@@ -137,15 +137,13 @@ namespace ippl {
          * @param coarseMaxIterations Jacobi steps or CG iteration limit (default: 50).
          * @param coarseTolerance Relative CG residual tolerance (default: 1e-12).
          */
-        multigrid_preconditioner(OperatorF&& op, unsigned pre_smooth_iters = 2,
-                                 unsigned post_smooth_iters = 2, double omega_jacobi = 0.8,
-                                 int min_cells_per_rank_per_dim = 4, bool communication = true,
-                                 std::string coarseSolver =
-                                     pcg_preconditioner_defaults::mg_coarse_solver,
-                                 int coarseMaxIterations =
-                                     pcg_preconditioner_defaults::mg_coarse_max_iterations,
-                                 double coarseTolerance =
-                                     pcg_preconditioner_defaults::mg_coarse_tolerance)
+        multigrid_preconditioner(
+            OperatorF&& op, unsigned pre_smooth_iters = 2, unsigned post_smooth_iters = 2,
+            double omega_jacobi = 0.8, int min_cells_per_rank_per_dim = 4,
+            bool communication       = true,
+            std::string coarseSolver = pcg_preconditioner_defaults::mg_coarse_solver,
+            int coarseMaxIterations  = pcg_preconditioner_defaults::mg_coarse_max_iterations,
+            double coarseTolerance   = pcg_preconditioner_defaults::mg_coarse_tolerance)
             : preconditioner<Field>("Multigrid")
             , op_(std::forward<OperatorF>(op))
             , nu1_(pre_smooth_iters)
@@ -158,11 +156,13 @@ namespace ippl {
             if (coarseSolver_m != "jacobi" && coarseSolver_m != "cg")
                 throw IpplException("multigrid_preconditioner",
                                     "Unknown coarse solver; use jacobi or cg.");
-            if (coarseMaxIterations_m <= 0 || !std::isfinite(coarseTolerance) || coarseTolerance <= 0)
+            if (coarseMaxIterations_m <= 0 || !std::isfinite(coarseTolerance)
+                || coarseTolerance <= 0)
                 throw IpplException("multigrid_preconditioner",
                                     "Coarse iterations and tolerance must be positive and finite.");
             coarseParams_m.add("max_iterations", coarseMaxIterations_m);
-            coarseParams_m.add("tolerance", static_cast<typename Field::value_type>(coarseTolerance));
+            coarseParams_m.add("tolerance",
+                               static_cast<typename Field::value_type>(coarseTolerance));
         }
 
         // --- DEBUGGING ---
@@ -527,9 +527,9 @@ namespace ippl {
         // Plain CG only uses OperatorRet; the remaining operator types belong to
         // its inherited preconditioner interface and are unused here.
         using OperatorRet = std::invoke_result_t<OperatorF&, Field&>;
-        using Scalar = typename Field::value_type;
-        using CoarseCG = CG<OperatorRet, OperatorRet, OperatorRet, OperatorRet,
-                            Scalar, Scalar, Field>;
+        using Scalar      = typename Field::value_type;
+        using CoarseCG =
+            CG<OperatorRet, OperatorRet, OperatorRet, OperatorRet, Scalar, Scalar, Field>;
         std::string coarseSolver_m;
         int coarseMaxIterations_m;
         ParameterList coarseParams_m;

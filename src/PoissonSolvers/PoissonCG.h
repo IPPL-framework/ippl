@@ -88,13 +88,14 @@ namespace ippl {
                     "mg_post_smooth_iters", pcg_preconditioner_defaults::mg_post_smooth);
                 double mg_omega = this->params_m.template get<double>(
                     "mg_omega", pcg_preconditioner_defaults::mg_omega);
-                int mg_min_cells = static_cast<int>(this->params_m.template get<int>(
-                    "min_cells_per_rank_per_dim",pcg_preconditioner_defaults::mg_min_cells));
+                int mg_min_cells      = static_cast<int>(this->params_m.template get<int>(
+                    "min_cells_per_rank_per_dim", pcg_preconditioner_defaults::mg_min_cells));
                 bool mg_communication = communication;
-                auto mgCoarseSolver = this->params_m.template get<std::string>(
+                auto mgCoarseSolver   = this->params_m.template get<std::string>(
                     "mg_coarse_solver", pcg_preconditioner_defaults::mg_coarse_solver);
                 int mgCoarseMaxIterations = this->params_m.template get<int>(
-                    "mg_coarse_max_iterations", pcg_preconditioner_defaults::mg_coarse_max_iterations);
+                    "mg_coarse_max_iterations",
+                    pcg_preconditioner_defaults::mg_coarse_max_iterations);
                 double mgCoarseTolerance = this->params_m.template get<double>(
                     "mg_coarse_tolerance", pcg_preconditioner_defaults::mg_coarse_tolerance);
 
