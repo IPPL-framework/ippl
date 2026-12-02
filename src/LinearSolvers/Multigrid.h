@@ -244,6 +244,16 @@ namespace ippl {
 
             auto bcs = b.getFieldBC();
 
+            // The periodic Poisson problem requires a zero-mean source and correction.
+            // Refresh this flag when rebuilding the hierarchy, including after BC changes.
+            is_all_periodic_ = true;
+            for (unsigned face = 0; face < 2 * Dim; ++face) {
+                if (!bcs[face] || bcs[face]->getBCType() != ippl::PERIODIC_FACE) {
+                    is_all_periodic_ = false;
+                    break;
+                }
+            }
+
             // 1. Calculate number of levels
             const auto& localFine = fine_layout.getLocalNDIndex();  // this rank's slab
             int min_local         = Kokkos::Experimental::finite_max<int>::value;
