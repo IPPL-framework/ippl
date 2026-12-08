@@ -1,8 +1,8 @@
 var searchData=
 [
   ['b_0',['b',['../structippl_1_1detail_1_1MovingSourceSums.html#a5f0d703e08a81dd19570b48d3563c5d6',1,'ippl::detail::MovingSourceSums']]],
-  ['b_5fm_1',['B_m',['../classippl_1_1TruncatedGreenParticleInteraction.html#ac5702e7fa58f028c780a0e48c175a366',1,'ippl::TruncatedGreenParticleInteraction']]],
-  ['b_5fm_2',['b_m',['../classippl_1_1Quadrature.html#a8de0d1355149bc577e3c4bfb413737b5',1,'ippl::Quadrature::b_m()'],['../classippl_1_1PRegion.html#a817f95e485fcf0109176c6be54cc5447',1,'ippl::PRegion::b_m()']]],
+  ['b_5fm_1',['b_m',['../classippl_1_1Quadrature.html#a8de0d1355149bc577e3c4bfb413737b5',1,'ippl::Quadrature::b_m()'],['../classippl_1_1PRegion.html#a817f95e485fcf0109176c6be54cc5447',1,'ippl::PRegion::b_m()']]],
+  ['b_5fm_2',['B_m',['../classippl_1_1TruncatedGreenParticleInteraction.html#ac5702e7fa58f028c780a0e48c175a366',1,'ippl::TruncatedGreenParticleInteraction']]],
   ['backend_3',['BackEnd',['../namespacepng__ext__particle.html#a95ca6185de846400e78b1276b85651bc',1,'png_ext_particle.BackEnd()'],['../namespacepng__ext__sfield.html#ab14ce5c2f8c38031f8bfa31f62af7c22',1,'png_ext_sfield.BackEnd()'],['../namespacepng__ext__vfield.html#adab984c57767f60554489bfbff9d9027',1,'png_ext_vfield.BackEnd()']]],
   ['backend_5f_4',['backend_',['../classippl_1_1FFT_3_01RCTransform_00_01RealField_01_4.html#af9142695dbe6498fcb16ddb21f797d95',1,'ippl::FFT&lt; RCTransform, RealField &gt;::backend_()'],['../classippl_1_1FFT_3_01PrunedRCTransform_00_01RealField_01_4.html#af900b642f1c2d786df9d0a6fe3b2d9af',1,'ippl::FFT&lt; PrunedRCTransform, RealField &gt;::backend_()'],['../classippl_1_1fft_1_1TrigBase.html#a3e2bb2714063122686a3b074058e0d88',1,'ippl::fft::TrigBase::backend_()'],['../classippl_1_1FFT_3_01CCTransform_00_01ComplexField_01_4.html#a2ae7307a39c0753b73f4b598f280e4f0',1,'ippl::FFT&lt; CCTransform, ComplexField &gt;::backend_()']]],
   ['backends_5f_5',['backends_',['../classippl_1_1FFT_3_01PrunedCCTransform_00_01ComplexField_01_4.html#aac3f2c7dad7168d8b9a7091d5bb93f81',1,'ippl::FFT&lt; PrunedCCTransform, ComplexField &gt;']]],

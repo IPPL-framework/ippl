@@ -1,52 +1,52 @@
 <map id="ViewTypes.h" name="ViewTypes.h">
-<area shape="rect" id="node1" title=" " alt="" coords="1529,5,1625,31"/>
-<area shape="rect" id="node2" href="$Archive_8h.html" title=" " alt="" coords="526,79,602,104"/>
-<area shape="rect" id="node4" href="$BcTypes_8h.html" title=" " alt="" coords="880,519,963,544"/>
-<area shape="rect" id="node22" href="$FieldLayout_8h.html" title=" " alt="" coords="1257,299,1356,324"/>
-<area shape="rect" id="node23" href="$BareField_8h.html" title=" " alt="" coords="1526,445,1613,471"/>
-<area shape="rect" id="node27" href="$FFTPeriodicPoissonSolver_8h.html" title=" " alt="" coords="5,372,192,397"/>
-<area shape="rect" id="node29" href="$HaloCells_8h.html" title=" " alt="" coords="619,372,707,397"/>
-<area shape="rect" id="node31" href="$FEMVector_8h.html" title=" " alt="" coords="586,592,683,617"/>
-<area shape="rect" id="node37" href="$SubFieldLayout_8h.html" title=" " alt="" coords="755,372,877,397"/>
-<area shape="rect" id="node38" href="$ParticleAttribBase_8h.html" title=" " alt="" coords="2103,152,2241,177"/>
-<area shape="rect" id="node40" href="$Correction_8h.html" title="Deconvolution / pre&#45;correction kernels for the native NUFFT engine." alt="" coords="2416,299,2507,324"/>
-<area shape="rect" id="node41" href="$Distribution_8h.html" title=" " alt="" coords="2367,152,2465,177"/>
-<area shape="rect" id="node45" href="$FiniteElementSpace_8h.html" title=" " alt="" coords="931,592,1079,617"/>
-<area shape="rect" id="node47" href="$RegionLayout_8h.html" title=" " alt="" coords="1794,299,1905,324"/>
-<area shape="rect" id="node48" href="$UniformDistribution_8h.html" title=" " alt="" coords="2303,79,2446,104"/>
-<area shape="rect" id="node49" href="$Utility_8h.html" title=" " alt="" coords="2214,79,2279,104"/>
-<area shape="rect" id="node50" href="$ViewUtils_8h.html" title=" " alt="" coords="2055,445,2143,471"/>
-<area shape="rect" id="node3" href="$Archive_8hpp.html" title=" " alt="" coords="411,152,501,177"/>
-<area shape="rect" id="node8" href="$FFTOpenPoissonSolver_8h.html" title=" " alt="" coords="429,739,600,764"/>
-<area shape="rect" id="node20" href="$BufferHandler_8h.html" title=" " alt="" coords="627,152,738,177"/>
-<area shape="rect" id="node21" href="$Communicator_8h.html" title=" " alt="" coords="673,225,789,251"/>
-<area shape="rect" id="node33" href="$FieldBufferOps_8hpp.html" title=" " alt="" coords="318,445,450,471"/>
-<area shape="rect" id="node5" href="$BConds_8h.html" title=" " alt="" coords="1155,592,1234,617"/>
-<area shape="rect" id="node18" href="$Multigrid_8h.html" title=" " alt="" coords="707,592,789,617"/>
-<area shape="rect" id="node6" href="$Field_8h.html" title=" " alt="" coords="1642,665,1702,691"/>
-<area shape="rect" id="node11" href="$IpplCore_8h.html" title=" " alt="" coords="1103,739,1183,764"/>
-<area shape="rect" id="node7" href="$AutoTune_8cpp.html" title="Width&#45;2 (CIC) scatter / gather auto&#45;tuner implementation." alt="" coords="1914,739,2017,764"/>
-<area shape="rect" id="node9" href="$FFTTruncatedGreenPeriodicPoissonSolver_8h.html" title=" " alt="" coords="593,812,780,852"/>
-<area shape="rect" id="node12" href="$Maxwell_8h.html" title=" " alt="" coords="1811,739,1890,764"/>
-<area shape="rect" id="node16" href="$NativeNUFFT_8h.html" title=" " alt="" coords="2041,739,2156,764"/>
-<area shape="rect" id="node17" href="$UniformCartesian_8hpp.html" title=" " alt="" coords="1640,739,1787,764"/>
-<area shape="rect" id="node10" href="$datatypes_8h.html" title=" " alt="" coords="471,900,559,925"/>
-<area shape="rect" id="node13" href="$FDTDSolverBase_8h.html" title=" " alt="" coords="2080,819,2213,845"/>
-<area shape="rect" id="node14" href="$NonStandardFDTDSolver_8h.html" title="Defines the NonStandardFDTDSolver class for solving Maxwell&#39;s equations using a non&#45;standard Finite&#45;D..." alt="" coords="1761,900,1940,925"/>
-<area shape="rect" id="node15" href="$StandardFDTDSolver_8h.html" title="Defines the StandardFDTDSolver class for solving Maxwell&#39;s equations using the FDTD method." alt="" coords="2069,900,2224,925"/>
-<area shape="rect" id="node19" href="$PCG_8h.html" title=" " alt="" coords="630,665,690,691"/>
-<area shape="rect" id="node26" href="$Heffte_8h.html" title=" " alt="" coords="1345,519,1412,544"/>
-<area shape="rect" id="node28" href="$FieldLayout_8hpp.html" title=" " alt="" coords="1155,372,1269,397"/>
-<area shape="rect" id="node34" href="$OrthogonalRecursiveBisection_8h.html" title=" " alt="" coords="1257,665,1463,691"/>
-<area shape="rect" id="node35" href="$ParticleSpatialLayout_8h.html" title=" " alt="" coords="1360,592,1515,617"/>
-<area shape="rect" id="node36" href="$ParticleSpatialOverlapLayout_8h.html" title=" " alt="" coords="1749,372,1949,397"/>
-<area shape="rect" id="node24" href="$BareField_8hpp.html" title=" " alt="" coords="1777,519,1879,544"/>
-<area shape="rect" id="node25" href="$BareFieldOperations_8hpp.html" title=" " alt="" coords="1487,519,1651,544"/>
-<area shape="rect" id="node30" href="$BcTypes_8hpp.html" title=" " alt="" coords="729,445,826,471"/>
-<area shape="rect" id="node32" href="$NedelecSpace_8h.html" title=" " alt="" coords="765,665,883,691"/>
-<area shape="rect" id="node39" href="$ParticleAttrib_8h.html" title=" " alt="" coords="2004,592,2111,617"/>
-<area shape="rect" id="node42" href="$NormalDistribution_8h.html" title=" " alt="" coords="2421,225,2560,251"/>
-<area shape="rect" id="node43" href="$Randn_8h.html" title=" " alt="" coords="2235,225,2304,251"/>
-<area shape="rect" id="node44" href="$Randu_8h.html" title=" " alt="" coords="2328,225,2397,251"/>
-<area shape="rect" id="node46" href="$LagrangeSpace_8h.html" title=" " alt="" coords="957,665,1080,691"/>
+<area shape="rect" id="node1" title=" " alt="" coords="1773,5,1869,31"/>
+<area shape="rect" id="node2" href="$Archive_8h.html" title=" " alt="" coords="1023,79,1099,104"/>
+<area shape="rect" id="node4" href="$BcTypes_8h.html" title=" " alt="" coords="1116,519,1199,544"/>
+<area shape="rect" id="node21" href="$FieldLayout_8h.html" title=" " alt="" coords="1179,299,1277,324"/>
+<area shape="rect" id="node22" href="$BareField_8h.html" title=" " alt="" coords="617,445,703,471"/>
+<area shape="rect" id="node26" href="$FFTPeriodicPoissonSolver_8h.html" title=" " alt="" coords="5,372,192,397"/>
+<area shape="rect" id="node28" href="$HaloCells_8h.html" title=" " alt="" coords="452,372,540,397"/>
+<area shape="rect" id="node30" href="$FEMVector_8h.html" title=" " alt="" coords="1277,445,1374,471"/>
+<area shape="rect" id="node37" href="$SubFieldLayout_8h.html" title=" " alt="" coords="1415,372,1537,397"/>
+<area shape="rect" id="node38" href="$ParticleAttribBase_8h.html" title=" " alt="" coords="2106,152,2243,177"/>
+<area shape="rect" id="node40" href="$Correction_8h.html" title="Deconvolution / pre&#45;correction kernels for the native NUFFT engine." alt="" coords="2251,299,2341,324"/>
+<area shape="rect" id="node41" href="$Distribution_8h.html" title=" " alt="" coords="2467,152,2565,177"/>
+<area shape="rect" id="node45" href="$FiniteElementSpace_8h.html" title=" " alt="" coords="1829,445,1977,471"/>
+<area shape="rect" id="node47" href="$RegionLayout_8h.html" title=" " alt="" coords="2055,299,2166,324"/>
+<area shape="rect" id="node48" href="$UniformDistribution_8h.html" title=" " alt="" coords="2513,79,2655,104"/>
+<area shape="rect" id="node49" href="$Utility_8h.html" title=" " alt="" coords="2371,79,2437,104"/>
+<area shape="rect" id="node50" href="$ViewUtils_8h.html" title=" " alt="" coords="1716,445,1804,471"/>
+<area shape="rect" id="node3" href="$Archive_8hpp.html" title=" " alt="" coords="908,152,999,177"/>
+<area shape="rect" id="node8" href="$FFTOpenPoissonSolver_8h.html" title=" " alt="" coords="161,739,332,764"/>
+<area shape="rect" id="node19" href="$BufferHandler_8h.html" title=" " alt="" coords="1125,152,1235,177"/>
+<area shape="rect" id="node20" href="$Communicator_8h.html" title=" " alt="" coords="1170,225,1286,251"/>
+<area shape="rect" id="node33" href="$FieldBufferOps_8hpp.html" title=" " alt="" coords="205,445,337,471"/>
+<area shape="rect" id="node5" href="$BConds_8h.html" title=" " alt="" coords="1118,592,1197,617"/>
+<area shape="rect" id="node18" href="$Multigrid_8h.html" title=" " alt="" coords="1221,592,1302,617"/>
+<area shape="rect" id="node6" href="$Field_8h.html" title=" " alt="" coords="942,665,1002,691"/>
+<area shape="rect" id="node11" href="$IpplCore_8h.html" title=" " alt="" coords="1397,739,1477,764"/>
+<area shape="rect" id="node7" href="$AutoTune_8cpp.html" title="Width&#45;2 (CIC) scatter / gather auto&#45;tuner implementation." alt="" coords="1951,739,2054,764"/>
+<area shape="rect" id="node9" href="$FFTTruncatedGreenPeriodicPoissonSolver_8h.html" title=" " alt="" coords="276,812,463,852"/>
+<area shape="rect" id="node12" href="$Maxwell_8h.html" title=" " alt="" coords="961,739,1039,764"/>
+<area shape="rect" id="node16" href="$NativeNUFFT_8h.html" title=" " alt="" coords="2088,739,2203,764"/>
+<area shape="rect" id="node17" href="$UniformCartesian_8hpp.html" title=" " alt="" coords="739,739,885,764"/>
+<area shape="rect" id="node10" href="$datatypes_8h.html" title=" " alt="" coords="195,900,283,925"/>
+<area shape="rect" id="node13" href="$FDTDSolverBase_8h.html" title=" " alt="" coords="1037,819,1171,845"/>
+<area shape="rect" id="node14" href="$NonStandardFDTDSolver_8h.html" title="Defines the NonStandardFDTDSolver class for solving Maxwell&#39;s equations using a non&#45;standard Finite&#45;D..." alt="" coords="1024,900,1203,925"/>
+<area shape="rect" id="node15" href="$StandardFDTDSolver_8h.html" title="Defines the StandardFDTDSolver class for solving Maxwell&#39;s equations using the FDTD method." alt="" coords="845,900,1000,925"/>
+<area shape="rect" id="node25" href="$Heffte_8h.html" title=" " alt="" coords="873,519,940,544"/>
+<area shape="rect" id="node27" href="$FieldLayout_8hpp.html" title=" " alt="" coords="1175,372,1289,397"/>
+<area shape="rect" id="node34" href="$OrthogonalRecursiveBisection_8h.html" title=" " alt="" coords="1602,665,1809,691"/>
+<area shape="rect" id="node35" href="$ParticleSpatialLayout_8h.html" title=" " alt="" coords="1692,592,1847,617"/>
+<area shape="rect" id="node36" href="$ParticleSpatialOverlapLayout_8h.html" title=" " alt="" coords="1815,372,2015,397"/>
+<area shape="rect" id="node23" href="$BareField_8hpp.html" title=" " alt="" coords="748,519,849,544"/>
+<area shape="rect" id="node24" href="$BareFieldOperations_8hpp.html" title=" " alt="" coords="407,519,571,544"/>
+<area shape="rect" id="node29" href="$BcTypes_8hpp.html" title=" " alt="" coords="901,445,998,471"/>
+<area shape="rect" id="node31" href="$CG_8h.html" title=" " alt="" coords="1273,519,1324,544"/>
+<area shape="rect" id="node32" href="$NedelecSpace_8h.html" title=" " alt="" coords="1500,519,1617,544"/>
+<area shape="rect" id="node39" href="$ParticleAttrib_8h.html" title=" " alt="" coords="2052,592,2159,617"/>
+<area shape="rect" id="node42" href="$NormalDistribution_8h.html" title=" " alt="" coords="2319,225,2457,251"/>
+<area shape="rect" id="node43" href="$Randn_8h.html" title=" " alt="" coords="2575,225,2644,251"/>
+<area shape="rect" id="node44" href="$Randu_8h.html" title=" " alt="" coords="2481,225,2551,251"/>
+<area shape="rect" id="node46" href="$LagrangeSpace_8h.html" title=" " alt="" coords="1833,665,1956,691"/>
 </map>

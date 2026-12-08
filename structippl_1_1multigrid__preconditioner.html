@@ -85,6 +85,7 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-attribs">Static Public Attributes</a> &#124;
+<a href="#pro-types">Protected Types</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="structippl_1_1multigrid__preconditioner-members.html">List of all members</a>  </div>
@@ -101,7 +102,7 @@ Inheritance diagram for ippl::multigrid_preconditioner&lt; Field, OperatorF &gt;
 <div class="dyncontent">
 <div class="center"><img src="structippl_1_1multigrid__preconditioner__inherit__graph.png" border="0" usemap="#aippl_1_1multigrid__preconditioner_3_01Field_00_01OperatorF_01_4_inherit__map" alt="Inheritance graph"/></div>
 <map name="aippl_1_1multigrid__preconditioner_3_01Field_00_01OperatorF_01_4_inherit__map" id="aippl_1_1multigrid__preconditioner_3_01Field_00_01OperatorF_01_4_inherit__map">
-<area shape="rect" title="Multigrid preconditioner for linear solvers." alt="" coords="5,225,195,632"/>
+<area shape="rect" title="Multigrid preconditioner for linear solvers." alt="" coords="5,225,195,705"/>
 <area shape="rect" href="structippl_1_1preconditioner.html" title=" " alt="" coords="33,5,167,177"/>
 </map>
 </div>
@@ -110,8 +111,9 @@ Collaboration diagram for ippl::multigrid_preconditioner&lt; Field, OperatorF &g
 <div class="dyncontent">
 <div class="center"><img src="structippl_1_1multigrid__preconditioner__coll__graph.png" border="0" usemap="#aippl_1_1multigrid__preconditioner_3_01Field_00_01OperatorF_01_4_coll__map" alt="Collaboration graph"/></div>
 <map name="aippl_1_1multigrid__preconditioner_3_01Field_00_01OperatorF_01_4_coll__map" id="aippl_1_1multigrid__preconditioner_3_01Field_00_01OperatorF_01_4_coll__map">
-<area shape="rect" title="Multigrid preconditioner for linear solvers." alt="" coords="5,225,195,632"/>
-<area shape="rect" href="structippl_1_1preconditioner.html" title=" " alt="" coords="33,5,167,177"/>
+<area shape="rect" title="Multigrid preconditioner for linear solvers." alt="" coords="56,269,245,735"/>
+<area shape="rect" href="structippl_1_1preconditioner.html" title=" " alt="" coords="5,20,139,192"/>
+<area shape="rect" href="classippl_1_1ParameterList.html" title=" " alt="" coords="163,5,298,207"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -129,9 +131,9 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0f942182aa81eceb2422573fde7a2a98"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a0f942182aa81eceb2422573fde7a2a98">multigrid_preconditioner</a> (OperatorF &amp;&amp;op, unsigned pre_smooth_iters=2, unsigned post_smooth_iters=2, double omega_jacobi=0.8, int min_cells_per_rank_per_dim=4, bool communication=true)</td></tr>
-<tr class="memdesc:a0f942182aa81eceb2422573fde7a2a98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new <a class="el" href="structippl_1_1multigrid__preconditioner.html" title="Multigrid preconditioner for linear solvers.">multigrid_preconditioner</a> object.  <a href="structippl_1_1multigrid__preconditioner.html#a0f942182aa81eceb2422573fde7a2a98">More...</a><br /></td></tr>
-<tr class="separator:a0f942182aa81eceb2422573fde7a2a98"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abc7a2847806ab665858bc6f7a02823da"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#abc7a2847806ab665858bc6f7a02823da">multigrid_preconditioner</a> (OperatorF &amp;&amp;op, unsigned pre_smooth_iters=2, unsigned post_smooth_iters=2, double omega_jacobi=0.8, int min_cells_per_rank_per_dim=4, bool communication=true, std::string coarseSolver=<a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a0e1c8cb028b9f96b6a99536dc8e7cc46">pcg_preconditioner_defaults::mg_coarse_solver</a>, int coarseMaxIterations=<a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#adb5d71ef4295b9a83ce55afaed3bd14d">pcg_preconditioner_defaults::mg_coarse_max_iterations</a>, double coarseTolerance=<a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a40ab18f6916801240e2e77a966e0da1a">pcg_preconditioner_defaults::mg_coarse_tolerance</a>)</td></tr>
+<tr class="memdesc:abc7a2847806ab665858bc6f7a02823da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a new <a class="el" href="structippl_1_1multigrid__preconditioner.html" title="Multigrid preconditioner for linear solvers.">multigrid_preconditioner</a> object.  <a href="structippl_1_1multigrid__preconditioner.html#abc7a2847806ab665858bc6f7a02823da">More...</a><br /></td></tr>
+<tr class="separator:abc7a2847806ab665858bc6f7a02823da"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac190ef0c79c40645671bd92fa74a4965"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#ac190ef0c79c40645671bd92fa74a4965">setDebugPrint</a> (bool enabled)</td></tr>
 <tr class="memdesc:ac190ef0c79c40645671bd92fa74a4965"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables or disables debug printing of the multigrid state.  <a href="structippl_1_1multigrid__preconditioner.html#ac190ef0c79c40645671bd92fa74a4965">More...</a><br /></td></tr>
 <tr class="separator:ac190ef0c79c40645671bd92fa74a4965"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -172,6 +174,15 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a2d717a54a7479e5df7c1363cf606af7f inherit pub_static_attribs_structippl_1_1preconditioner"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1preconditioner.html#a2d717a54a7479e5df7c1363cf606af7f">Dim</a> = <a class="el" href="structippl_1_1detail_1_1Expression.html#af8ae99c70daf0572b403dcd1bf832d72">Field::dim</a></td></tr>
 <tr class="separator:a2d717a54a7479e5df7c1363cf606af7f inherit pub_static_attribs_structippl_1_1preconditioner"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-types" name="pro-types"></a>
+Protected Types</h2></td></tr>
+<tr class="memitem:ad84e8cc90d9beab99338e2a7f0f5c2b7"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a> = std::invoke_result_t&lt; OperatorF &amp;, <a class="el" href="classippl_1_1Field.html">Field</a> &amp; &gt;</td></tr>
+<tr class="separator:ad84e8cc90d9beab99338e2a7f0f5c2b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a466663ab64723cf1455be57546742b6a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a466663ab64723cf1455be57546742b6a">Scalar</a> = typename <a class="el" href="classippl_1_1BareField.html#a2fb15a61aa1f2751015b7e4f42d54ddf">Field::value_type</a></td></tr>
+<tr class="separator:a466663ab64723cf1455be57546742b6a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af23c80257648dfa13b9e431cab3b4c6e"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#af23c80257648dfa13b9e431cab3b4c6e">CoarseCG</a> = <a class="el" href="classippl_1_1CG.html">CG</a>&lt; <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#a466663ab64723cf1455be57546742b6a">Scalar</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#a466663ab64723cf1455be57546742b6a">Scalar</a>, <a class="el" href="classippl_1_1Field.html">Field</a> &gt;</td></tr>
+<tr class="separator:af23c80257648dfa13b9e431cab3b4c6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a2004086a0d1c1b90d1d6a03ea7f21ebe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a2004086a0d1c1b90d1d6a03ea7f21ebe">debug_print_field</a> (const <a class="el" href="classippl_1_1Field.html">Field</a> &amp;field, const std::string &amp;name, size_t level) const</td></tr>
@@ -189,6 +200,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:af0615bb0e6525a3d376c78d1bdf8921e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#af0615bb0e6525a3d376c78d1bdf8921e">vcycle</a> (size_t level)</td></tr>
 <tr class="memdesc:af0615bb0e6525a3d376c78d1bdf8921e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a multigrid V-cycle.  <a href="structippl_1_1multigrid__preconditioner.html#af0615bb0e6525a3d376c78d1bdf8921e">More...</a><br /></td></tr>
 <tr class="separator:af0615bb0e6525a3d376c78d1bdf8921e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08f61bfb58ed52c2e056459536b8b227"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a08f61bfb58ed52c2e056459536b8b227">solveCoarse</a> (size_t level)</td></tr>
+<tr class="separator:a08f61bfb58ed52c2e056459536b8b227"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab32436b1dc11e0bec77f70991c640771"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#ab32436b1dc11e0bec77f70991c640771">smooth_jacobi</a> (const size_t level, const unsigned iters)</td></tr>
 <tr class="memdesc:ab32436b1dc11e0bec77f70991c640771"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs Jacobi smoothing on a given level.  <a href="structippl_1_1multigrid__preconditioner.html#ab32436b1dc11e0bec77f70991c640771">More...</a><br /></td></tr>
 <tr class="separator:ab32436b1dc11e0bec77f70991c640771"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -211,6 +224,14 @@ Protected Attributes</h2></td></tr>
 <tr class="separator:ae7de20dc854efd87228f16ebfba4dfdf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a22a79eb8021d07e908e22e343585f042"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a22a79eb8021d07e908e22e343585f042">is_all_periodic_</a> = false</td></tr>
 <tr class="separator:a22a79eb8021d07e908e22e343585f042"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac601fab32f284e683c49029664a824f2"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#ac601fab32f284e683c49029664a824f2">coarseSolver_m</a></td></tr>
+<tr class="separator:ac601fab32f284e683c49029664a824f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1b486d97da6c4659242bd9d9ac16af2e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a1b486d97da6c4659242bd9d9ac16af2e">coarseMaxIterations_m</a></td></tr>
+<tr class="separator:a1b486d97da6c4659242bd9d9ac16af2e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abd934afd691183298c7c787119f8a585"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParameterList.html">ParameterList</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#abd934afd691183298c7c787119f8a585">coarseParams_m</a></td></tr>
+<tr class="separator:abd934afd691183298c7c787119f8a585"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8eea5c98b0e8bd58193bc7fd448c9b78"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="structippl_1_1multigrid__preconditioner.html#af23c80257648dfa13b9e431cab3b4c6e">CoarseCG</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a8eea5c98b0e8bd58193bc7fd448c9b78">coarseCg_m</a></td></tr>
+<tr class="separator:a8eea5c98b0e8bd58193bc7fd448c9b78"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4bd3fa7f10e348a8ba738654970d321f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1multigrid__preconditioner.html#a4bd3fa7f10e348a8ba738654970d321f">debug_print_</a> = false</td></tr>
 <tr class="separator:a4bd3fa7f10e348a8ba738654970d321f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_attribs_structippl_1_1preconditioner"><td colspan="2" onclick="javascript:toggleInherit('pro_attribs_structippl_1_1preconditioner')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="structippl_1_1preconditioner.html">ippl::preconditioner&lt; Field &gt;</a></td></tr>
@@ -229,6 +250,30 @@ struct ippl::multigrid_preconditioner&lt; Field, OperatorF &gt;</div><p >Multigr
   </dd>
 </dl>
 </div><h2 class="groupheader">Member Typedef Documentation</h2>
+<a id="af23c80257648dfa13b9e431cab3b4c6e" name="af23c80257648dfa13b9e431cab3b4c6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af23c80257648dfa13b9e431cab3b4c6e">&#9670;&#160;</a></span>CoarseCG</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::CoarseCG =  <a class="el" href="classippl_1_1CG.html">CG</a>&lt;<a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#ad84e8cc90d9beab99338e2a7f0f5c2b7">OperatorRet</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#a466663ab64723cf1455be57546742b6a">Scalar</a>, <a class="el" href="structippl_1_1multigrid__preconditioner.html#a466663ab64723cf1455be57546742b6a">Scalar</a>, <a class="el" href="classippl_1_1Field.html">Field</a>&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a5286b5d37003e92837583946e9eab7bd" name="a5286b5d37003e92837583946e9eab7bd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5286b5d37003e92837583946e9eab7bd">&#9670;&#160;</a></span>layout_type</h2>
 
@@ -261,9 +306,57 @@ template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , ty
 
 </div>
 </div>
+<a id="ad84e8cc90d9beab99338e2a7f0f5c2b7" name="ad84e8cc90d9beab99338e2a7f0f5c2b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad84e8cc90d9beab99338e2a7f0f5c2b7">&#9670;&#160;</a></span>OperatorRet</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::OperatorRet =  std::invoke_result_t&lt;OperatorF&amp;, <a class="el" href="classippl_1_1Field.html">Field</a>&amp;&gt;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a466663ab64723cf1455be57546742b6a" name="a466663ab64723cf1455be57546742b6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a466663ab64723cf1455be57546742b6a">&#9670;&#160;</a></span>Scalar</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::Scalar =  typename <a class="el" href="classippl_1_1BareField.html#a2fb15a61aa1f2751015b7e4f42d54ddf">Field::value_type</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0f942182aa81eceb2422573fde7a2a98" name="a0f942182aa81eceb2422573fde7a2a98"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f942182aa81eceb2422573fde7a2a98">&#9670;&#160;</a></span>multigrid_preconditioner()</h2>
+<a id="abc7a2847806ab665858bc6f7a02823da" name="abc7a2847806ab665858bc6f7a02823da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc7a2847806ab665858bc6f7a02823da">&#9670;&#160;</a></span>multigrid_preconditioner()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -307,7 +400,25 @@ template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , ty
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">bool&#160;</td>
-          <td class="paramname"><em>communication</em> = <code>true</code>&#160;</td>
+          <td class="paramname"><em>communication</em> = <code>true</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>coarseSolver</em> = <code><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a0e1c8cb028b9f96b6a99536dc8e7cc46">pcg_preconditioner_defaults::mg_coarse_solver</a></code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>coarseMaxIterations</em> = <code><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#adb5d71ef4295b9a83ce55afaed3bd14d">pcg_preconditioner_defaults::mg_coarse_max_iterations</a></code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>coarseTolerance</em> = <code><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a40ab18f6916801240e2e77a966e0da1a">pcg_preconditioner_defaults::mg_coarse_tolerance</a></code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -331,6 +442,9 @@ template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , ty
     <tr><td class="paramname">omega_jacobi</td><td>Jacobi relaxation parameter (default: 0.8). </td></tr>
     <tr><td class="paramname">min_cells_per_rank_per_dim</td><td>Minimum number of cells per rank per dimension on the coarsest level (default: 4). </td></tr>
     <tr><td class="paramname">communication</td><td>Whether to perform halo communication (default: true). </td></tr>
+    <tr><td class="paramname">coarseSolver</td><td>Coarse solver: "jacobi" (default) or "cg". </td></tr>
+    <tr><td class="paramname">coarseMaxIterations</td><td>Jacobi steps or <a class="el" href="classippl_1_1CG.html">CG</a> iteration limit (default: 50). </td></tr>
+    <tr><td class="paramname">coarseTolerance</td><td>Relative <a class="el" href="classippl_1_1CG.html">CG</a> residual tolerance (default: 1e-12). </td></tr>
   </table>
   </dd>
 </dl>
@@ -806,6 +920,34 @@ template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , ty
 
 </div>
 </div>
+<a id="a08f61bfb58ed52c2e056459536b8b227" name="a08f61bfb58ed52c2e056459536b8b227"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08f61bfb58ed52c2e056459536b8b227">&#9670;&#160;</a></span>solveCoarse()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::solveCoarse </td>
+          <td>(</td>
+          <td class="paramtype">size_t&#160;</td>
+          <td class="paramname"><em>level</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af0615bb0e6525a3d376c78d1bdf8921e" name="af0615bb0e6525a3d376c78d1bdf8921e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af0615bb0e6525a3d376c78d1bdf8921e">&#9670;&#160;</a></span>vcycle()</h2>
 
@@ -844,6 +986,102 @@ template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , ty
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
+<a id="a8eea5c98b0e8bd58193bc7fd448c9b78" name="a8eea5c98b0e8bd58193bc7fd448c9b78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8eea5c98b0e8bd58193bc7fd448c9b78">&#9670;&#160;</a></span>coarseCg_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt;<a class="el" href="structippl_1_1multigrid__preconditioner.html#af23c80257648dfa13b9e431cab3b4c6e">CoarseCG</a>&gt; <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::coarseCg_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1b486d97da6c4659242bd9d9ac16af2e" name="a1b486d97da6c4659242bd9d9ac16af2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b486d97da6c4659242bd9d9ac16af2e">&#9670;&#160;</a></span>coarseMaxIterations_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::coarseMaxIterations_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abd934afd691183298c7c787119f8a585" name="abd934afd691183298c7c787119f8a585"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd934afd691183298c7c787119f8a585">&#9670;&#160;</a></span>coarseParams_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1ParameterList.html">ParameterList</a> <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::coarseParams_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac601fab32f284e683c49029664a824f2" name="ac601fab32f284e683c49029664a824f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac601fab32f284e683c49029664a824f2">&#9670;&#160;</a></span>coarseSolver_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename <a class="el" href="classippl_1_1Field.html">Field</a> , typename OperatorF &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string <a class="el" href="structippl_1_1multigrid__preconditioner.html">ippl::multigrid_preconditioner</a>&lt; <a class="el" href="classippl_1_1Field.html">Field</a>, OperatorF &gt;::coarseSolver_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ae7de20dc854efd87228f16ebfba4dfdf" name="ae7de20dc854efd87228f16ebfba4dfdf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae7de20dc854efd87228f16ebfba4dfdf">&#9670;&#160;</a></span>communication_</h2>
 

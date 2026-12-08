@@ -119,6 +119,12 @@ Variables</h2></td></tr>
 <tr class="separator:a4606b932636d6e78991568aea7704093"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4ff3bab202680a082426709ee8520ddf"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a4ff3bab202680a082426709ee8520ddf">mg_communication</a> = false</td></tr>
 <tr class="separator:a4ff3bab202680a082426709ee8520ddf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0e1c8cb028b9f96b6a99536dc8e7cc46"><td class="memItemLeft" align="right" valign="top">constexpr const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a0e1c8cb028b9f96b6a99536dc8e7cc46">mg_coarse_solver</a> = &quot;jacobi&quot;</td></tr>
+<tr class="separator:a0e1c8cb028b9f96b6a99536dc8e7cc46"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb5d71ef4295b9a83ce55afaed3bd14d"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#adb5d71ef4295b9a83ce55afaed3bd14d">mg_coarse_max_iterations</a> = 50</td></tr>
+<tr class="separator:adb5d71ef4295b9a83ce55afaed3bd14d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a40ab18f6916801240e2e77a966e0da1a"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a40ab18f6916801240e2e77a966e0da1a">mg_coarse_tolerance</a> = 1e-12</td></tr>
+<tr class="separator:a40ab18f6916801240e2e77a966e0da1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a942da6c93f761001960ccd0c78860c93"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; const char *, 8 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1pcg__preconditioner__defaults.html#a942da6c93f761001960ccd0c78860c93">valid_types</a></td></tr>
 <tr class="separator:a942da6c93f761001960ccd0c78860c93"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
@@ -227,6 +233,72 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">constexpr int ippl::pcg_preconditioner_defaults::gauss_seidel_outer = 2</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adb5d71ef4295b9a83ce55afaed3bd14d" name="adb5d71ef4295b9a83ce55afaed3bd14d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb5d71ef4295b9a83ce55afaed3bd14d">&#9670;&#160;</a></span>mg_coarse_max_iterations</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr int ippl::pcg_preconditioner_defaults::mg_coarse_max_iterations = 50</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0e1c8cb028b9f96b6a99536dc8e7cc46" name="a0e1c8cb028b9f96b6a99536dc8e7cc46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e1c8cb028b9f96b6a99536dc8e7cc46">&#9670;&#160;</a></span>mg_coarse_solver</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr const char* ippl::pcg_preconditioner_defaults::mg_coarse_solver = &quot;jacobi&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a40ab18f6916801240e2e77a966e0da1a" name="a40ab18f6916801240e2e77a966e0da1a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40ab18f6916801240e2e77a966e0da1a">&#9670;&#160;</a></span>mg_coarse_tolerance</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr double ippl::pcg_preconditioner_defaults::mg_coarse_tolerance = 1e-12</td>
         </tr>
       </table>
   </td>

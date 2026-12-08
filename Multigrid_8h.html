@@ -91,10 +91,13 @@ $(function() {
 <div class="textblock"><code>#include &quot;Kokkos_Core.hpp&quot;</code><br />
 <code>#include &quot;<a class="el" href="Ippl_8h_source.html">Ippl.h</a>&quot;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;iostream&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;ostream&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="BcTypes_8h_source.html">Field/BcTypes.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Vector_8h_source.html">Types/Vector.h</a>&quot;</code><br />
@@ -103,62 +106,63 @@ $(function() {
 <code>#include &quot;<a class="el" href="Index_8h_source.html">Index/Index.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="NDIndex_8h_source.html">Index/NDIndex.h</a>&quot;</code><br />
 <code>#include &quot;Kokkos_NumericTraits.hpp&quot;</code><br />
+<code>#include &quot;<a class="el" href="CG_8h_source.html">LinearSolvers/CG.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="Preconditioner_8h_source.html">LinearSolvers/Preconditioner.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for Multigrid.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="Multigrid_8h__incl.png" border="0" usemap="#aMultigrid_8h" alt=""/></div>
 <map name="aMultigrid_8h" id="aMultigrid_8h">
-<area shape="rect" title=" " alt="" coords="1758,5,1839,31"/>
-<area shape="rect" title=" " alt="" coords="1625,592,1749,617"/>
-<area shape="rect" href="Ippl_8h.html" title=" " alt="" coords="451,79,504,104"/>
-<area shape="rect" title=" " alt="" coords="1219,665,1291,691"/>
-<area shape="rect" title=" " alt="" coords="175,592,241,617"/>
-<area shape="rect" title=" " alt="" coords="446,445,514,471"/>
-<area shape="rect" href="Vector_8h.html" title=" " alt="" coords="829,519,939,544"/>
-<area shape="rect" title=" " alt="" coords="493,592,544,617"/>
-<area shape="rect" title=" " alt="" coords="2097,592,2156,617"/>
-<area shape="rect" href="NDIndex_8h.html" title=" " alt="" coords="1587,372,1704,397"/>
-<area shape="rect" href="Index_8h.html" title=" " alt="" coords="1637,445,1736,471"/>
-<area shape="rect" href="SubFieldLayout_8h.html" title=" " alt="" coords="727,225,921,251"/>
-<area shape="rect" title=" " alt="" coords="2016,79,2085,104"/>
-<area shape="rect" href="BcTypes_8h.html" title=" " alt="" coords="1459,225,1573,251"/>
-<area shape="rect" href="IpplTimings_8h.html" title=" " alt="" coords="2445,519,2581,544"/>
-<area shape="rect" title=" " alt="" coords="2211,79,2389,104"/>
-<area shape="rect" href="Preconditioner_8h.html" title=" " alt="" coords="2161,372,2359,397"/>
-<area shape="rect" href="IpplTypes_8h.html" title=" " alt="" coords="145,519,271,544"/>
-<area shape="rect" href="Inform_8h.html" title=" " alt="" coords="44,592,151,617"/>
-<area shape="rect" href="Communicator_8h.html" title=" " alt="" coords="533,372,733,397"/>
-<area shape="rect" href="Environment_8h.html" title=" " alt="" coords="198,152,386,177"/>
-<area shape="rect" href="ParallelDispatch_8h.html" title=" " alt="" coords="296,372,459,397"/>
-<area shape="rect" href="IpplCore_8h.html" title=" " alt="" coords="728,152,808,177"/>
-<area shape="rect" title=" " alt="" coords="313,665,380,691"/>
-<area shape="rect" title=" " alt="" coords="63,665,132,691"/>
-<area shape="rect" title=" " alt="" coords="368,445,421,471"/>
-<area shape="rect" title=" " alt="" coords="551,665,611,691"/>
-<area shape="rect" href="Archive_8h.html" title=" " alt="" coords="972,445,1132,471"/>
-<area shape="rect" href="ViewTypes_8h.html" title=" " alt="" coords="1309,519,1443,544"/>
-<area shape="rect" title=" " alt="" coords="1365,665,1448,691"/>
-<area shape="rect" title=" " alt="" coords="722,665,862,691"/>
-<area shape="rect" title=" " alt="" coords="829,592,925,617"/>
-<area shape="rect" href="IpplExpressions_8h.html" title=" " alt="" coords="950,592,1141,617"/>
-<area shape="rect" href="Vector_8hpp.html" title=" " alt="" coords="619,592,703,617"/>
-<area shape="rect" href="IpplOperations_8h.html" title=" " alt="" coords="1847,665,2030,691"/>
-<area shape="rect" href="FieldLayout_8h.html" title=" " alt="" coords="1205,299,1376,324"/>
-<area shape="rect" title=" " alt="" coords="2374,592,2421,617"/>
-<area shape="rect" href="NDIndex_8hpp.html" title=" " alt="" coords="1468,519,1599,544"/>
-<area shape="rect" href="Index_8hpp.html" title=" " alt="" coords="1876,519,1988,544"/>
-<area shape="rect" href="PAssert_8h.html" title=" " alt="" coords="2234,592,2350,617"/>
-<area shape="rect" title=" " alt="" coords="2593,665,2671,691"/>
-<area shape="rect" title=" " alt="" coords="2347,665,2402,691"/>
-<area shape="rect" href="SubFieldLayout_8hpp.html" title=" " alt="" coords="721,299,927,324"/>
-<area shape="rect" href="UniformCartesian_8h.html" title=" " alt="" coords="1606,299,1789,324"/>
-<area shape="rect" href="BcTypes_8hpp.html" title=" " alt="" coords="1401,299,1530,324"/>
-<area shape="rect" title=" " alt="" coords="2919,592,2972,617"/>
-<area shape="rect" title=" " alt="" coords="2497,592,2551,617"/>
-<area shape="rect" href="Timer_8h.html" title=" " alt="" coords="2575,592,2678,617"/>
-<area shape="rect" href="my__auto__ptr_8h.html" title=" " alt="" coords="2754,592,2894,617"/>
-<area shape="rect" href="ViewUtils_8h.html" title=" " alt="" coords="1811,445,1936,471"/>
+<area shape="rect" title=" " alt="" coords="1510,5,1591,31"/>
+<area shape="rect" title=" " alt="" coords="762,665,886,691"/>
+<area shape="rect" href="Ippl_8h.html" title=" " alt="" coords="1071,152,1124,177"/>
+<area shape="rect" title=" " alt="" coords="375,739,447,764"/>
+<area shape="rect" title=" " alt="" coords="94,665,159,691"/>
+<area shape="rect" title=" " alt="" coords="1751,519,1819,544"/>
+<area shape="rect" title=" " alt="" coords="971,739,1053,764"/>
+<area shape="rect" href="Vector_8h.html" title=" " alt="" coords="1295,592,1404,617"/>
+<area shape="rect" title=" " alt="" coords="1696,665,1747,691"/>
+<area shape="rect" title=" " alt="" coords="2584,665,2643,691"/>
+<area shape="rect" href="NDIndex_8h.html" title=" " alt="" coords="769,445,887,471"/>
+<area shape="rect" href="Index_8h.html" title=" " alt="" coords="560,519,659,544"/>
+<area shape="rect" title=" " alt="" coords="2209,739,2263,764"/>
+<area shape="rect" href="SubFieldLayout_8h.html" title=" " alt="" coords="1469,299,1662,324"/>
+<area shape="rect" title=" " alt="" coords="2471,79,2529,104"/>
+<area shape="rect" title=" " alt="" coords="2553,79,2623,104"/>
+<area shape="rect" href="BcTypes_8h.html" title=" " alt="" coords="716,299,831,324"/>
+<area shape="rect" href="IpplTimings_8h.html" title=" " alt="" coords="2052,592,2188,617"/>
+<area shape="rect" title=" " alt="" coords="2647,79,2825,104"/>
+<area shape="rect" href="CG_8h.html" title=" " alt="" coords="1537,79,1671,104"/>
+<area shape="rect" href="Preconditioner_8h.html" title=" " alt="" coords="2355,445,2554,471"/>
+<area shape="rect" href="IpplTypes_8h.html" title=" " alt="" coords="246,592,373,617"/>
+<area shape="rect" href="Inform_8h.html" title=" " alt="" coords="195,225,301,251"/>
+<area shape="rect" href="Communicator_8h.html" title=" " alt="" coords="1571,445,1771,471"/>
+<area shape="rect" href="Environment_8h.html" title=" " alt="" coords="1003,225,1191,251"/>
+<area shape="rect" href="ParallelDispatch_8h.html" title=" " alt="" coords="1120,519,1283,544"/>
+<area shape="rect" href="IpplCore_8h.html" title=" " alt="" coords="1317,225,1397,251"/>
+<area shape="rect" title=" " alt="" coords="1578,739,1638,764"/>
+<area shape="rect" href="Archive_8h.html" title=" " alt="" coords="936,519,1096,544"/>
+<area shape="rect" href="ViewTypes_8h.html" title=" " alt="" coords="785,592,919,617"/>
+<area shape="rect" title=" " alt="" coords="1354,739,1494,764"/>
+<area shape="rect" title=" " alt="" coords="1049,665,1145,691"/>
+<area shape="rect" href="IpplExpressions_8h.html" title=" " alt="" coords="1329,665,1519,691"/>
+<area shape="rect" href="Vector_8hpp.html" title=" " alt="" coords="1221,665,1305,691"/>
+<area shape="rect" href="FieldLayout_8h.html" title=" " alt="" coords="1216,372,1387,397"/>
+<area shape="rect" href="FEMVector_8h.html" title=" " alt="" coords="1164,299,1292,324"/>
+<area shape="rect" title=" " alt="" coords="1963,665,2010,691"/>
+<area shape="rect" href="NDIndex_8hpp.html" title=" " alt="" coords="405,519,536,544"/>
+<area shape="rect" href="Index_8hpp.html" title=" " alt="" coords="1760,592,1872,617"/>
+<area shape="rect" href="PAssert_8h.html" title=" " alt="" coords="1771,665,1887,691"/>
+<area shape="rect" title=" " alt="" coords="1900,739,1977,764"/>
+<area shape="rect" href="SubFieldLayout_8hpp.html" title=" " alt="" coords="1462,372,1669,397"/>
+<area shape="rect" href="UniformCartesian_8h.html" title=" " alt="" coords="347,372,530,397"/>
+<area shape="rect" href="BcTypes_8hpp.html" title=" " alt="" coords="554,372,683,397"/>
+<area shape="rect" title=" " alt="" coords="2085,665,2139,691"/>
+<area shape="rect" title=" " alt="" coords="2163,665,2218,691"/>
+<area shape="rect" href="Timer_8h.html" title=" " alt="" coords="2242,665,2345,691"/>
+<area shape="rect" href="my__auto__ptr_8h.html" title=" " alt="" coords="2369,665,2509,691"/>
+<area shape="rect" title=" " alt="" coords="1736,152,1811,177"/>
+<area shape="rect" href="SolverAlgorithm_8h.html" title=" " alt="" coords="1587,152,1711,177"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
