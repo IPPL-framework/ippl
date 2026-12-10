@@ -4,8 +4,9 @@ function(ippl_io_test executable name backend ranks)
   if(ranks EQUAL 1)
     add_test(NAME ${name} COMMAND $<TARGET_FILE:${executable}>)
   else()
-    add_test(NAME ${name} COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks}
-      ${MPIEXEC_PREFLAGS} $<TARGET_FILE:${executable}> ${MPIEXEC_POSTFLAGS})
+    add_test(NAME ${name}
+             COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+                     $<TARGET_FILE:${executable}> ${MPIEXEC_POSTFLAGS})
   endif()
   set(_env "IPPL_TEST_IO_BACKEND=${backend}")
   if(backend STREQUAL "bp5")
@@ -13,9 +14,18 @@ function(ippl_io_test executable name backend ranks)
   elseif(backend MATCHES "^h5hut")
     list(APPEND _env "IPPL_TEST_H5HUT=1")
   endif()
-  set_tests_properties(${name} PROPERTIES TIMEOUT 180 PROCESSORS ${ranks}
-    LABELS "unit;io;${backend}" ENVIRONMENT "${_env}"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/runs/${name}")
+  set_tests_properties(
+    ${name}
+    PROPERTIES TIMEOUT
+               180
+               PROCESSORS
+               ${ranks}
+               LABELS
+               "unit;io;${backend}"
+               ENVIRONMENT
+               "${_env}"
+               WORKING_DIRECTORY
+               "${CMAKE_CURRENT_BINARY_DIR}/runs/${name}")
 endfunction()
 
 if(IPPL_ENABLE_OPENPMD)
@@ -29,10 +39,12 @@ if(IPPL_ENABLE_OPENPMD)
     ippl_io_test(OpenPMDRoundTrip OpenPMDRoundTripSerialBP5 bp5 1)
   endif()
 endif()
-add_ippl_test(IORoundTrip COMPILE_ONLY)
+if(IPPL_ENABLE_OPENPMD OR IPPL_ENABLE_H5HUT)
+  add_ippl_test(IORoundTrip COMPILE_ONLY)
+endif()
 if(IPPL_ENABLE_ALPINE)
-  add_ippl_test(LandauDampingStreamTest COMPILE_ONLY
-    INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/demos/alpineStream")
+  add_ippl_test(LandauDampingStreamTest COMPILE_ONLY INCLUDE_DIRS
+                "${PROJECT_SOURCE_DIR}/demos/alpineStream")
 endif()
 foreach(backend IN ITEMS hdf5 bp5 h5hut)
   if((backend STREQUAL "hdf5" AND IPPL_ENABLE_OPENPMD AND "HDF5" IN_LIST IPPL_OPENPMD_BACKENDS)
