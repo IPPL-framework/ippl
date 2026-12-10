@@ -149,11 +149,12 @@ namespace ippl {
         // Copy metadata to host
         Kokkos::deep_copy(nDest_h_, nDest_d_);
         const size_type nDest = nDest_h_(0);
+        position_execution_space metadataExec;
 
         // destRanks prefix
         if (nDest > 0) {
             Kokkos::deep_copy(
-                position_execution_space{},
+                metadataExec,
                 Kokkos::subview(destRanks_h_,
                                 Kokkos::pair<size_t, size_t>{size_t(0), size_t(nDest)}),
                 Kokkos::subview(destRanks_d_,
@@ -161,9 +162,10 @@ namespace ippl {
         }
 
         // counts + offsets
-        Kokkos::deep_copy(position_execution_space{}, rankSendCount_h_, rankSendCount_d_);
-        Kokkos::deep_copy(position_execution_space{}, sendOffsets_h_, sendOffsets_d_);
-        position_execution_space{}.fence("ParticleSpatialLayout: host migration metadata ready");
+        Kokkos::deep_copy(metadataExec, rankSendCount_h_, rankSendCount_d_);
+        Kokkos::deep_copy(metadataExec, sendOffsets_h_, sendOffsets_d_);
+        // Host consumers must not depend on optional profiling-timer fences.
+        metadataExec.fence("particle migration metadata ready");
 
         // Build host destination list without allocation
         destinationRanks_host_.clear();

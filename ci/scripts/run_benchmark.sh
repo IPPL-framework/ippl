@@ -33,8 +33,8 @@ fi
 echo "Using benchmark binary: $BENCH_BIN"
 
 # shellcheck disable=SC2086
-# --cpu-bind=none avoids conflicts with the outer SLURM allocation's CPU binding.
-srun --cpu-bind=none $SRUN_FLAGS \
+# Default CPU binding is kept: the GPU wrappers derive each rank's GPU from its CPU affinity.
+srun $SRUN_FLAGS \
   "$BENCH_BIN" \
   16 16 16 100000 5 FFT 0.01 LeapFrog \
   --overallocate 2.0 --info 10 \
