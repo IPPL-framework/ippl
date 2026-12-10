@@ -51,6 +51,13 @@ using C and Fortran compilers; installed LAPACKE or MKL providers are also suppo
 See [Kokkos Kernels configuration](cmake/BuildSystem.md#kokkos-kernels-and-host-eigenanalysis)
 for dependency setup and options controlling host eigenanalysis.
 
+File IO (particle and field output **and** input) is provided by the Stream IO layer
+and can use the [openPMD](https://github.com/openPMD/openPMD) (HDF5 or ADIOS2 BP5) or
+H5hut backends, enabled with `-DIPPL_ENABLE_OPENPMD=ON` / `-DIPPL_ENABLE_H5HUT=ON`.
+See [src/Stream/IO/README.md](src/Stream/IO/README.md) for the `IOWriter` / `IOReader`
+API, backend options, and writer/reader examples; `demos/alpineStream` shows both
+end-to-end in a benchmark application.
+
 **Feedback & Support**
 If you find any issues with the manual, please report them in the [Manual's GitHub repository](https://github.com/IPPL-framework/Manual).
 

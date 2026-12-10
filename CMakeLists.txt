@@ -20,6 +20,25 @@ endif()
 project(IPPL VERSION 3.5.0 LANGUAGES CXX)
 
 # ------------------------------------------------------------------------------
+# Hermetic runtime resolution for locally built (FetchContent) libraries
+#
+# We build and link against libraries fetched into the build tree (Kokkos, Heffte, openPMD, H5hut,
+# adios2, hdf5, ...).  With modern default linking those dependencies are recorded as DT_RUNPATH,
+# which the dynamic loader searches AFTER LD_LIBRARY_PATH -- so a same-named (typically older)
+# library from a uenv/spack view or the system would silently be loaded instead of the one the code
+# was compiled against, causing ABI breakage. Old-style DT_RPATH is searched BEFORE LD_LIBRARY_PATH,
+# so force it globally and give every installed artifact an $ORIGIN-based RPATH: the libraries we
+# build always win, in the build tree and after install.
+# ------------------------------------------------------------------------------
+include(GNUInstallDirs)
+if(NOT CMAKE_EXE_LINKER_FLAGS MATCHES "disable-new-dtags")
+  string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--disable-new-dtags")
+  string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,--disable-new-dtags")
+endif()
+set(CMAKE_INSTALL_RPATH "$ORIGIN" "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+list(REMOVE_ITEM CMAKE_INSTALL_RPATH "")
+
+# ------------------------------------------------------------------------------
 # Module path, setup before including any cmake modules
 # ------------------------------------------------------------------------------
 list(PREPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake" "${PROJECT_SOURCE_DIR}/CMakeModules")
@@ -60,9 +79,16 @@ option(IPPL_MARK_FAILING_TESTS
 option(IPPL_ENABLE_SCRIPTS "Generate job script templates for some benchmarks/tests" OFF)
 option(IPPL_ENABLE_BENCHMARK "Enable Google Benchmark-based benchmarks" OFF)
 
-
 option(IPPL_ENABLE_CATALYST "Enable ParaView Catalyst" OFF)
-set(Catalyst_DIR "" CACHE PATH "Catalyst cmake package directory or install prefix (catalyst_DIR and CATALYST_DIR also accepted)")
+option(IPPL_ENABLE_H5HUT "Enable H5hut particle and field I/O" OFF)
+option(IPPL_ENABLE_OPENPMD "Enable openPMD particle and field I/O" OFF)
+set(IPPL_OPENPMD_BACKENDS "HDF5" CACHE STRING "openPMD backends: HDF5;ADIOS2")
+set(Catalyst_DIR
+    ""
+    CACHE
+      PATH
+      "Catalyst cmake package directory or install prefix (catalyst_DIR and CATALYST_DIR also accepted)"
+)
 set(Catalyst_VERSION "" CACHE STRING "Catalyst version or git.<tag/branch/sha> (default 2.1.0)")
 # "Build IPPL as a shared library (ON) or static library (OFF)" OFF) if(IPPL_DYL)
 # set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE) message(WARNING "IPPL_DYL is deprecated; use
