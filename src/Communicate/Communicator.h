@@ -10,6 +10,7 @@
 
 #include "Communicate/BufferHandler.h"
 #include "Communicate/LoggingBufferHandler.h"
+#include "Communicate/MessageChunks.h"
 #include "Communicate/Request.h"
 #include "Communicate/Status.h"
 
@@ -145,6 +146,42 @@ namespace ippl {
             double getDefaultOverallocation() const { return defaultOveralloc_m; }
             void setDefaultOverallocation(double factor);
 
+            //! Default for getMaxMessageBytes(); the environment variable
+            //! IPPL_MAX_MESSAGE_BYTES overrides it at ippl::initialize(). With two rounds in
+            //! flight, 64 MiB was never slower than whole-buffer messages on GH200 nodes and
+            //! needed the least buffer memory (test/particle/benchmarkLargeMessageMigration).
+            static constexpr size_type defaultMaxMessageBytes = size_type(64) << 20;
+
+            /**
+             * @brief Upper bound in bytes for one particle-migration message.
+             * @details Particle migration packs at most this many bytes per peer and memory
+             * space into one buffer and waits for the whole round before packing the next, so
+             * communication buffers stay below (number of peers) x this value. Every rank must
+             * use the same value, since both peers derive the chunk boundaries from it.
+             */
+            size_type getMaxMessageBytes() const noexcept { return maxMessageBytes_m; }
+
+            /**
+             * @param bytes positive message bound; values above INT_MAX are clamped to INT_MAX
+             * because MPI byte counts are int.
+             * @throws std::invalid_argument if bytes is zero
+             */
+            void setMaxMessageBytes(size_type bytes);
+
+            //! Default for getMessageRoundsInFlight(); the environment variable
+            //! IPPL_MESSAGE_ROUNDS_IN_FLIGHT overrides it at ippl::initialize().
+            static constexpr size_type defaultMessageRoundsInFlight = 2;
+
+            /**
+             * @brief Number of particle-migration rounds that may be in flight at once.
+             * @details 1 waits for every round before packing the next one; larger values
+             * overlap packing and transfer at the cost of that many buffers per peer.
+             */
+            size_type getMessageRoundsInFlight() const noexcept { return roundsInFlight_m; }
+
+            //! @throws std::invalid_argument if rounds is zero
+            void setMessageRoundsInFlight(size_type rounds);
+
             template <typename MemorySpace = Kokkos::DefaultExecutionSpace::memory_space,
                       typename T           = char>
             buffer_type<MemorySpace> getBuffer(size_type size, double overallocation = 1.0);
@@ -171,19 +208,43 @@ namespace ippl {
             template <class Buffer, typename Archive>
             void recv(int src, int tag, Buffer& buffer, Archive& ar, size_type msize,
                       size_type nrecvs) {
-                assertMessageSize(msize);
-                MPI_Status status;
-                MPI_Recv(ar.getBuffer(), msize, MPI_BYTE, src, tag, *comm_m, &status);
-
+                recv(src, tag, ar, msize);
                 buffer.deserialize(ar, nrecvs);
             }
 
             template <class Buffer, typename Archive>
             void isend(int dest, int tag, Buffer& buffer, Archive& ar, MPI_Request& request,
                        size_type nsends) {
-                assertMessageSize(ar.getSize());
                 buffer.serialize(ar, nsends);
+                assertMessageSize(ar.getSize());
                 MPI_Isend(ar.getBuffer(), ar.getSize(), MPI_BYTE, dest, tag, *comm_m, &request);
+            }
+
+            template <class Buffer, typename Archive>
+            void isend(int dest, int tag, Buffer& buffer, Archive& ar,
+                       std::vector<MPI_Request>& requests, size_type nsends) {
+                buffer.serialize(ar, nsends);
+                isend(dest, tag, ar, requests);
+            }
+
+            /**
+             * @brief Append all requests for a possibly large archive transfer.
+             * @note Keep the archive alive until every request completes. Both peers must use
+             * the same maxChunkBytes; the default preserves single-message small transfers.
+             */
+            template <typename Archive>
+            void isend(int dest, int tag, Archive& ar, std::vector<MPI_Request>& requests,
+                       int maxChunkBytes = INT_MAX) {
+                auto* data = ar.getBuffer();
+                detail::forEachMessageChunk(
+                    ar.getSize(),
+                    [&](size_type offset, int count) {
+                        MPI_Request request;
+                        MPI_Isend(offset ? data + offset : data, count, MPI_BYTE, dest, tag,
+                                  *comm_m, &request);
+                        requests.push_back(request);
+                    },
+                    maxChunkBytes);
             }
 
             template <typename Archive>
@@ -193,10 +254,37 @@ namespace ippl {
             }
 
             template <typename Archive>
-            void recv(int src, int tag, Archive& ar, size_type msize) {
-                assertMessageSize(msize);
-                MPI_Status status;
-                MPI_Recv(ar.getBuffer(), msize, MPI_BYTE, src, tag, *comm_m, &status);
+            void recv(int src, int tag, Archive& ar, size_type msize, int maxChunkBytes = INT_MAX) {
+                auto* data = ar.getBuffer();
+                detail::forEachMessageChunk(
+                    msize,
+                    [&](size_type offset, int count) {
+                        MPI_Status status;
+                        MPI_Recv(offset ? data + offset : data, count, MPI_BYTE, src, tag, *comm_m,
+                                 &status);
+                        // If the first receive used a wildcard, bind the remaining chunks to it.
+                        src = status.MPI_SOURCE;
+                        tag = status.MPI_TAG;
+                    },
+                    maxChunkBytes);
+            }
+
+            template <typename Archive>
+            void irecv(int src, int tag, Archive& ar, std::vector<MPI_Request>& requests,
+                       size_type msize, int maxChunkBytes = INT_MAX) {
+                if (src == MPI_ANY_SOURCE || tag == MPI_ANY_TAG) {
+                    throw std::invalid_argument("Chunked irecv requires a concrete source and tag");
+                }
+                auto* data = ar.getBuffer();
+                detail::forEachMessageChunk(
+                    msize,
+                    [&](size_type offset, int count) {
+                        MPI_Request request;
+                        MPI_Irecv(offset ? data + offset : data, count, MPI_BYTE, src, tag, *comm_m,
+                                  &request);
+                        requests.push_back(request);
+                    },
+                    maxChunkBytes);
             }
 
             template <typename Archive>
@@ -219,6 +307,10 @@ namespace ippl {
             }
 
             double defaultOveralloc_m = 1.0;
+
+            size_type maxMessageBytes_m = defaultMaxMessageBytes;
+
+            size_type roundsInFlight_m = defaultMessageRoundsInFlight;
 
             /////////////////////////////////////////////////////////////////////////////////////
 

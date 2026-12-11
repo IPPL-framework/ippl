@@ -2,6 +2,11 @@
 // Class Archive
 //   Class to (de-)serialize in MPI communication.
 //
+#include <limits>
+#include <string>
+
+#include "Utility/IpplException.h"
+
 #include "Archive.h"
 
 #if defined(KOKKOS_ENABLE_CUDA)
@@ -58,11 +63,68 @@ namespace ippl {
             }
         };
 
+        /*
+         * Inverse of SerializeHashFunctor: writes the i-th packed entry to
+         * view_data[hash(i)]. A functor rather than a lambda, because NVCC cannot
+         * name a device lambda inside a template whose pack precedes HashView.
+         * The bytes are gathered into a register and stored as one T: the target
+         * slots are scattered, and byte-wise stores to them would not coalesce.
+         */
+        template <typename T, typename HashView, typename BufferPtr>
+        struct DeserializeHashFunctor {
+            T* view_data;
+            HashView hash;
+            BufferPtr buf;
+            size_t rpos;
+
+            KOKKOS_INLINE_FUNCTION void operator()(const size_t i) const {
+                T value{};
+                copyBytes(reinterpret_cast<char*>(&value), buf + i * sizeof(T) + rpos, sizeof(T));
+                view_data[hash(i)] = value;
+            }
+        };
+
+        template <typename T, unsigned Dim, typename HashView, typename BufferPtr>
+        struct DeserializeHashVectorFunctor {
+            Vector<T, Dim>* view_data;
+            HashView hash;
+            BufferPtr buf;
+            size_t rpos;
+
+            KOKKOS_INLINE_FUNCTION void operator()(const size_t i, const size_t d) const {
+                T value{};
+                copyBytes(reinterpret_cast<char*>(&value), buf + (Dim * i + d) * sizeof(T) + rpos,
+                          sizeof(T));
+                view_data[hash(i)][d] = value;
+            }
+        };
+
         // =================================================================
         // GPU buffer management
         // =================================================================
 
 #if defined(KOKKOS_ENABLE_CUDA) || defined(KOKKOS_ENABLE_HIP)
+
+        template <class... Properties>
+        typename Archive<Properties...>::pointer_type Archive<Properties...>::allocateGpuBuffer(
+            size_type size) {
+            void* ptr = nullptr;
+#if defined(KOKKOS_ENABLE_CUDA)
+            const auto status = cudaMalloc(&ptr, size);
+            const bool failed = status != cudaSuccess;
+            const char* error = cudaGetErrorString(status);
+#else
+            const auto status = hipMalloc(&ptr, size);
+            const bool failed = status != hipSuccess;
+            const char* error = hipGetErrorString(status);
+#endif
+            if (failed) {
+                throw IpplException(
+                    "Archive::allocateGpuBuffer",
+                    "GPU allocation of " + std::to_string(size) + " bytes failed: " + error);
+            }
+            return static_cast<pointer_type>(ptr);
+        }
 
         template <class... Properties>
         void Archive<Properties...>::gpuAlloc(size_type size) {
@@ -73,15 +135,12 @@ namespace ippl {
             // granularity (64 KB on MI250X / MI300X).  Without this,
             // hsa_amd_ipc_memory_attach fails with INVALID_ARGUMENT.
             static constexpr size_type kGranularity = 65536;
+            if (size > std::numeric_limits<size_type>::max() - (kGranularity - 1)) {
+                throw IpplException("Archive::gpuAlloc", "GPU allocation size overflow");
+            }
             size = ((size + kGranularity - 1) / kGranularity) * kGranularity;
 #endif
-            void* ptr = nullptr;
-#if defined(KOKKOS_ENABLE_CUDA)
-            (void)cudaMalloc(&ptr, size);
-#else
-            (void)hipMalloc(&ptr, size);
-#endif
-            buffer_ptr_m  = static_cast<pointer_type>(ptr);
+            buffer_ptr_m  = allocateGpuBuffer(size);
             buffer_size_m = size;
         }
 
@@ -123,23 +182,29 @@ namespace ippl {
 
 #if defined(KOKKOS_ENABLE_HIP)
                 static constexpr size_type kGranularity = 65536;
+                if (size > std::numeric_limits<size_type>::max() - (kGranularity - 1)) {
+                    throw IpplException("Archive::resizeBuffer", "GPU allocation size overflow");
+                }
                 size = ((size + kGranularity - 1) / kGranularity) * kGranularity;
 #endif
-                pointer_type new_ptr = nullptr;
-                void* vptr           = nullptr;
-#if defined(KOKKOS_ENABLE_CUDA)
-                (void)cudaMalloc(&vptr, size);
-#else
-                (void)hipMalloc(&vptr, size);
-#endif
-                new_ptr = static_cast<pointer_type>(vptr);
+                pointer_type new_ptr = allocateGpuBuffer(size);
 
                 if (buffer_ptr_m && buffer_size_m > 0) {
 #if defined(KOKKOS_ENABLE_CUDA)
-                    (void)cudaMemcpy(new_ptr, buffer_ptr_m, buffer_size_m, cudaMemcpyDeviceToDevice);
+                    const auto status =
+                        cudaMemcpy(new_ptr, buffer_ptr_m, buffer_size_m, cudaMemcpyDeviceToDevice);
+                    if (status != cudaSuccess) {
+                        (void)cudaFree(new_ptr);
+                        throw IpplException("Archive::resizeBuffer", cudaGetErrorString(status));
+                    }
                     (void)cudaFree(buffer_ptr_m);
 #else
-                    (void)hipMemcpy(new_ptr, buffer_ptr_m, buffer_size_m, hipMemcpyDeviceToDevice);
+                    const auto status =
+                        hipMemcpy(new_ptr, buffer_ptr_m, buffer_size_m, hipMemcpyDeviceToDevice);
+                    if (status != hipSuccess) {
+                        (void)hipFree(new_ptr);
+                        throw IpplException("Archive::resizeBuffer", hipGetErrorString(status));
+                    }
                     (void)hipFree(buffer_ptr_m);
 #endif
                 }
@@ -347,6 +412,47 @@ namespace ippl {
                 });
             Kokkos::fence();
             readpos_m += Dim * size * nrecvs;
+        }
+
+        // =================================================================
+        // Deserialize — scalar into indexed slots
+        // =================================================================
+
+        template <class... Properties>
+        template <typename T, class... ViewArgs, typename HashView>
+        void Archive<Properties...>::deserializeIndexed(Kokkos::View<T*, ViewArgs...>& view,
+                                                        const HashView& indices, size_type nrecvs) {
+            using exec_space  = typename HashView::execution_space;
+            using policy_type = Kokkos::RangePolicy<exec_space>;
+
+            DeserializeHashFunctor<T, HashView, pointer_type> f{view.data(), indices, bufferData(),
+                                                                readpos_m};
+
+            Kokkos::parallel_for("Archive::deserializeIndexed()", policy_type(0, nrecvs), f);
+            Kokkos::fence();
+            readpos_m += sizeof(T) * nrecvs;
+        }
+
+        // =================================================================
+        // Deserialize — vector into indexed slots
+        // =================================================================
+
+        template <class... Properties>
+        template <typename T, unsigned Dim, class... ViewArgs, typename HashView>
+        void Archive<Properties...>::deserializeIndexed(
+            Kokkos::View<Vector<T, Dim>*, ViewArgs...>& view, const HashView& indices,
+            size_type nrecvs) {
+            using exec_space = typename HashView::execution_space;
+            using mdrange_t =
+                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<size_type>, exec_space>;
+
+            DeserializeHashVectorFunctor<T, Dim, HashView, pointer_type> f{view.data(), indices,
+                                                                           bufferData(), readpos_m};
+
+            Kokkos::parallel_for("Archive::deserializeIndexed(vector)",
+                                 mdrange_t({0, 0}, {(long int)nrecvs, Dim}), f);
+            Kokkos::fence();
+            readpos_m += Dim * sizeof(T) * nrecvs;
         }
 
         // =================================================================
