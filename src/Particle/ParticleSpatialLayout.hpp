@@ -321,12 +321,7 @@ namespace ippl {
             return myRank;  // truly outside all regions - applyBC should have prevented this
         };
 
-        // Make sure the leaving-mask buffer is large enough; it's reused across
-        // updates to avoid reallocation.
-        ensureLeavingCapacity(pc.getLocalNum());
-        auto& leaving_d = leaving_d_;
-
-        // Pass 1: compute send counts + nInvalid + per-particle "is leaving"
+        // Pass 1: count the leaving particles, in total and per destination rank
         size_type nInvalid    = 0;
         auto& rankSendCount_d = rankSendCount_d_;
         Kokkos::parallel_reduce(
@@ -334,7 +329,6 @@ namespace ippl {
             KOKKOS_LAMBDA(const size_t i, size_type& inval) {
                 const size_type dest = destRankOf(i);
                 const bool leaves    = (dest != myRank);
-                leaving_d(i)         = leaves;
                 inval += leaves;
                 if (leaves)
                     Kokkos::atomic_fetch_add(&rankSendCount_d(dest), size_type(1));
@@ -423,19 +417,6 @@ namespace ippl {
 
         sendIds_capacity_ = newCap;
         Kokkos::realloc(sendIds_d_, newCap);
-    }
-
-    template <typename T, unsigned Dim, class Mesh, typename... Properties>
-    void ParticleSpatialLayout<T, Dim, Mesh, Properties...>::ensureLeavingCapacity(size_t nLocal) {
-        if (nLocal <= leaving_capacity_)
-            return;
-
-        size_t newCap = leaving_capacity_ ? leaving_capacity_ : size_t(1024);
-        while (newCap < nLocal)
-            newCap *= 2;
-
-        leaving_capacity_ = newCap;
-        Kokkos::realloc(leaving_d_, newCap);
     }
 
     template <typename T, unsigned Dim, class Mesh, typename... Properties>
