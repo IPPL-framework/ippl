@@ -113,6 +113,10 @@ namespace ippl {
 
         using hash_container_type = typename detail::ContainerForAllSpaces<detail::hash_type>::type;
 
+        template <typename MemorySpace>
+        using mask_type           = Kokkos::View<bool*, MemorySpace>;
+        using mask_container_type = typename detail::ContainerForAllSpaces<mask_type>::type;
+
         using size_type = detail::size_type;
 
     public:
@@ -473,10 +477,12 @@ namespace ippl {
         hash_container_type deleteIndex_m;
         hash_container_type keepIndex_m;
 
-        //! exchangeInRounds scratch: slots freed by sent particles, slots of received ones.
-        //! Kept between calls so a migration does not allocate device memory.
+        //! exchangeInRounds scratch: slots freed by sent particles, slots of received ones,
+        //! and a mask of the unfilled slots that is all false between calls. Kept between calls
+        //! so a migration allocates device memory only when it needs more than before.
         hash_container_type exchangeSlots_m;
         hash_container_type exchangeTargets_m;
+        mask_container_type exchangeHoles_m;
     };
 }  // namespace ippl
 

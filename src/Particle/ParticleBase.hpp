@@ -604,7 +604,11 @@ namespace ippl {
         // Slots that no received particle refilled are holes; move tail particles into them.
         if (const size_type holes = slotEnd - slotHead; holes > 0) {
             IpplTimings::startTimer(destroyTimer);
-            Kokkos::View<bool*, index_memory_space> isHole("exchangeInRounds holes", localNum_m);
+            auto& holeMask = exchangeHoles_m.template get<index_memory_space>();
+            if (holeMask.extent(0) < localNum_m) {
+                holeMask = mask_type<index_memory_space>("exchangeInRounds holes", localNum_m);
+            }
+            auto isHole    = holeMask;
             auto slotsView = slots;
             Kokkos::parallel_for(
                 "exchangeInRounds mark holes", policy_type(slotHead, slotEnd),
@@ -612,6 +616,10 @@ namespace ippl {
             Kokkos::fence();
             internalDestroy<index_memory_space, index_exec_space>(
                 KOKKOS_LAMBDA(size_t i) { return isHole(i); }, holes);
+            // Unmark only the marked slots, so the mask stays all false between calls.
+            Kokkos::parallel_for(
+                "exchangeInRounds clear holes", policy_type(slotHead, slotEnd),
+                KOKKOS_LAMBDA(const size_t i) { isHole(slotsView(i)) = false; });
             Kokkos::fence();
             IpplTimings::stopTimer(destroyTimer);
         }
