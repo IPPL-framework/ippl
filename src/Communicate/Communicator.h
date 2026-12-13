@@ -146,40 +146,51 @@ namespace ippl {
             double getDefaultOverallocation() const { return defaultOveralloc_m; }
             void setDefaultOverallocation(double factor);
 
-            //! Default for getMaxMessageBytes(); the environment variable
-            //! IPPL_MAX_MESSAGE_BYTES overrides it at ippl::initialize(). With two rounds in
-            //! flight, 64 MiB was never slower than whole-buffer messages on GH200 nodes and
-            //! needed the least buffer memory (test/particle/benchmarkLargeMessageMigration).
+            //! Default for getMaxMessageBytes(); IPPL_MAX_MESSAGE_BYTES (a positive integer with
+            //! an optional K, M or G suffix) overrides it at ippl::initialize(). With two rounds
+            //! in flight, 64 MiB was never slower than whole-buffer messages on GH200 and MI300A
+            //! nodes and needed the least buffer memory on GH200
+            //! (test/particle/benchmarkLargeMessageMigration).
             static constexpr size_type defaultMaxMessageBytes = size_type(64) << 20;
 
             /**
-             * @brief Upper bound in bytes for one particle-migration message.
-             * @details Particle migration packs at most this many bytes per peer and memory
-             * space into one buffer and waits for the whole round before packing the next, so
-             * communication buffers stay below (number of peers) x this value. Every rank must
-             * use the same value, since both peers derive the chunk boundaries from it.
+             * @brief Upper bound in bytes for the particle data sent to one peer per round.
+             * @details A migration round carries this value divided by the packed bytes of one
+             * particle, summed over all memory spaces, particles per peer (at least one). The
+             * messages of one round, one per memory space, therefore stay below this value
+             * together, unless a single particle is larger. With
+             * W = getMessageRoundsInFlight(), the buffers of a migration stay below about
+             * W x (send peers + receive peers) x this value. Both peers derive the round
+             * boundaries from it, so every rank must use the same value.
              */
             size_type getMaxMessageBytes() const noexcept { return maxMessageBytes_m; }
 
             /**
              * @param bytes positive message bound; values above INT_MAX are clamped to INT_MAX
              * because MPI byte counts are int.
+             * @note Call it on every rank with the same value. ippl::initialize() checks this
+             * only for the values it reads from the environment.
              * @throws std::invalid_argument if bytes is zero
              */
             void setMaxMessageBytes(size_type bytes);
 
-            //! Default for getMessageRoundsInFlight(); the environment variable
-            //! IPPL_MESSAGE_ROUNDS_IN_FLIGHT overrides it at ippl::initialize().
+            //! Default for getMessageRoundsInFlight(); IPPL_MESSAGE_ROUNDS_IN_FLIGHT overrides
+            //! it at ippl::initialize().
             static constexpr size_type defaultMessageRoundsInFlight = 2;
 
             /**
-             * @brief Number of particle-migration rounds that may be in flight at once.
-             * @details 1 waits for every round before packing the next one; larger values
-             * overlap packing and transfer at the cost of that many buffers per peer.
+             * @brief Number of particle-migration rounds that may be posted at once.
+             * @details Once this many rounds are in flight, migration waits for and unpacks the
+             * oldest one before packing the next. With 1, every round completes before the next
+             * is packed; with 2, the next round is packed while the previous one is on the
+             * wire. Every further round in flight adds one set of send and receive buffers.
              */
             size_type getMessageRoundsInFlight() const noexcept { return roundsInFlight_m; }
 
-            //! @throws std::invalid_argument if rounds is zero
+            /**
+             * @note Call it on every rank with the same value, as for setMaxMessageBytes().
+             * @throws std::invalid_argument if rounds is zero
+             */
             void setMessageRoundsInFlight(size_type rounds);
 
             template <typename MemorySpace = Kokkos::DefaultExecutionSpace::memory_space,
