@@ -231,8 +231,7 @@ TYPED_TEST(ParticleSendRecv, SendAndReceiveInRounds) {
     unsigned int localBefore = bunch->getLocalNum();
     ippl::Comm->allreduce(localBefore, totalBefore, 1, std::plus<unsigned int>());
 
-    const auto previousCap    = ippl::Comm->getMaxMessageBytes();
-    const auto previousWindow = ippl::Comm->getMessageRoundsInFlight();
+    MessageSettingsGuard restoreSettings;
     // Three particles per message, plus one byte so the cap is not a multiple of the
     // particle size: every migrating pair needs several rounds.
     ippl::Comm->setMaxMessageBytes(3 * (sizeof(vector_type) + sizeof(int) + sizeof(value_type))
@@ -275,9 +274,6 @@ TYPED_TEST(ParticleSendRecv, SendAndReceiveInRounds) {
         ippl::Comm->allreduce(localParticles, totalParticles, 1, std::plus<unsigned int>());
         ASSERT_EQ(totalBefore, totalParticles) << "rounds in flight: " << window;
     }
-
-    ippl::Comm->setMaxMessageBytes(previousCap);
-    ippl::Comm->setMessageRoundsInFlight(previousWindow);
 }
 
 int main(int argc, char* argv[]) {
