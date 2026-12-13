@@ -369,7 +369,9 @@ namespace ippl {
          */
         void recvFromRank(int rank, int tag, size_type nRecvs);
 
-        // Retain every chunk/memory-space request until completion before deserializing.
+        // Retain every chunk/memory-space request until completion before deserializing. The
+        // finalizer appends the particles at the given offset and returns the receive buffers
+        // to the pool.
         std::pair<std::vector<MPI_Request>, std::function<void(size_type)>> postRecvFromRank(
             int rank, int tag, size_type nRecvs);
 

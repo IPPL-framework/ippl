@@ -291,25 +291,9 @@ namespace ippl {
     void ParticleBase<PLayout, IP...>::sendToRank(int rank, int tag,
                                                   std::vector<MPI_Request>& requests,
                                                   const HashType& hash) {
-        const size_type nSends = hash.size();
-
-        auto hashes = hash_container_type(hash, [&]<typename MemorySpace>() {
-            return attributes_m.template get<MemorySpace>().size() > 0;
-        });
-        detail::runForAllSpaces([&]<typename MemorySpace>() {
-            size_type bufSize = packedSize<MemorySpace>(nSends);
-            if (bufSize == 0) {
-                return;
-            }
-            auto buf = Comm->getBuffer<MemorySpace>(bufSize);
-
-            forAllAttributes<MemorySpace>([&]<typename Attribute>(Attribute& att) {
-                att->serialize(*buf, hashes.template get<MemorySpace>(), nSends);
-            });
-
-            Comm->isend(rank, tag++, *buf, requests);
-            buf->resetWritePos();
-        });
+        // The send buffers stay taken until the caller frees them, e.g. with
+        // Comm->freeAllBuffers().
+        postSendToRank(rank, tag, requests, hash);
     }
 
     template <class PLayout, typename... IP>
@@ -335,31 +319,11 @@ namespace ippl {
     template <class PLayout, typename... IP>
     std::pair<std::vector<MPI_Request>, std::function<void(size_t)>>
     ParticleBase<PLayout, IP...>::postRecvFromRank(int rank, int tag, size_type nRecvs) {
-        std::vector<MPI_Request> requests;
-
-        // Collect (buf, nRecvs) per memory space for deferred deserialization
-        auto deferred = std::make_shared<std::vector<std::function<void(size_type)>>>();
-
-        detail::runForAllSpaces([&]<typename MemorySpace>() {
-            size_type bufSize = packedSize<MemorySpace>(nRecvs);
-            if (bufSize == 0)
-                return;
-
-            auto buf = Comm->getBuffer<MemorySpace>(bufSize);
-            Comm->irecv(rank, tag++, *buf, requests, bufSize);
-
-            deferred->push_back([this, buf, nRecvs](size_type offset) {
-                forAllAttributes<MemorySpace>([&]<typename Attribute>(Attribute& att) {
-                    att->deserialize(*buf, offset, nRecvs);
-                });
-                buf->resetReadPos();
-            });
-        });
-
+        auto posted   = postRecvFromRankIndexed(rank, tag, nRecvs);
+        auto finalize = std::move(posted.second);
         // Finalize takes the offset (localNum_m after destruction) and advances it
-        return {std::move(requests), [this, deferred, nRecvs](size_type offset) {
-                    for (auto& fn : *deferred)
-                        fn(offset);
+        return {std::move(posted.first), [this, finalize, nRecvs](size_type offset) {
+                    finalize(offset, nullptr);
                     localNum_m += nRecvs;
                 }};
     }

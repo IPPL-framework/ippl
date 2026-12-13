@@ -166,6 +166,51 @@ TYPED_TEST(ParticleSendRecv, SendAndRecieve) {
     }
 }
 
+TYPED_TEST(ParticleSendRecv, SendToRankAndPostRecvFromRank) {
+    using bunch_type = typename TestFixture::bunch_type;
+    using value_type = typename bunch_type::charge_container_type::value_type;
+    using hash_type  = typename TestFixture::playout_type::hash_type;
+    auto& bunch      = this->bunch;
+
+    const int rank   = ippl::Comm->rank();
+    const int nRanks = ippl::Comm->size();
+    if (nRanks < 2) {
+        GTEST_SKIP() << "Needs at least two ranks";
+    }
+
+    // Every rank sends copies of its first particles, which carry its rank in Q, to the next
+    // rank and appends those of the previous rank. All ranks hold the same number of particles.
+    bunch->Q                 = static_cast<value_type>(rank);
+    const size_t localBefore = bunch->getLocalNum();
+    const size_t nSend       = std::min<size_t>(10, localBefore);
+    hash_type ids("ids", nSend);
+    Kokkos::parallel_for(
+        "SendToRank ids", Kokkos::RangePolicy<typename hash_type::execution_space>(0, nSend),
+        KOKKOS_LAMBDA(const size_t i) { ids(i) = static_cast<int>(i); });
+    Kokkos::fence();
+
+    const int tag                     = 42;
+    std::vector<MPI_Request> requests = bunch->sendToRank((rank + 1) % nRanks, tag, ids);
+    auto [recvRequests, finalize] =
+        bunch->postRecvFromRank((rank + nRanks - 1) % nRanks, tag, nSend);
+    requests.insert(requests.end(), recvRequests.begin(), recvRequests.end());
+    MPI_Waitall(static_cast<int>(requests.size()), requests.data(), MPI_STATUSES_IGNORE);
+
+    bunch->forAllAttributes([&]<typename Attribute>(Attribute*& attribute) {
+        attribute->reserve(localBefore + nSend);
+    });
+    finalize(localBefore);
+    ippl::Comm->freeAllBuffers();
+
+    ASSERT_EQ(bunch->getLocalNum(), localBefore + nSend);
+    auto Q_host = bunch->Q.getHostMirror();
+    Kokkos::deep_copy(Q_host, bunch->Q.getView());
+    const auto previous = static_cast<value_type>((rank + nRanks - 1) % nRanks);
+    for (size_t i = 0; i < bunch->getLocalNum(); ++i) {
+        ASSERT_EQ(Q_host(i), i < localBefore ? static_cast<value_type>(rank) : previous);
+    }
+}
+
 TYPED_TEST(ParticleSendRecv, SendAndReceiveInRounds) {
     using bunch_type  = typename TestFixture::bunch_type;
     using value_type  = typename bunch_type::charge_container_type::value_type;
