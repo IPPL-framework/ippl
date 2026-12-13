@@ -40,6 +40,8 @@
 
 #if defined(KOKKOS_ENABLE_CUDA)
 #include <cuda_runtime.h>
+#elif defined(KOKKOS_ENABLE_HIP)
+#include <hip/hip_runtime_api.h>
 #else
 #include <unistd.h>
 #endif
@@ -83,10 +85,40 @@ namespace migration_bench {
                                                         + sizeof(bool);
     };
 
-    std::size_t deviceBytesInUse() {
+#if defined(KOKKOS_ENABLE_CUDA) || defined(KOKKOS_ENABLE_HIP)
+#define DEVICE_MEMORY_INFO
+#endif
+
 #if defined(KOKKOS_ENABLE_CUDA)
-        std::size_t freeBytes = 0, totalBytes = 0;
+    void deviceMemInfo(std::size_t& freeBytes, std::size_t& totalBytes) {
         cudaMemGetInfo(&freeBytes, &totalBytes);
+    }
+    int currentDevice() {
+        int device = 0;
+        cudaGetDevice(&device);
+        return device;
+    }
+    void selectDevice(int device) {
+        cudaSetDevice(device);
+    }
+#elif defined(KOKKOS_ENABLE_HIP)
+    void deviceMemInfo(std::size_t& freeBytes, std::size_t& totalBytes) {
+        (void)hipMemGetInfo(&freeBytes, &totalBytes);
+    }
+    int currentDevice() {
+        int device = 0;
+        (void)hipGetDevice(&device);
+        return device;
+    }
+    void selectDevice(int device) {
+        (void)hipSetDevice(device);
+    }
+#endif
+
+    std::size_t deviceBytesInUse() {
+#if defined(DEVICE_MEMORY_INFO)
+        std::size_t freeBytes = 0, totalBytes = 0;
+        deviceMemInfo(freeBytes, totalBytes);
         return totalBytes - freeBytes;
 #else
         // Resident set size of this process (Linux), the closest host-side analogue.
@@ -100,9 +132,9 @@ namespace migration_bench {
     }
 
     std::size_t deviceBytesTotal() {
-#if defined(KOKKOS_ENABLE_CUDA)
+#if defined(DEVICE_MEMORY_INFO)
         std::size_t freeBytes = 0, totalBytes = 0;
-        cudaMemGetInfo(&freeBytes, &totalBytes);
+        deviceMemInfo(freeBytes, totalBytes);
         return totalBytes;
 #else
         return 0;
@@ -114,18 +146,17 @@ namespace migration_bench {
     public:
         explicit PeakSampler(int intervalUs)
             : peak_m(deviceBytesInUse()) {
-#if defined(KOKKOS_ENABLE_CUDA)
-            int device = 0;
-            cudaGetDevice(&device);
+#if defined(DEVICE_MEMORY_INFO)
+            const int device = currentDevice();
 #endif
             thread_m = std::thread([this, intervalUs
-#if defined(KOKKOS_ENABLE_CUDA)
+#if defined(DEVICE_MEMORY_INFO)
                                     ,
                                     device
 #endif
             ] {
-#if defined(KOKKOS_ENABLE_CUDA)
-                cudaSetDevice(device);
+#if defined(DEVICE_MEMORY_INFO)
+                selectDevice(device);
 #endif
                 while (!stop_m.load(std::memory_order_relaxed)) {
                     peak_m = std::max(peak_m.load(), deviceBytesInUse());
