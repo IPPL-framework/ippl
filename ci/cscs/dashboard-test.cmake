@@ -29,7 +29,15 @@ set(CTEST_GROUP "Experimental")
 ctest_start(Experimental GROUP "${CTEST_GROUP}" APPEND)
 
 # --- run tests : we use srun and already control parallelism ---
-ctest_test(PARALLEL_LEVEL 1 RETURN_VALUE test_result)
+# CSCS CI note: a bare-metal test stage without cmake cannot run the 'install_consumer_smoke' test
+# (label 'install'; see unit_tests/install/). OPALX PR #707 excluded that label on such stages. Set
+# CTEST_EXCLUDE_LABELS in the pipeline job when the test environment has no cmake; leave unset where
+# the uenv (loaded via slurm) provides one.
+set(_ctest_test_args PARALLEL_LEVEL 1 RETURN_VALUE test_result)
+if(DEFINED CTEST_EXCLUDE_LABELS AND NOT "${CTEST_EXCLUDE_LABELS}" STREQUAL "")
+  list(APPEND _ctest_test_args EXCLUDE_LABEL "${CTEST_EXCLUDE_LABELS}")
+endif()
+ctest_test(${_ctest_test_args})
 
 # --- submit test results ---
 ctest_submit()
