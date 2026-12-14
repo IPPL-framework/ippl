@@ -118,11 +118,19 @@ endfunction()
 set(_parent_cache "${IPPL_BINARY_DIR}/CMakeCache.txt")
 ippl_smoke_cache_value(_parent_build_type "${_parent_cache}" "CMAKE_BUILD_TYPE")
 ippl_smoke_cache_value(_parent_kokkos_dir "${_parent_cache}" "Kokkos_DIR")
+ippl_smoke_cache_value(_parent_heffte_dir "${_parent_cache}" "Heffte_DIR")
+ippl_smoke_cache_value(_parent_fft "${_parent_cache}" "IPPL_ENABLE_FFT")
 
 # Parent used an external Kokkos package iff Kokkos_DIR is set to a real path.
 set(_parent_kokkos_fetched TRUE)
 if(_parent_kokkos_dir AND NOT _parent_kokkos_dir MATCHES "NOTFOUND")
   set(_parent_kokkos_fetched FALSE)
+endif()
+
+# Same rule for Heffte (only relevant when IPPL was built with FFT support).
+set(_parent_heffte_fetched TRUE)
+if(_parent_heffte_dir AND NOT _parent_heffte_dir MATCHES "NOTFOUND")
+  set(_parent_heffte_fetched FALSE)
 endif()
 
 # ---- 1. build the ippl target (opportunistic, see header comment) ---------------
@@ -262,6 +270,37 @@ else()
     "consumer resolved the same external Kokkos package as the parent build\n"
     "  parent Kokkos_DIR: ${_parent_kokkos_dir}\n" "  consumer Kokkos_DIR: ${Kokkos_DIR}"
     "${_same_kokkos}")
+endif()
+
+# (b2) Heffte must be the same package the parent build used (only when IPPL was built with FFT
+# support)
+if(_parent_fft MATCHES "^(ON|TRUE|1|YES)$")
+  if(_parent_heffte_fetched)
+    # IPPL built Heffte from source and installs it as part of its own export set; the consumer must
+    # get that copy, not a system/spack Heffte.
+    if(NOT DEFINED HEFFTE_LIB OR "${HEFFTE_LIB}" STREQUAL "")
+      message(
+        FATAL_ERROR "install-smoke: IPPL was built with FFT but the consumer has no Heffte::Heffte "
+                    "target\nFull log: ${_log_file}")
+    endif()
+    cmake_path(IS_PREFIX _staging "${HEFFTE_LIB}" _ok)
+    ippl_smoke_expect("consumer resolves Heffte from the IPPL install tree (${HEFFTE_LIB})"
+                      "${_ok}")
+    if(NOT EXISTS "${HEFFTE_LIB}")
+      message(FATAL_ERROR "install-smoke: Heffte::Heffte points at missing file ${HEFFTE_LIB}")
+    endif()
+  else()
+    # IPPL used an external Heffte package; the consumer must resolve the very same package
+    # directory.
+    set(_same_heffte FALSE)
+    if(Heffte_DIR STREQUAL _parent_heffte_dir)
+      set(_same_heffte TRUE)
+    endif()
+    ippl_smoke_expect(
+      "consumer resolved the same external Heffte package as the parent build\n"
+      "  parent Heffte_DIR: ${_parent_heffte_dir}\n" "  consumer Heffte_DIR: ${Heffte_DIR}"
+      "${_same_heffte}")
+  endif()
 endif()
 
 # (c) the consumer must not be fed anything from the parent build tree or its FetchContent (_deps)
