@@ -184,10 +184,11 @@ TYPED_TEST(ParticleSendRecv, SendToRankAndPostRecvFromRank) {
     const size_t localBefore = bunch->getLocalNum();
     const size_t nSend       = std::min<size_t>(10, localBefore);
     hash_type ids("ids", nSend);
-    Kokkos::parallel_for(
-        "SendToRank ids", Kokkos::RangePolicy<typename hash_type::execution_space>(0, nSend),
-        KOKKOS_LAMBDA(const size_t i) { ids(i) = static_cast<int>(i); });
-    Kokkos::fence();
+    auto ids_host = Kokkos::create_mirror_view(ids);
+    for (size_t i = 0; i < nSend; ++i) {
+        ids_host(i) = static_cast<int>(i);
+    }
+    Kokkos::deep_copy(ids, ids_host);
 
     const int tag                     = 42;
     std::vector<MPI_Request> requests = bunch->sendToRank((rank + 1) % nRanks, tag, ids);
