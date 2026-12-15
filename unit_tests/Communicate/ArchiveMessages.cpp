@@ -120,7 +120,9 @@ void ArchiveMessages::largeMessage() {
     }
 }
 
-TEST_F(ArchiveMessages, LargeMessage) { largeMessage(); }
+TEST_F(ArchiveMessages, LargeMessage) {
+    largeMessage();
+}
 
 TEST_F(ArchiveMessages, GpuAllocationFailureIsReported) {
 #if defined(KOKKOS_ENABLE_CUDA) || defined(KOKKOS_ENABLE_HIP)
