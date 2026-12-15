@@ -128,7 +128,8 @@ namespace ippl {
 
         template <class... Properties>
         void Archive<Properties...>::gpuAlloc(size_type size) {
-            if (size == 0) return;
+            if (size == 0)
+                return;
 #if defined(KOKKOS_ENABLE_HIP)
             // HSA IPC (used by Cray MPICH for large-message GPU transfers)
             // requires allocation sizes to be multiples of the GPU page
@@ -178,7 +179,8 @@ namespace ippl {
         template <class... Properties>
         void Archive<Properties...>::resizeBuffer(size_type size) {
             if constexpr (useRawGpuBuffer()) {
-                if (size <= buffer_size_m) return;
+                if (size <= buffer_size_m)
+                    return;
 
 #if defined(KOKKOS_ENABLE_HIP)
                 static constexpr size_type kGranularity = 65536;
@@ -260,10 +262,10 @@ namespace ippl {
             using exec_space  = typename Kokkos::View<T*, ViewArgs...>::execution_space;
             using policy_type = Kokkos::RangePolicy<exec_space>;
 
-            size_t size    = sizeof(T);
-            auto base      = bufferData();
-            auto writepos  = writepos_m;
-            auto viewSpan  = view.to_mdspan();
+            size_t size   = sizeof(T);
+            auto base     = bufferData();
+            auto writepos = writepos_m;
+            auto viewSpan = view.to_mdspan();
             Kokkos::parallel_for(
                 "Archive::serialize()", policy_type(0, nsends), KOKKOS_LAMBDA(const size_type i) {
                     const T value   = viewSpan(i);
@@ -305,9 +307,9 @@ namespace ippl {
             const Kokkos::View<Vector<T, Dim>*, ViewArgs...>& view, size_type nsends) {
             using exec_space = typename Kokkos::View<T*, ViewArgs...>::execution_space;
 
-            size_t size    = sizeof(T);
-            auto base      = bufferData();
-            auto writepos  = writepos_m;
+            size_t size   = sizeof(T);
+            auto base     = bufferData();
+            auto writepos = writepos_m;
             // Default index type for range policies is int64,
             // so we have to explicitly specify size_type (uint64)
             using mdrange_t =
@@ -368,8 +370,8 @@ namespace ippl {
             if (nrecvs > view.extent(0)) {
                 Kokkos::realloc(view, nrecvs);
             }
-            auto base    = bufferData();
-            auto readpos = readpos_m;
+            auto base     = bufferData();
+            auto readpos  = readpos_m;
             auto viewSpan = view.to_mdspan();
             Kokkos::parallel_for(
                 "Archive::deserialize()", policy_type(0, nrecvs), KOKKOS_LAMBDA(const size_type i) {
@@ -503,7 +505,7 @@ namespace ippl {
                 "Archive::deserialize(offset, vector)", mdrange_t({0, 0}, {(long int)nrecvs, Dim}),
                 KOKKOS_LAMBDA(const size_type i, const size_t d) {
                     const char* src = base + (Dim * i + d) * size + readpos;
-                    char* dst = reinterpret_cast<char*>(&view.data()[offset + i](d));
+                    char* dst       = reinterpret_cast<char*>(&view.data()[offset + i](d));
                     copyBytes(dst, src, size);
                 });
             Kokkos::fence();

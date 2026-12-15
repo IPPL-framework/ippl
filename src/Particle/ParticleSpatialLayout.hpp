@@ -19,12 +19,12 @@
 //   frequency of load balancing (N), or may supply a function to
 //   determine if load balancing should be done or not.
 //
+#include "Ippl.h"
+
 #include <algorithm>
 #include <memory>
 #include <numeric>
 #include <vector>
-
-#include "Ippl.h"
 
 #include "Utility/IpplTimings.h"
 #include "Utility/ParallelDispatch.h"

@@ -19,10 +19,10 @@
 #ifndef IPPL_ARCHIVE_H
 #define IPPL_ARCHIVE_H
 
+#include <type_traits>
+
 #include "Types/IpplTypes.h"
 #include "Types/ViewTypes.h"
-
-#include <type_traits>
 
 #include "Types/Vector.h"
 

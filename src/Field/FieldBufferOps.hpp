@@ -85,7 +85,8 @@ namespace ippl {
                 last[d]  = intersect[d].last() - ldom[d].first() + nghost + 1;
             }
 
-            ippl::parallel_for("ippl::detail::pack()", ippl::createRangePolicy(first, last),
+            ippl::parallel_for(
+                "ippl::detail::pack()", ippl::createRangePolicy(first, last),
                 KOKKOS_LAMBDA(const index_array_type& args) {
                     Vector<int, Dim> igVec = args;
                     for (unsigned d = 0; d < Dim; ++d) {
@@ -98,7 +99,7 @@ namespace ippl {
                         for (unsigned d1 = 0; d1 < d; ++d1) {
                             factor *= intersect[d1].length();
                         }
-                        l += igVec[d] * factor; 
+                        l += igVec[d] * factor;
                     }
 
                     Kokkos::complex<Tb> val = apply(view, args);
@@ -125,7 +126,7 @@ namespace ippl {
                 const int overalloc = ippl::Comm->getDefaultOverallocation();
                 Kokkos::realloc(buffer, size * overalloc);
             }
-            
+
             using index_type = typename ippl::RangePolicy<Dim>::index_type;
             Kokkos::Array<index_type, Dim> first, last;
             for (unsigned d = 0; d < Dim; ++d) {
@@ -133,7 +134,8 @@ namespace ippl {
                 last[d]  = intersect[d].last() - ldom[d].first() + nghost + 1;
             }
 
-            ippl::parallel_for("ippl::detail::pack_field()", ippl::createRangePolicy(first, last),
+            ippl::parallel_for(
+                "ippl::detail::pack_field()", ippl::createRangePolicy(first, last),
                 KOKKOS_LAMBDA(const index_array_type& args) {
                     Vector<int, Dim> igVec = args;
                     for (unsigned d = 0; d < Dim; ++d) {
@@ -146,7 +148,7 @@ namespace ippl {
                         for (unsigned d1 = 0; d1 < d; ++d1) {
                             factor *= intersect[d1].length();
                         }
-                        l += igVec[d] * factor; 
+                        l += igVec[d] * factor;
                     }
                     buffer(l) = apply(view, args);
                 });
@@ -155,15 +157,13 @@ namespace ippl {
 
         // Unpack a linear buffer into a view region, with per-axis conditional
         // reflection of the buffer index. Setting a dimension to true via the
-        // coordBool list reverses the buffer ordering along that axis as it is 
+        // coordBool list reverses the buffer ordering along that axis as it is
         // placed into the view — the primitive operation behind `mirrorField`
         // and behind the Vico solver's reflected-quadrant assembly.
         template <int tensorRank, typename Tb, typename View, unsigned Dim>
-        inline void unpack_impl(const ippl::NDIndex<Dim> intersect,
-                                const View& view,
+        inline void unpack_impl(const ippl::NDIndex<Dim> intersect, const View& view,
                                 ippl::detail::FieldBufferData<Tb>& fd, int nghost,
-                                const ippl::NDIndex<Dim> ldom,
-                                ippl::Vector<bool, Dim> coordBool,
+                                const ippl::NDIndex<Dim> ldom, ippl::Vector<bool, Dim> coordBool,
                                 size_t dim1 = 0, size_t dim2 = 0) {
             using index_array_type = typename ippl::RangePolicy<Dim>::index_array_type;
 
@@ -176,19 +176,17 @@ namespace ippl {
                 last[d]  = intersect[d].last() - ldom[d].first() + nghost + 1;
             }
 
-            ippl::parallel_for("ippl::detail::unpack_impl()",
-                ippl::createRangePolicy(first, last),
+            ippl::parallel_for(
+                "ippl::detail::unpack_impl()", ippl::createRangePolicy(first, last),
                 KOKKOS_LAMBDA(const index_array_type& args) {
                     Vector<int, Dim> igVec = args;
                     for (unsigned d = 0; d < Dim; ++d) {
                         igVec[d] -= first[d];
                     }
 
-
                     for (unsigned d = 0; d < Dim; ++d) {
-                        igVec[d] = coordBool[d] 
-                                   * (intersect[d].length() - 2 * igVec[d] - 1)
-                                   + igVec[d];
+                        igVec[d] =
+                            coordBool[d] * (intersect[d].length() - 2 * igVec[d] - 1) + igVec[d];
                     }
 
                     int l = igVec[0];
@@ -197,11 +195,11 @@ namespace ippl {
                         for (unsigned d1 = 0; d1 < d; ++d1) {
                             factor *= intersect[d1].length();
                         }
-                        l += igVec[d] * factor; 
+                        l += igVec[d] * factor;
                     }
 
-                    ippl::detail::ViewAccess<tensorRank, decltype(view), Dim>::get(view,
-                        dim1, dim2, args) = buffer(l);
+                    ippl::detail::ViewAccess<tensorRank, decltype(view), Dim>::get(
+                        view, dim1, dim2, args) = buffer(l);
                 });
             Kokkos::fence();
         }
@@ -215,23 +213,19 @@ namespace ippl {
         }
 
         template <typename Tb, typename View, unsigned Dim>
-        inline void unpack(const ippl::NDIndex<Dim> intersect,
-                           const View& view, size_t dim1,
-                           ippl::detail::FieldBufferData<Tb>& fd, 
-                           int nghost, const ippl::NDIndex<Dim> ldom,
+        inline void unpack(const ippl::NDIndex<Dim> intersect, const View& view, size_t dim1,
+                           ippl::detail::FieldBufferData<Tb>& fd, int nghost,
+                           const ippl::NDIndex<Dim> ldom,
                            ippl::Vector<bool, Dim> coordBool = false) {
-            unpack_impl<1, Tb, View, Dim>(intersect, view, fd, nghost, ldom, coordBool,
-                                          dim1);
+            unpack_impl<1, Tb, View, Dim>(intersect, view, fd, nghost, ldom, coordBool, dim1);
         }
 
         template <typename Tb, typename View, unsigned Dim>
-        inline void unpack(const ippl::NDIndex<Dim> intersect,
-                           View& view, ippl::detail::FieldBufferData<Tb>& fd,
-                           int nghost, const ippl::NDIndex<Dim> ldom,
-                           size_t dim1, size_t dim2, 
+        inline void unpack(const ippl::NDIndex<Dim> intersect, View& view,
+                           ippl::detail::FieldBufferData<Tb>& fd, int nghost,
+                           const ippl::NDIndex<Dim> ldom, size_t dim1, size_t dim2,
                            ippl::Vector<bool, Dim> coordBool = false) {
-            unpack_impl<2, Tb, View, Dim>(intersect, view, fd, nghost, ldom, coordBool,
-                                          dim1, dim2);
+            unpack_impl<2, Tb, View, Dim>(intersect, view, fd, nghost, ldom, coordBool, dim1, dim2);
         }
 
         // Async MPI_Isend wrapper: pack the intersection into a device-resident
@@ -239,8 +233,8 @@ namespace ippl {
         // issue Comm->isend, and append the resulting request to `requests`.
         template <typename Tb, typename View, unsigned Dim>
         inline void solver_send(int TAG, int id, int i, const ippl::NDIndex<Dim> intersection,
-                                const ippl::NDIndex<Dim> ldom, int nghost,
-                                View& view, ippl::detail::FieldBufferData<Tb>& fd,
+                                const ippl::NDIndex<Dim> ldom, int nghost, View& view,
+                                ippl::detail::FieldBufferData<Tb>& fd,
                                 std::vector<MPI_Request>& requests) {
             using memory_space = typename View::memory_space;
 
@@ -258,8 +252,8 @@ namespace ippl {
 
         template <typename Tb, typename View, unsigned Dim>
         inline void solver_recv(int TAG, int id, int i, const ippl::NDIndex<Dim> intersection,
-                                const ippl::NDIndex<Dim> ldom, int nghost,
-                                View& view, ippl::detail::FieldBufferData<Tb>& fd,
+                                const ippl::NDIndex<Dim> ldom, int nghost, View& view,
+                                ippl::detail::FieldBufferData<Tb>& fd,
                                 ippl::Vector<bool, Dim> coordBool = false) {
             using memory_space = typename View::memory_space;
 
@@ -280,10 +274,8 @@ namespace ippl {
         // Variant of solver_send using pack_field (direct element copy). Needed
         // when the view's element type is not a real scalar (e.g. ippl::Vector).
         template <typename Tb, typename View, unsigned Dim>
-        inline void solver_send_field(int TAG, int id, int i,
-                                      const ippl::NDIndex<Dim> intersection,
-                                      const ippl::NDIndex<Dim> ldom, int nghost,
-                                      View& view,
+        inline void solver_send_field(int TAG, int id, int i, const ippl::NDIndex<Dim> intersection,
+                                      const ippl::NDIndex<Dim> ldom, int nghost, View& view,
                                       ippl::detail::FieldBufferData<Tb>& fd,
                                       std::vector<MPI_Request>& requests) {
             using memory_space = typename View::memory_space;
