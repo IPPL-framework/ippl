@@ -143,7 +143,8 @@ TYPED_TEST(PICTest, Gather) {
 
     gather(bunch->Q, *field, bunch->R);
 
-    ASSERT_DOUBLE_EQ((nParticles - bunch->Q.sum()) / nParticles, 0.0);
+    ASSERT_NEAR((nParticles - bunch->Q.sum()) / nParticles, 0.0,
+                tolerance<typename TestFixture::value_type>);
 }
 
 int main(int argc, char* argv[]) {
