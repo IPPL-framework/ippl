@@ -41,18 +41,25 @@ jobs:
 
       - name: Run clang-format check
         if: steps.files.outputs.files != ''
+        env:
+          BASE: origin/${{ github.base_ref }}
+          FILES: ${{ steps.files.outputs.files }}
         run: |
-          echo "Checking files:"
-          echo "${{ steps.files.outputs.files }}"
-
+          # Only the lines a pull request adds or changes are checked, so violations that are
+          # already on the base branch do not fail it.
           FAIL=0
-          echo "${{ steps.files.outputs.files }}" | tr ' ' '\n' | xargs -n1 -I{} sh -c '
-            clang-format --dry-run "{}"
-            if [ $? -ne 0 ]; then
-              echo "Formatting issue: {}"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            LINES=$(git diff -U0 --no-color "$BASE"...HEAD -- "$f" \
+              | sed -n -E 's/^@@ -[0-9,]+ \+([0-9]+)(,([0-9]+))? @@.*/\1 \3/p' \
+              | awk '{ n = ($2 == "") ? 1 : $2; if (n > 0) printf " --lines=%d:%d", $1, $1 + n - 1 }')
+            [ -n "$LINES" ] || continue
+            echo "Checking $f:$LINES"
+            if ! clang-format --dry-run --Werror $LINES "$f"; then
+              echo "Formatting issue: $f"
               FAIL=1
             fi
-          '
+          done <<< "$FILES"
           if [ $FAIL -ne 0 ]; then
             echo "Some files need clang-format fixes."
             exit 1
