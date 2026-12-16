@@ -38,3 +38,6 @@ add_subdirectory(Utility)
 if(IPPL_ENABLE_KOKKOS_KERNELS)
   add_subdirectory(KokkosKernels)
 endif()
+
+# Install / downstream-consumer smoke test (ctest: install_consumer_smoke)
+add_subdirectory(install)
