@@ -267,7 +267,8 @@ namespace ippl {
             auto writepos = writepos_m;
             auto viewSpan = view.to_mdspan();
             Kokkos::parallel_for(
-                "Archive::serialize()", policy_type(0, nsends), KOKKOS_LAMBDA(const size_type i) {
+                "Archive::serialize()", policy_type(0, static_cast<std::int64_t>(nsends)),
+                KOKKOS_LAMBDA(const size_type i) {
                     const T value   = viewSpan(i);
                     const char* src = reinterpret_cast<const char*>(&value);
                     char* dst       = base + i * size + writepos;
@@ -292,7 +293,8 @@ namespace ippl {
             SerializeHashFunctor<T, HashView, BufferPtr> f{view.data(), hash, bufferData(),
                                                            sizeof(T), writepos_m};
 
-            Kokkos::parallel_for("Archive::serialize(hash)", policy_type(0, nsends), f);
+            Kokkos::parallel_for("Archive::serialize(hash)",
+                                 policy_type(0, static_cast<std::int64_t>(nsends)), f);
             Kokkos::fence();
             writepos_m += sizeof(T) * nsends;
         }
@@ -313,14 +315,16 @@ namespace ippl {
             // Default index type for range policies is int64,
             // so we have to explicitly specify size_type (uint64)
             using mdrange_t =
-                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<size_type>, exec_space>;
+                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<std::int64_t>, exec_space>;
+            using point_t = typename mdrange_t::point_type;
+            using index_t = typename mdrange_t::index_type;
             Kokkos::parallel_for(
                 "Archive::serialize()",
-                // The constructor for Kokkos range policies always
-                // expects int64 regardless of index type provided
-                // by template parameters, so the typecast is necessary
-                // to avoid compiler warnings
-                mdrange_t({0, 0}, {(long int)nsends, Dim}),
+                // cast to the policy's index_type so the point_type elements
+                // are built without narrowing (Kokkos 5.x stores the
+                // IndexType<size_type> values in the point)
+                mdrange_t(point_t{0, 0},
+                          point_t{static_cast<index_t>(nsends), static_cast<index_t>(Dim)}),
                 KOKKOS_LAMBDA(const size_type i, const size_t d) {
                     const T value   = view.data()[i][d];
                     const char* src = reinterpret_cast<const char*>(&value);
@@ -344,13 +348,17 @@ namespace ippl {
             size_t size      = sizeof(T);
             using BufferPtr  = pointer_type;
             using mdrange_t =
-                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<size_type>, exec_space>;
+                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<std::int64_t>, exec_space>;
+            using point_t = typename mdrange_t::point_type;
+            using index_t = typename mdrange_t::index_type;
 
             SerializeHashVectorFunctor<T, Dim, HashView, BufferPtr> f{
                 view.data(), hash, bufferData(), size, writepos_m};
 
             Kokkos::parallel_for("Archive::serialize(hash, vector)",
-                                 mdrange_t({0, 0}, {(long int)nsends, Dim}), f);
+                                 mdrange_t(point_t{0, 0}, point_t{static_cast<index_t>(nsends),
+                                                                  static_cast<index_t>(Dim)}),
+                                 f);
             Kokkos::fence();
             writepos_m += Dim * size * nsends;
         }
@@ -402,11 +410,20 @@ namespace ippl {
                 Kokkos::realloc(view, nrecvs);
             }
             using mdrange_t =
-                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<size_type>, exec_space>;
+                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<std::int64_t>, exec_space>;
             auto base    = bufferData();
             auto readpos = readpos_m;
             Kokkos::parallel_for(
-                "Archive::deserialize()", mdrange_t({0, 0}, {(long int)nrecvs, Dim}),
+                "Archive::deserialize()",
+#if defined(KOKKOS_VERSION) && KOKKOS_VERSION >= 50200
+                // Kokkos 5.2 tightened MDRangePolicy bounds: mixed-type brace
+                // lists no longer compile, so build the point_type explicitly
+                mdrange_t(typename mdrange_t::point_type{0, 0},
+                          typename mdrange_t::point_type{static_cast<std::int64_t>(nrecvs),
+                                                         static_cast<std::int64_t>(Dim)}),
+#else
+                mdrange_t({0, 0}, {(long int)nrecvs, Dim}),
+#endif
                 KOKKOS_LAMBDA(const size_type i, const size_t d) {
                     const char* src = base + (Dim * i + d) * size + readpos;
                     char* dst       = reinterpret_cast<char*>(&view.data()[i](d));
@@ -498,11 +515,20 @@ namespace ippl {
                 Kokkos::resize(view, offset + nrecvs);
             }
             using mdrange_t =
-                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<size_type>, exec_space>;
+                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<std::int64_t>, exec_space>;
             auto base    = bufferData();
             auto readpos = readpos_m;
             Kokkos::parallel_for(
-                "Archive::deserialize(offset, vector)", mdrange_t({0, 0}, {(long int)nrecvs, Dim}),
+                "Archive::deserialize(offset, vector)",
+#if defined(KOKKOS_VERSION) && KOKKOS_VERSION >= 50200
+                // Kokkos 5.2 tightened MDRangePolicy bounds: mixed-type brace
+                // lists no longer compile, so build the point_type explicitly
+                mdrange_t(typename mdrange_t::point_type{0, 0},
+                          typename mdrange_t::point_type{static_cast<std::int64_t>(nrecvs),
+                                                         static_cast<std::int64_t>(Dim)}),
+#else
+                mdrange_t({0, 0}, {(long int)nrecvs, Dim}),
+#endif
                 KOKKOS_LAMBDA(const size_type i, const size_t d) {
                     const char* src = base + (Dim * i + d) * size + readpos;
                     char* dst       = reinterpret_cast<char*>(&view.data()[offset + i](d));
