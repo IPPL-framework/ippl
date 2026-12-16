@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "Utility/IpplTimings.h"
 
 namespace ippl {
@@ -60,6 +62,7 @@ namespace ippl {
                 return false;
             }
             int cutAxisLength = static_cast<int>(domains[it][cutAxis].length());
+            // Halo exchange requires at least two cells in each child along the cut axis.
             if (cutAxisLength < 4) {
                 IpplTimings::stopTimer(tbasicOp);
                 return false;
@@ -111,6 +114,8 @@ namespace ippl {
             IpplTimings::stopTimer(tperpReduction);
         }
 
+        // Reject empty domains, planes, overlaps, gaps, and cuts along forbidden axes before
+        // publishing the new layout.
         IpplTimings::startTimer(tbasicOp);
         const NDIndex<Dim>& globalDomain = fl.getDomain();
         if (domains.size() != static_cast<size_t>(nprocs)) {

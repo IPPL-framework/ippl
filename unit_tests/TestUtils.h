@@ -5,6 +5,8 @@
 #ifndef TEST_UTILS_H
 #define TEST_UTILS_H
 
+#include "Ippl.h"
+
 #include <tuple>
 #include <type_traits>
 
@@ -86,7 +88,7 @@ struct TestForTypes<std::tuple<Types...>> {
  * @tparam T precision
  */
 template <typename T>
-constexpr T tolerance = 10.*Kokkos::Experimental::epsilon_v<T>; 
+constexpr T tolerance = 10. * Kokkos::Experimental::epsilon_v<T>;
 
 /*!
  * Verifies that two values are equal to the correct level of precision
@@ -148,5 +150,28 @@ struct TestParams {
 };
 
 using ippl::detail::nestedViewLoop, ippl::detail::nestedLoop;
+
+/*!
+ * Restores the particle-migration message settings of ippl::Comm when it goes out of scope,
+ * also when a failed assertion returns early from a test.
+ */
+class MessageSettingsGuard {
+public:
+    MessageSettingsGuard()
+        : cap_m(ippl::Comm->getMaxMessageBytes())
+        , rounds_m(ippl::Comm->getMessageRoundsInFlight()) {}
+
+    ~MessageSettingsGuard() {
+        ippl::Comm->setMaxMessageBytes(cap_m);
+        ippl::Comm->setMessageRoundsInFlight(rounds_m);
+    }
+
+    MessageSettingsGuard(const MessageSettingsGuard&)            = delete;
+    MessageSettingsGuard& operator=(const MessageSettingsGuard&) = delete;
+
+private:
+    ippl::detail::size_type cap_m;
+    ippl::detail::size_type rounds_m;
+};
 
 #endif
