@@ -463,13 +463,17 @@ namespace ippl {
             size_type nrecvs) {
             using exec_space = typename HashView::execution_space;
             using mdrange_t =
-                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<size_type>, exec_space>;
+                Kokkos::MDRangePolicy<Kokkos::Rank<2>, Kokkos::IndexType<std::int64_t>, exec_space>;
+            using point_t = typename mdrange_t::point_type;
+            using index_t = typename mdrange_t::index_type;
 
             DeserializeHashVectorFunctor<T, Dim, HashView, pointer_type> f{view.data(), indices,
                                                                            bufferData(), readpos_m};
 
             Kokkos::parallel_for("Archive::deserializeIndexed(vector)",
-                                 mdrange_t({0, 0}, {(long int)nrecvs, Dim}), f);
+                                 mdrange_t(point_t{0, 0}, point_t{static_cast<index_t>(nrecvs),
+                                                                  static_cast<index_t>(Dim)}),
+                                 f);
             Kokkos::fence();
             readpos_m += Dim * sizeof(T) * nrecvs;
         }
