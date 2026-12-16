@@ -84,6 +84,7 @@ $(function() {
   <div class="summary">
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="#pri-types">Private Types</a> &#124;
 <a href="#pri-methods">Private Member Functions</a> &#124;
@@ -100,8 +101,8 @@ Inheritance diagram for ippl::mpi::Communicator:</div>
 <div class="dyncontent">
 <div class="center"><img src="classippl_1_1mpi_1_1Communicator__inherit__graph.png" border="0" usemap="#aippl_1_1mpi_1_1Communicator_inherit__map" alt="Inheritance graph"/></div>
 <map name="aippl_1_1mpi_1_1Communicator_inherit__map" id="aippl_1_1mpi_1_1Communicator_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,225,189,573"/>
-<area shape="rect" href="classTagMaker.html" title=" " alt="" coords="31,5,164,177"/>
+<area shape="rect" title=" " alt="" coords="5,225,217,632"/>
+<area shape="rect" href="classTagMaker.html" title=" " alt="" coords="45,5,178,177"/>
 </map>
 </div>
 <div class="dynheader">
@@ -109,8 +110,8 @@ Collaboration diagram for ippl::mpi::Communicator:</div>
 <div class="dyncontent">
 <div class="center"><img src="classippl_1_1mpi_1_1Communicator__coll__graph.png" border="0" usemap="#aippl_1_1mpi_1_1Communicator_coll__map" alt="Collaboration graph"/></div>
 <map name="aippl_1_1mpi_1_1Communicator_coll__map" id="aippl_1_1mpi_1_1Communicator_coll__map">
-<area shape="rect" title=" " alt="" coords="5,225,189,573"/>
-<area shape="rect" href="classTagMaker.html" title=" " alt="" coords="31,5,164,177"/>
+<area shape="rect" title=" " alt="" coords="5,225,217,632"/>
+<area shape="rect" href="classTagMaker.html" title=" " alt="" coords="45,5,178,177"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -203,6 +204,16 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:aee89d3b312101dc54039bd6364e8e723"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5a7ce086dce910cb2cad9df5873d8330"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a5a7ce086dce910cb2cad9df5873d8330">setDefaultOverallocation</a> (double factor)</td></tr>
 <tr class="separator:a5a7ce086dce910cb2cad9df5873d8330"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aafe0fef90e58201fa8db9ab71b95024e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aafe0fef90e58201fa8db9ab71b95024e">getMaxMessageBytes</a> () const noexcept</td></tr>
+<tr class="memdesc:aafe0fef90e58201fa8db9ab71b95024e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Upper bound in bytes for the particle data sent to one peer per round.  <a href="classippl_1_1mpi_1_1Communicator.html#aafe0fef90e58201fa8db9ab71b95024e">More...</a><br /></td></tr>
+<tr class="separator:aafe0fef90e58201fa8db9ab71b95024e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab14aa4d47dbad2a57e2da104da3d3982"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#ab14aa4d47dbad2a57e2da104da3d3982">setMaxMessageBytes</a> (<a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> bytes)</td></tr>
+<tr class="separator:ab14aa4d47dbad2a57e2da104da3d3982"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae191744ca84453e3af3a03384c85207c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#ae191744ca84453e3af3a03384c85207c">getMessageRoundsInFlight</a> () const noexcept</td></tr>
+<tr class="memdesc:ae191744ca84453e3af3a03384c85207c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of particle-migration rounds that may be posted at once.  <a href="classippl_1_1mpi_1_1Communicator.html#ae191744ca84453e3af3a03384c85207c">More...</a><br /></td></tr>
+<tr class="separator:ae191744ca84453e3af3a03384c85207c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5f7d03fb977ff43d0f652a8dd4a62021"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a5f7d03fb977ff43d0f652a8dd4a62021">setMessageRoundsInFlight</a> (<a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> rounds)</td></tr>
+<tr class="separator:a5f7d03fb977ff43d0f652a8dd4a62021"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9f9e0ee9c88a105193969437d01ca52e"><td class="memTemplParams" colspan="2">template&lt;typename MemorySpace  = Kokkos::DefaultExecutionSpace::memory_space, typename T  = char&gt; </td></tr>
 <tr class="memitem:a9f9e0ee9c88a105193969437d01ca52e"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a39ccf28aeae60ab7c01ba08ebb81676a">buffer_type</a>&lt; MemorySpace &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a9f9e0ee9c88a105193969437d01ca52e">getBuffer</a> (<a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> <a class="el" href="classippl_1_1mpi_1_1Communicator.html#a9a490662b3fde16fcb1eba62237918a7">size</a>, double overallocation=1.0)</td></tr>
 <tr class="separator:a9f9e0ee9c88a105193969437d01ca52e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -223,12 +234,22 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2a73e3190ab01aa6c8dfa1b1c8637381"><td class="memTemplParams" colspan="2">template&lt;class Buffer , typename Archive &gt; </td></tr>
 <tr class="memitem:a2a73e3190ab01aa6c8dfa1b1c8637381"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a2a73e3190ab01aa6c8dfa1b1c8637381">isend</a> (int dest, int tag, Buffer &amp;buffer, Archive &amp;ar, MPI_Request &amp;request, <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> nsends)</td></tr>
 <tr class="separator:a2a73e3190ab01aa6c8dfa1b1c8637381"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a035a4f9d6c34b0a1f2a5711ea393e2cc"><td class="memTemplParams" colspan="2">template&lt;class Buffer , typename Archive &gt; </td></tr>
+<tr class="memitem:a035a4f9d6c34b0a1f2a5711ea393e2cc"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a035a4f9d6c34b0a1f2a5711ea393e2cc">isend</a> (int dest, int tag, Buffer &amp;buffer, Archive &amp;ar, std::vector&lt; MPI_Request &gt; &amp;requests, <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> nsends)</td></tr>
+<tr class="separator:a035a4f9d6c34b0a1f2a5711ea393e2cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac75c361a31a0757bdde18512c081504d"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
+<tr class="memitem:ac75c361a31a0757bdde18512c081504d"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#ac75c361a31a0757bdde18512c081504d">isend</a> (int dest, int tag, Archive &amp;ar, std::vector&lt; MPI_Request &gt; &amp;requests, int maxChunkBytes=INT_MAX)</td></tr>
+<tr class="memdesc:ac75c361a31a0757bdde18512c081504d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append all requests for a possibly large archive transfer.  <a href="classippl_1_1mpi_1_1Communicator.html#ac75c361a31a0757bdde18512c081504d">More...</a><br /></td></tr>
+<tr class="separator:ac75c361a31a0757bdde18512c081504d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad908264f18119869248706fb1140a254"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
 <tr class="memitem:ad908264f18119869248706fb1140a254"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#ad908264f18119869248706fb1140a254">isend</a> (int dest, int tag, Archive &amp;ar, MPI_Request &amp;request)</td></tr>
 <tr class="separator:ad908264f18119869248706fb1140a254"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4ceef5395a6e8a992be34c56970638d9"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
-<tr class="memitem:a4ceef5395a6e8a992be34c56970638d9"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a4ceef5395a6e8a992be34c56970638d9">recv</a> (int src, int tag, Archive &amp;ar, <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> msize)</td></tr>
-<tr class="separator:a4ceef5395a6e8a992be34c56970638d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0c43af5425df7e8aab769e9a65864c59"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
+<tr class="memitem:a0c43af5425df7e8aab769e9a65864c59"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a0c43af5425df7e8aab769e9a65864c59">recv</a> (int src, int tag, Archive &amp;ar, <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> msize, int maxChunkBytes=INT_MAX)</td></tr>
+<tr class="separator:a0c43af5425df7e8aab769e9a65864c59"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a96c876e49260f38de190da3fafe9213a"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
+<tr class="memitem:a96c876e49260f38de190da3fafe9213a"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a96c876e49260f38de190da3fafe9213a">irecv</a> (int src, int tag, Archive &amp;ar, std::vector&lt; MPI_Request &gt; &amp;requests, <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> msize, int maxChunkBytes=INT_MAX)</td></tr>
+<tr class="separator:a96c876e49260f38de190da3fafe9213a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af76d6d4adfc2d438b017163074cdf116"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
 <tr class="memitem:af76d6d4adfc2d438b017163074cdf116"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#af76d6d4adfc2d438b017163074cdf116">irecv</a> (int src, int tag, Archive &amp;ar, MPI_Request &amp;request, <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> msize)</td></tr>
 <tr class="separator:af76d6d4adfc2d438b017163074cdf116"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -249,6 +270,13 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a580563931e043209d7704f653bd5c06d inherit pub_methods_classTagMaker"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af807e4aa5edb24ce945768e6a38d135d inherit pub_methods_classTagMaker"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classTagMaker.html#af807e4aa5edb24ce945768e6a38d135d">reset_tag</a> (int t, int s=<a class="el" href="TagMaker_8h.html#a4169c2c503d6f015eb376713fd29fb4f">DEF_CYCLE_SIZE</a>)</td></tr>
 <tr class="separator:af807e4aa5edb24ce945768e6a38d135d inherit pub_methods_classTagMaker"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a4cdc73b83e4c5688eb9149421d173a86"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a4cdc73b83e4c5688eb9149421d173a86">defaultMaxMessageBytes</a> = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>(64) &lt;&lt; 20</td></tr>
+<tr class="separator:a4cdc73b83e4c5688eb9149421d173a86"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6d48003ee5abe6b8e9a9b49a4528cdbe"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a6d48003ee5abe6b8e9a9b49a4528cdbe">defaultMessageRoundsInFlight</a> = 2</td></tr>
+<tr class="separator:a6d48003ee5abe6b8e9a9b49a4528cdbe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -287,6 +315,10 @@ Static Private Member Functions</h2></td></tr>
 Private Attributes</h2></td></tr>
 <tr class="memitem:aa54100e1dbb79f2178513625e5bbf765"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa54100e1dbb79f2178513625e5bbf765">defaultOveralloc_m</a> = 1.0</td></tr>
 <tr class="separator:aa54100e1dbb79f2178513625e5bbf765"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1980532571a2ebc6a9d1d011276eab98"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#a1980532571a2ebc6a9d1d011276eab98">maxMessageBytes_m</a> = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#a4cdc73b83e4c5688eb9149421d173a86">defaultMaxMessageBytes</a></td></tr>
+<tr class="separator:a1980532571a2ebc6a9d1d011276eab98"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa4f7740eddd3aefbbca1afe7f0bb9c5d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa4f7740eddd3aefbbca1afe7f0bb9c5d">roundsInFlight_m</a> = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#a6d48003ee5abe6b8e9a9b49a4528cdbe">defaultMessageRoundsInFlight</a></td></tr>
+<tr class="separator:aa4f7740eddd3aefbbca1afe7f0bb9c5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Member Typedef Documentation</h2>
 <a id="afc4dc64acca2ec1e249b665ec337975e" name="afc4dc64acca2ec1e249b665ec337975e"></a>
@@ -928,6 +960,62 @@ template&lt;typename MemorySpace , typename T &gt; </div>
 
 </div>
 </div>
+<a id="aafe0fef90e58201fa8db9ab71b95024e" name="aafe0fef90e58201fa8db9ab71b95024e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafe0fef90e58201fa8db9ab71b95024e">&#9670;&#160;</a></span>getMaxMessageBytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> ippl::mpi::Communicator::getMaxMessageBytes </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Upper bound in bytes for the particle data sent to one peer per round. </p>
+<p >A migration round carries this value divided by the packed bytes of one particle, summed over all memory spaces, particles per peer (at least one). The messages of one round, one per memory space, therefore stay below this value together, unless a single particle is larger. With W = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#ae191744ca84453e3af3a03384c85207c" title="Number of particle-migration rounds that may be posted at once.">getMessageRoundsInFlight()</a>, the buffers of a migration stay below about W x (send peers + receive peers) x this value. Both peers derive the round boundaries from it, so every rank must use the same value. </p>
+
+</div>
+</div>
+<a id="ae191744ca84453e3af3a03384c85207c" name="ae191744ca84453e3af3a03384c85207c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae191744ca84453e3af3a03384c85207c">&#9670;&#160;</a></span>getMessageRoundsInFlight()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> ippl::mpi::Communicator::getMessageRoundsInFlight </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of particle-migration rounds that may be posted at once. </p>
+<p >Once this many rounds are in flight, migration waits for and unpacks the oldest one before packing the next. With 1, every round completes before the next is packed; with 2, the next round is packed while the previous one is on the wire. Every further round in flight adds one set of send and receive buffers. </p>
+
+</div>
+</div>
 <a id="aabdd92b728408ac0e4d0d70037570baa" name="aabdd92b728408ac0e4d0d70037570baa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aabdd92b728408ac0e4d0d70037570baa">&#9670;&#160;</a></span>iprobe()</h2>
 
@@ -963,7 +1051,7 @@ template&lt;typename MemorySpace , typename T &gt; </div>
 </div>
 </div>
 <a id="af76d6d4adfc2d438b017163074cdf116" name="af76d6d4adfc2d438b017163074cdf116"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af76d6d4adfc2d438b017163074cdf116">&#9670;&#160;</a></span>irecv() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af76d6d4adfc2d438b017163074cdf116">&#9670;&#160;</a></span>irecv() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1018,8 +1106,70 @@ template&lt;typename Archive &gt; </div>
 
 </div>
 </div>
+<a id="a96c876e49260f38de190da3fafe9213a" name="a96c876e49260f38de190da3fafe9213a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96c876e49260f38de190da3fafe9213a">&#9670;&#160;</a></span>irecv() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Archive &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::mpi::Communicator::irecv </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>src</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tag</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Archive &amp;&#160;</td>
+          <td class="paramname"><em>ar</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; MPI_Request &gt; &amp;&#160;</td>
+          <td class="paramname"><em>requests</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td>
+          <td class="paramname"><em>msize</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>maxChunkBytes</em> = <code>INT_MAX</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3f1ba1f487e4cad641e1e8f5813a68b3" name="a3f1ba1f487e4cad641e1e8f5813a68b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3f1ba1f487e4cad641e1e8f5813a68b3">&#9670;&#160;</a></span>irecv() <span class="overload">[2/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f1ba1f487e4cad641e1e8f5813a68b3">&#9670;&#160;</a></span>irecv() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1067,7 +1217,7 @@ template&lt;typename T &gt; </div>
 </div>
 </div>
 <a id="abb71bc5e7355cf1b8a6405f7b0905c0a" name="abb71bc5e7355cf1b8a6405f7b0905c0a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abb71bc5e7355cf1b8a6405f7b0905c0a">&#9670;&#160;</a></span>irecv() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abb71bc5e7355cf1b8a6405f7b0905c0a">&#9670;&#160;</a></span>irecv() <span class="overload">[4/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1115,7 +1265,7 @@ template&lt;typename T &gt; </div>
 </div>
 </div>
 <a id="acdff5212684e796a116220d8b5dd115b" name="acdff5212684e796a116220d8b5dd115b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acdff5212684e796a116220d8b5dd115b">&#9670;&#160;</a></span>isend() <span class="overload">[1/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acdff5212684e796a116220d8b5dd115b">&#9670;&#160;</a></span>isend() <span class="overload">[1/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1163,7 +1313,7 @@ template&lt;typename T &gt; </div>
 </div>
 </div>
 <a id="ad620b7a547eb2668e9e4224e4a197406" name="ad620b7a547eb2668e9e4224e4a197406"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad620b7a547eb2668e9e4224e4a197406">&#9670;&#160;</a></span>isend() <span class="overload">[2/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad620b7a547eb2668e9e4224e4a197406">&#9670;&#160;</a></span>isend() <span class="overload">[2/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1211,7 +1361,7 @@ template&lt;typename T &gt; </div>
 </div>
 </div>
 <a id="ad908264f18119869248706fb1140a254" name="ad908264f18119869248706fb1140a254"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad908264f18119869248706fb1140a254">&#9670;&#160;</a></span>isend() <span class="overload">[3/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad908264f18119869248706fb1140a254">&#9670;&#160;</a></span>isend() <span class="overload">[3/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1260,8 +1410,67 @@ template&lt;typename Archive &gt; </div>
 
 </div>
 </div>
+<a id="ac75c361a31a0757bdde18512c081504d" name="ac75c361a31a0757bdde18512c081504d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac75c361a31a0757bdde18512c081504d">&#9670;&#160;</a></span>isend() <span class="overload">[4/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Archive &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::mpi::Communicator::isend </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>dest</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tag</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Archive &amp;&#160;</td>
+          <td class="paramname"><em>ar</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; MPI_Request &gt; &amp;&#160;</td>
+          <td class="paramname"><em>requests</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>maxChunkBytes</em> = <code>INT_MAX</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Append all requests for a possibly large archive transfer. </p>
+<dl class="section note"><dt>Note</dt><dd>Keep the archive alive until every request completes. Both peers must use the same maxChunkBytes; the default preserves single-message small transfers. </dd></dl>
+
+</div>
+</div>
 <a id="a2a73e3190ab01aa6c8dfa1b1c8637381" name="a2a73e3190ab01aa6c8dfa1b1c8637381"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2a73e3190ab01aa6c8dfa1b1c8637381">&#9670;&#160;</a></span>isend() <span class="overload">[4/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a73e3190ab01aa6c8dfa1b1c8637381">&#9670;&#160;</a></span>isend() <span class="overload">[5/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1300,6 +1509,68 @@ template&lt;class Buffer , typename Archive &gt; </div>
           <td></td>
           <td class="paramtype">MPI_Request &amp;&#160;</td>
           <td class="paramname"><em>request</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td>
+          <td class="paramname"><em>nsends</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a035a4f9d6c34b0a1f2a5711ea393e2cc" name="a035a4f9d6c34b0a1f2a5711ea393e2cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a035a4f9d6c34b0a1f2a5711ea393e2cc">&#9670;&#160;</a></span>isend() <span class="overload">[6/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Buffer , typename Archive &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::mpi::Communicator::isend </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>dest</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tag</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Buffer &amp;&#160;</td>
+          <td class="paramname"><em>buffer</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Archive &amp;&#160;</td>
+          <td class="paramname"><em>ar</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; MPI_Request &gt; &amp;&#160;</td>
+          <td class="paramname"><em>requests</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1442,8 +1713,8 @@ template&lt;class Buffer , typename Archive &gt; </div>
 
 </div>
 </div>
-<a id="a4ceef5395a6e8a992be34c56970638d9" name="a4ceef5395a6e8a992be34c56970638d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4ceef5395a6e8a992be34c56970638d9">&#9670;&#160;</a></span>recv() <span class="overload">[1/4]</span></h2>
+<a id="a0c43af5425df7e8aab769e9a65864c59" name="a0c43af5425df7e8aab769e9a65864c59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c43af5425df7e8aab769e9a65864c59">&#9670;&#160;</a></span>recv() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1475,7 +1746,13 @@ template&lt;typename Archive &gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td>
-          <td class="paramname"><em>msize</em>&#160;</td>
+          <td class="paramname"><em>msize</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>maxChunkBytes</em> = <code>INT_MAX</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -1916,6 +2193,62 @@ template&lt;typename T &gt; </div>
 
 </div>
 </div>
+<a id="ab14aa4d47dbad2a57e2da104da3d3982" name="ab14aa4d47dbad2a57e2da104da3d3982"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab14aa4d47dbad2a57e2da104da3d3982">&#9670;&#160;</a></span>setMaxMessageBytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::mpi::Communicator::setMaxMessageBytes </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td>
+          <td class="paramname"><em>bytes</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">bytes</td><td>positive message bound; values above INT_MAX are clamped to INT_MAX because MPI byte counts are int. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Call it on every rank with the same value. <a class="el" href="namespaceippl.html#a0c7376f5476bb172361c963569a0c546">ippl::initialize()</a> checks this only for the values it reads from the environment. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if bytes is zero </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a5f7d03fb977ff43d0f652a8dd4a62021" name="a5f7d03fb977ff43d0f652a8dd4a62021"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f7d03fb977ff43d0f652a8dd4a62021">&#9670;&#160;</a></span>setMessageRoundsInFlight()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::mpi::Communicator::setMessageRoundsInFlight </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>&#160;</td>
+          <td class="paramname"><em>rounds</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="section note"><dt>Note</dt><dd>Call it on every rank with the same value, as for <a class="el" href="classippl_1_1mpi_1_1Communicator.html#ab14aa4d47dbad2a57e2da104da3d3982">setMaxMessageBytes()</a>. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::invalid_argument</td><td>if rounds is zero </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a9a490662b3fde16fcb1eba62237918a7" name="a9a490662b3fde16fcb1eba62237918a7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9a490662b3fde16fcb1eba62237918a7">&#9670;&#160;</a></span>size()</h2>
 
@@ -2028,6 +2361,52 @@ template&lt;typename T &gt; </div>
 
 </div>
 </div>
+<a id="a4cdc73b83e4c5688eb9149421d173a86" name="a4cdc73b83e4c5688eb9149421d173a86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4cdc73b83e4c5688eb9149421d173a86">&#9670;&#160;</a></span>defaultMaxMessageBytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> ippl::mpi::Communicator::defaultMaxMessageBytes = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a>(64) &lt;&lt; 20</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p >Default for <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aafe0fef90e58201fa8db9ab71b95024e" title="Upper bound in bytes for the particle data sent to one peer per round.">getMaxMessageBytes()</a>; IPPL_MAX_MESSAGE_BYTES (a positive integer with an optional K, M or G suffix) overrides it at <a class="el" href="namespaceippl.html#a0c7376f5476bb172361c963569a0c546">ippl::initialize()</a>. With two rounds in flight, 64 MiB was never slower than whole-buffer messages on GH200 and MI300A nodes and needed the least buffer memory on GH200 (test/particle/benchmarkLargeMessageMigration). </p>
+
+</div>
+</div>
+<a id="a6d48003ee5abe6b8e9a9b49a4528cdbe" name="a6d48003ee5abe6b8e9a9b49a4528cdbe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d48003ee5abe6b8e9a9b49a4528cdbe">&#9670;&#160;</a></span>defaultMessageRoundsInFlight</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> ippl::mpi::Communicator::defaultMessageRoundsInFlight = 2</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p >Default for <a class="el" href="classippl_1_1mpi_1_1Communicator.html#ae191744ca84453e3af3a03384c85207c" title="Number of particle-migration rounds that may be posted at once.">getMessageRoundsInFlight()</a>; IPPL_MESSAGE_ROUNDS_IN_FLIGHT overrides it at <a class="el" href="namespaceippl.html#a0c7376f5476bb172361c963569a0c546">ippl::initialize()</a>. </p>
+
+</div>
+</div>
 <a id="aa54100e1dbb79f2178513625e5bbf765" name="aa54100e1dbb79f2178513625e5bbf765"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa54100e1dbb79f2178513625e5bbf765">&#9670;&#160;</a></span>defaultOveralloc_m</h2>
 
@@ -2039,6 +2418,28 @@ template&lt;typename T &gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">double ippl::mpi::Communicator::defaultOveralloc_m = 1.0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1980532571a2ebc6a9d1d011276eab98" name="a1980532571a2ebc6a9d1d011276eab98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1980532571a2ebc6a9d1d011276eab98">&#9670;&#160;</a></span>maxMessageBytes_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> ippl::mpi::Communicator::maxMessageBytes_m = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#a4cdc73b83e4c5688eb9149421d173a86">defaultMaxMessageBytes</a></td>
         </tr>
       </table>
   </td>
@@ -2066,6 +2467,28 @@ template&lt;typename T &gt; </div>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa4f7740eddd3aefbbca1afe7f0bb9c5d" name="aa4f7740eddd3aefbbca1afe7f0bb9c5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4f7740eddd3aefbbca1afe7f0bb9c5d">&#9670;&#160;</a></span>roundsInFlight_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1mpi_1_1Communicator.html#aa63c22a6078c339441261bd5b8892003">size_type</a> ippl::mpi::Communicator::roundsInFlight_m = <a class="el" href="classippl_1_1mpi_1_1Communicator.html#a6d48003ee5abe6b8e9a9b49a4528cdbe">defaultMessageRoundsInFlight</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

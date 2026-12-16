@@ -142,6 +142,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af1b2e7a0b88f9ac4ff7c0965dfe2fd1a"><td class="memTemplParams" colspan="2">template&lt;typename T , unsigned Dim, class... ViewArgs&gt; </td></tr>
 <tr class="memitem:af1b2e7a0b88f9ac4ff7c0965dfe2fd1a"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1Archive.html#af1b2e7a0b88f9ac4ff7c0965dfe2fd1a">deserialize</a> (Kokkos::View&lt; <a class="el" href="classippl_1_1Vector.html">Vector</a>&lt; T, Dim &gt; *, ViewArgs... &gt; &amp;view, <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a> nrecvs)</td></tr>
 <tr class="separator:af1b2e7a0b88f9ac4ff7c0965dfe2fd1a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3ca0c7ca686ccc6fc1d2205c6ba0e9ba"><td class="memTemplParams" colspan="2">template&lt;typename T , class... ViewArgs, typename HashView &gt; </td></tr>
+<tr class="memitem:a3ca0c7ca686ccc6fc1d2205c6ba0e9ba"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1Archive.html#a3ca0c7ca686ccc6fc1d2205c6ba0e9ba">deserializeIndexed</a> (Kokkos::View&lt; T *, ViewArgs... &gt; &amp;view, const HashView &amp;indices, <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a> nrecvs)</td></tr>
+<tr class="separator:a3ca0c7ca686ccc6fc1d2205c6ba0e9ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a14c3b0086ae3e5f97c58c24bd533fe6e"><td class="memTemplParams" colspan="2">template&lt;typename T , unsigned Dim, class... ViewArgs, typename HashView &gt; </td></tr>
+<tr class="memitem:a14c3b0086ae3e5f97c58c24bd533fe6e"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1Archive.html#a14c3b0086ae3e5f97c58c24bd533fe6e">deserializeIndexed</a> (Kokkos::View&lt; <a class="el" href="classippl_1_1Vector.html">Vector</a>&lt; T, Dim &gt; *, ViewArgs... &gt; &amp;view, const HashView &amp;indices, <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a> nrecvs)</td></tr>
+<tr class="separator:a14c3b0086ae3e5f97c58c24bd533fe6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2fa4a3d5d0fb0d97be551a10fff4838"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1detail_1_1Archive.html#acd98363e497ce517630ae5341fd209bb">pointer_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1Archive.html#ae2fa4a3d5d0fb0d97be551a10fff4838">getBuffer</a> ()</td></tr>
 <tr class="separator:ae2fa4a3d5d0fb0d97be551a10fff4838"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab2ca87686c1fed87394691cbde8cba4a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1Archive.html#ab2ca87686c1fed87394691cbde8cba4a">getSize</a> () const</td></tr>
@@ -465,6 +471,83 @@ template&lt;typename T , unsigned Dim, class... ViewArgs&gt; </div>
           <td></td>
           <td class="paramtype"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td>
           <td class="paramname"><em>offset</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td>
+          <td class="paramname"><em>nrecvs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3ca0c7ca686ccc6fc1d2205c6ba0e9ba" name="a3ca0c7ca686ccc6fc1d2205c6ba0e9ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ca0c7ca686ccc6fc1d2205c6ba0e9ba">&#9670;&#160;</a></span>deserializeIndexed() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class... Properties&gt; </div>
+<div class="memtemplate">
+template&lt;typename T , class... ViewArgs, typename HashView &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classippl_1_1detail_1_1Archive.html">ippl::detail::Archive</a>&lt; Properties &gt;::deserializeIndexed </td>
+          <td>(</td>
+          <td class="paramtype">Kokkos::View&lt; T *, ViewArgs... &gt; &amp;&#160;</td>
+          <td class="paramname"><em>view</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const HashView &amp;&#160;</td>
+          <td class="paramname"><em>indices</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td>
+          <td class="paramname"><em>nrecvs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p >Deserialize the i-th received entry into view(indices(i)); the inverse of serialize(view, hash, nsends). The view must already hold every index. </p>
+
+</div>
+</div>
+<a id="a14c3b0086ae3e5f97c58c24bd533fe6e" name="a14c3b0086ae3e5f97c58c24bd533fe6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14c3b0086ae3e5f97c58c24bd533fe6e">&#9670;&#160;</a></span>deserializeIndexed() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class... Properties&gt; </div>
+<div class="memtemplate">
+template&lt;typename T , unsigned Dim, class... ViewArgs, typename HashView &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classippl_1_1detail_1_1Archive.html">ippl::detail::Archive</a>&lt; Properties &gt;::deserializeIndexed </td>
+          <td>(</td>
+          <td class="paramtype">Kokkos::View&lt; <a class="el" href="classippl_1_1Vector.html">Vector</a>&lt; T, Dim &gt; *, ViewArgs... &gt; &amp;&#160;</td>
+          <td class="paramname"><em>view</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const HashView &amp;&#160;</td>
+          <td class="paramname"><em>indices</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

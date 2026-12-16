@@ -1,52 +1,52 @@
 <map id="NonStandardFDTDSolver.h" name="NonStandardFDTDSolver.h">
-<area shape="rect" id="node1" title="Defines the NonStandardFDTDSolver class for solving Maxwell&#39;s equations using a non&#45;standard Finite&#45;D..." alt="" coords="2236,5,2415,31"/>
-<area shape="rect" id="node2" title=" " alt="" coords="23,695,89,720"/>
-<area shape="rect" id="node3" href="$Vector_8h.html" title=" " alt="" coords="2221,621,2331,647"/>
-<area shape="rect" id="node18" href="$FieldLayout_8h.html" title=" " alt="" coords="1841,240,2012,265"/>
-<area shape="rect" id="node36" href="$AbsorbingBC_8h.html" title=" " alt="" coords="2363,167,2565,192"/>
-<area shape="rect" id="node38" href="$UniformCartesian_8h.html" title=" " alt="" coords="2531,313,2714,339"/>
-<area shape="rect" id="node42" href="$FDTDSolverBase_8h.html" title=" " alt="" coords="2059,79,2247,119"/>
-<area shape="rect" id="node43" href="$Maxwell_8h.html" title=" " alt="" coords="2590,167,2765,192"/>
-<area shape="rect" id="node45" href="$ParticleBase_8h.html" title=" " alt="" coords="360,313,515,339"/>
-<area shape="rect" id="node50" href="$NonStandardFDTDSolver_8hpp.html" title="Impelmentation of the NonStandardFDTDSolver class functions." alt="" coords="2841,86,3034,111"/>
-<area shape="rect" id="node4" title=" " alt="" coords="2143,768,2283,793"/>
-<area shape="rect" id="node5" title=" " alt="" coords="1608,695,1659,720"/>
-<area shape="rect" id="node6" title=" " alt="" coords="1853,768,1913,793"/>
-<area shape="rect" id="node7" title=" " alt="" coords="2251,695,2347,720"/>
-<area shape="rect" id="node8" title=" " alt="" coords="1529,768,1612,793"/>
-<area shape="rect" id="node9" title=" " alt="" coords="612,695,671,720"/>
-<area shape="rect" id="node10" href="$IpplExpressions_8h.html" title=" " alt="" coords="1985,695,2175,720"/>
-<area shape="rect" id="node14" href="$Vector_8hpp.html" title=" " alt="" coords="2371,695,2455,720"/>
-<area shape="rect" id="node11" href="$IpplOperations_8h.html" title=" " alt="" coords="1937,768,2119,793"/>
-<area shape="rect" id="node12" title=" " alt="" coords="2141,841,2373,867"/>
-<area shape="rect" id="node13" title=" " alt="" coords="1276,841,1327,867"/>
-<area shape="rect" id="node15" title=" " alt="" coords="2307,768,2450,793"/>
-<area shape="rect" id="node16" title=" " alt="" coords="2749,768,2816,793"/>
-<area shape="rect" id="node17" title=" " alt="" coords="2525,768,2597,793"/>
-<area shape="rect" id="node19" title=" " alt="" coords="1778,475,1825,500"/>
-<area shape="rect" id="node20" href="$ViewTypes_8h.html" title=" " alt="" coords="1846,621,1981,647"/>
-<area shape="rect" id="node22" href="$Communicator_8h.html" title=" " alt="" coords="1125,313,1325,339"/>
-<area shape="rect" id="node34" href="$NDIndex_8h.html" title=" " alt="" coords="1825,548,1943,573"/>
-<area shape="rect" id="node35" href="$FieldLayout_8hpp.html" title=" " alt="" coords="589,313,773,339"/>
-<area shape="rect" id="node21" title=" " alt="" coords="1734,695,1858,720"/>
-<area shape="rect" id="node23" title=" " alt="" coords="1033,548,1101,573"/>
-<area shape="rect" id="node24" title=" " alt="" coords="1200,548,1253,573"/>
-<area shape="rect" id="node25" href="$BufferHandler_8h.html" title=" " alt="" coords="835,475,1029,500"/>
-<area shape="rect" id="node26" href="$Archive_8h.html" title=" " alt="" coords="844,548,1004,573"/>
-<area shape="rect" id="node28" href="$LoggingBufferHandler_8h.html" title=" " alt="" coords="891,387,1077,427"/>
-<area shape="rect" id="node29" href="$Request_8h.html" title=" " alt="" coords="1203,394,1367,419"/>
-<area shape="rect" id="node30" href="$Status_8h.html" title=" " alt="" coords="1208,475,1363,500"/>
-<area shape="rect" id="node31" title=" " alt="" coords="1630,394,1690,419"/>
-<area shape="rect" id="node32" href="$TypeUtils_8h.html" title=" " alt="" coords="641,394,765,419"/>
-<area shape="rect" id="node33" href="$TagMaker_8h.html" title=" " alt="" coords="1714,394,1889,419"/>
-<area shape="rect" id="node27" href="$IpplTypes_8h.html" title=" " alt="" coords="94,621,221,647"/>
-<area shape="rect" id="node37" href="$Field_8h.html" title=" " alt="" coords="2421,240,2513,265"/>
-<area shape="rect" id="node39" href="$CartesianCentering_8h.html" title=" " alt="" coords="2609,475,2801,500"/>
-<area shape="rect" id="node40" href="$Mesh_8h.html" title=" " alt="" coords="2471,475,2585,500"/>
-<area shape="rect" id="node41" href="$UniformCartesian_8hpp.html" title=" " alt="" coords="2471,394,2668,419"/>
-<area shape="rect" id="node48" href="$ViewUtils_8h.html" title=" " alt="" coords="2017,548,2143,573"/>
-<area shape="rect" id="node49" href="$FDTDSolverBase_8hpp.html" title=" " alt="" coords="2040,167,2187,192"/>
-<area shape="rect" id="node44" href="$ParameterList_8h.html" title=" " alt="" coords="2794,394,2945,419"/>
-<area shape="rect" id="node46" href="$ParticleLayout_8h.html" title=" " alt="" coords="1443,394,1605,419"/>
-<area shape="rect" id="node47" href="$ParticleBase_8hpp.html" title=" " alt="" coords="245,394,413,419"/>
+<area shape="rect" id="node1" title="Defines the NonStandardFDTDSolver class for solving Maxwell&#39;s equations using a non&#45;standard Finite&#45;D..." alt="" coords="1684,5,1863,31"/>
+<area shape="rect" id="node2" title=" " alt="" coords="2893,548,2958,573"/>
+<area shape="rect" id="node3" href="$Vector_8h.html" title=" " alt="" coords="438,467,547,493"/>
+<area shape="rect" id="node18" href="$FieldLayout_8h.html" title=" " alt="" coords="1268,313,1439,339"/>
+<area shape="rect" id="node31" href="$AbsorbingBC_8h.html" title=" " alt="" coords="836,167,1039,192"/>
+<area shape="rect" id="node33" href="$UniformCartesian_8h.html" title=" " alt="" coords="1896,313,2078,339"/>
+<area shape="rect" id="node37" href="$FDTDSolverBase_8h.html" title=" " alt="" coords="1548,79,1736,119"/>
+<area shape="rect" id="node38" href="$Maxwell_8h.html" title=" " alt="" coords="1684,167,1858,192"/>
+<area shape="rect" id="node41" href="$ParticleBase_8h.html" title=" " alt="" coords="2539,387,2694,412"/>
+<area shape="rect" id="node50" href="$NonStandardFDTDSolver_8hpp.html" title="Impelmentation of the NonStandardFDTDSolver class functions." alt="" coords="3257,86,3450,111"/>
+<area shape="rect" id="node4" title=" " alt="" coords="26,621,166,647"/>
+<area shape="rect" id="node5" title=" " alt="" coords="726,548,776,573"/>
+<area shape="rect" id="node6" title=" " alt="" coords="564,621,624,647"/>
+<area shape="rect" id="node7" title=" " alt="" coords="238,548,334,573"/>
+<area shape="rect" id="node8" title=" " alt="" coords="739,621,822,647"/>
+<area shape="rect" id="node9" title=" " alt="" coords="1424,548,1483,573"/>
+<area shape="rect" id="node10" href="$IpplExpressions_8h.html" title=" " alt="" coords="358,548,549,573"/>
+<area shape="rect" id="node14" href="$Vector_8hpp.html" title=" " alt="" coords="129,548,213,573"/>
+<area shape="rect" id="node11" href="$IpplOperations_8h.html" title=" " alt="" coords="357,621,540,647"/>
+<area shape="rect" id="node12" title=" " alt="" coords="176,695,408,720"/>
+<area shape="rect" id="node13" title=" " alt="" coords="579,695,630,720"/>
+<area shape="rect" id="node15" title=" " alt="" coords="190,621,333,647"/>
+<area shape="rect" id="node16" title=" " alt="" coords="648,621,715,647"/>
+<area shape="rect" id="node17" title=" " alt="" coords="2178,621,2250,647"/>
+<area shape="rect" id="node19" title=" " alt="" coords="1953,548,2000,573"/>
+<area shape="rect" id="node20" href="$ViewTypes_8h.html" title=" " alt="" coords="1030,467,1165,493"/>
+<area shape="rect" id="node22" href="$Communicator_8h.html" title=" " alt="" coords="1063,387,1263,412"/>
+<area shape="rect" id="node28" href="$NDIndex_8h.html" title=" " alt="" coords="580,387,698,412"/>
+<area shape="rect" id="node29" href="$FieldLayout_8hpp.html" title=" " alt="" coords="1487,387,1671,412"/>
+<area shape="rect" id="node21" title=" " alt="" coords="1088,548,1212,573"/>
+<area shape="rect" id="node23" title=" " alt="" coords="1486,621,1554,647"/>
+<area shape="rect" id="node24" title=" " alt="" coords="952,467,1006,493"/>
+<area shape="rect" id="node25" href="$BufferHandler_8h.html" title=" " alt="" coords="1558,548,1752,573"/>
+<area shape="rect" id="node26" href="$LoggingBufferHandler_8h.html" title=" " alt="" coords="1491,460,1678,500"/>
+<area shape="rect" id="node27" href="$TypeUtils_8h.html" title=" " alt="" coords="1241,467,1365,493"/>
+<area shape="rect" id="node30" href="$IpplTimings_8h.html" title=" " alt="" coords="1803,467,1939,493"/>
+<area shape="rect" id="node32" href="$Field_8h.html" title=" " alt="" coords="1725,240,1817,265"/>
+<area shape="rect" id="node34" href="$CartesianCentering_8h.html" title=" " alt="" coords="2148,387,2340,412"/>
+<area shape="rect" id="node35" href="$Mesh_8h.html" title=" " alt="" coords="772,387,887,412"/>
+<area shape="rect" id="node36" href="$UniformCartesian_8hpp.html" title=" " alt="" coords="1927,387,2124,412"/>
+<area shape="rect" id="node48" href="$ViewUtils_8h.html" title=" " alt="" coords="1338,387,1463,412"/>
+<area shape="rect" id="node49" href="$FDTDSolverBase_8hpp.html" title=" " alt="" coords="1458,167,1604,192"/>
+<area shape="rect" id="node39" href="$ParameterList_8h.html" title=" " alt="" coords="2302,467,2453,493"/>
+<area shape="rect" id="node40" title=" " alt="" coords="2438,548,2490,573"/>
+<area shape="rect" id="node42" title=" " alt="" coords="2579,467,2654,493"/>
+<area shape="rect" id="node43" title=" " alt="" coords="2678,467,2736,493"/>
+<area shape="rect" id="node44" title=" " alt="" coords="2760,467,2838,493"/>
+<area shape="rect" id="node45" href="$IpplTypes_8h.html" title=" " alt="" coords="2862,467,2989,493"/>
+<area shape="rect" id="node46" href="$ParticleLayout_8h.html" title=" " alt="" coords="2014,467,2176,493"/>
+<area shape="rect" id="node47" href="$ParticleBase_8hpp.html" title=" " alt="" coords="3014,467,3182,493"/>
 </map>

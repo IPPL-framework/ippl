@@ -148,6 +148,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a2ebe1b58444b21fedffa1368240f2464"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a64093fb6f8e787594cc6409c907264c8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a64093fb6f8e787594cc6409c907264c8">deserialize</a> (<a class="el" href="classippl_1_1detail_1_1Archive.html">detail::Archive</a>&lt; <a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a8bbbee7bcb6b611bbf2e74dbe5ed2009">memory_space</a> &gt; &amp;ar, <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a> offset, <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a> nrecvs)=0</td></tr>
 <tr class="separator:a64093fb6f8e787594cc6409c907264c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aba644e1b2c0942186b613d231315f9c4"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#aba644e1b2c0942186b613d231315f9c4">deserializeIndexed</a> (<a class="el" href="classippl_1_1detail_1_1Archive.html">detail::Archive</a>&lt; <a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a8bbbee7bcb6b611bbf2e74dbe5ed2009">memory_space</a> &gt; &amp;ar, const <a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a3f6b0b242ba2df58838e176a0f9e0307">hash_type</a> &amp;indices, <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a> nrecvs)=0</td></tr>
+<tr class="separator:aba644e1b2c0942186b613d231315f9c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a524b125bdf24a221b543f76aac2fa9d8"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a524b125bdf24a221b543f76aac2fa9d8">size</a> () const =0</td></tr>
 <tr class="separator:a524b125bdf24a221b543f76aac2fa9d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a87b43381dcb90446c887a673a6794a0e"><td class="memItemLeft" align="right" valign="top">virtual KOKKOS_INLINE_FUNCTION&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a87b43381dcb90446c887a673a6794a0e">~ParticleAttribBase</a> ()=default</td></tr>
@@ -445,6 +447,50 @@ template&lt;typename MemorySpace  = Kokkos::DefaultExecutionSpace::memory_space&
           <td></td>
           <td class="paramtype"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td>
           <td class="paramname"><em>offset</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">size_type</a>&#160;</td>
+          <td class="paramname"><em>nrecvs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aba644e1b2c0942186b613d231315f9c4" name="aba644e1b2c0942186b613d231315f9c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba644e1b2c0942186b613d231315f9c4">&#9670;&#160;</a></span>deserializeIndexed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename MemorySpace  = Kokkos::DefaultExecutionSpace::memory_space&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void <a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html">ippl::detail::ParticleAttribBase</a>&lt; MemorySpace &gt;::deserializeIndexed </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classippl_1_1detail_1_1Archive.html">detail::Archive</a>&lt; <a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a8bbbee7bcb6b611bbf2e74dbe5ed2009">memory_space</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>ar</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classippl_1_1detail_1_1ParticleAttribBase.html#a3f6b0b242ba2df58838e176a0f9e0307">hash_type</a> &amp;&#160;</td>
+          <td class="paramname"><em>indices</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

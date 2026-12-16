@@ -155,6 +155,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:aa59c71bc394ba55bcb5c6a5dd5d20110"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3e5d7a7ca2c6d669d55bf5b2be8b2fae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleAttrib.html#a3e5d7a7ca2c6d669d55bf5b2be8b2fae">deserialize</a> (<a class="el" href="classippl_1_1detail_1_1Archive.html">detail::Archive</a>&lt; <a class="el" href="classippl_1_1ParticleAttrib.html#a13abc54397e7274cef79fca9976ffb82">memory_space</a> &gt; &amp;ar, <a class="el" href="classippl_1_1ParticleAttrib.html#a671c0e6e015dd4daaae0c1440441e48d">size_type</a> offset, <a class="el" href="classippl_1_1ParticleAttrib.html#a671c0e6e015dd4daaae0c1440441e48d">size_type</a> nrecvs) override</td></tr>
 <tr class="separator:a3e5d7a7ca2c6d669d55bf5b2be8b2fae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa881ead7e6b4c87acc3a319b39a6b97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleAttrib.html#aaa881ead7e6b4c87acc3a319b39a6b97">deserializeIndexed</a> (<a class="el" href="classippl_1_1detail_1_1Archive.html">detail::Archive</a>&lt; <a class="el" href="classippl_1_1ParticleAttrib.html#a13abc54397e7274cef79fca9976ffb82">memory_space</a> &gt; &amp;ar, const <a class="el" href="classippl_1_1ParticleAttrib.html#addee7ea4ae1549aa32acd86d0bc2b61e">hash_type</a> &amp;indices, <a class="el" href="classippl_1_1ParticleAttrib.html#a671c0e6e015dd4daaae0c1440441e48d">size_type</a> nrecvs) override</td></tr>
+<tr class="separator:aaa881ead7e6b4c87acc3a319b39a6b97"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a723a0dcbf709d7429d1b114d275350"><td class="memItemLeft" align="right" valign="top">virtual KOKKOS_INLINE_FUNCTION&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleAttrib.html#a2a723a0dcbf709d7429d1b114d275350">~ParticleAttrib</a> ()=default</td></tr>
 <tr class="separator:a2a723a0dcbf709d7429d1b114d275350"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afce8a0acab34acf0e8fe9b22464a531a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParticleAttrib.html#a671c0e6e015dd4daaae0c1440441e48d">size_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleAttrib.html#afce8a0acab34acf0e8fe9b22464a531a">size</a> () const override</td></tr>
@@ -552,6 +554,50 @@ template&lt;typename T , class... Properties&gt; </div>
           <td></td>
           <td class="paramtype"><a class="el" href="classippl_1_1ParticleAttrib.html#a671c0e6e015dd4daaae0c1440441e48d">size_type</a>&#160;</td>
           <td class="paramname"><em>offset</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classippl_1_1ParticleAttrib.html#a671c0e6e015dd4daaae0c1440441e48d">size_type</a>&#160;</td>
+          <td class="paramname"><em>nrecvs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaa881ead7e6b4c87acc3a319b39a6b97" name="aaa881ead7e6b4c87acc3a319b39a6b97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa881ead7e6b4c87acc3a319b39a6b97">&#9670;&#160;</a></span>deserializeIndexed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T , class... Properties&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classippl_1_1ParticleAttrib.html">ippl::ParticleAttrib</a>&lt; T, Properties &gt;::deserializeIndexed </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classippl_1_1detail_1_1Archive.html">detail::Archive</a>&lt; <a class="el" href="classippl_1_1ParticleAttrib.html#a13abc54397e7274cef79fca9976ffb82">memory_space</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>ar</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classippl_1_1ParticleAttrib.html#addee7ea4ae1549aa32acd86d0bc2b61e">hash_type</a> &amp;&#160;</td>
+          <td class="paramname"><em>indices</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

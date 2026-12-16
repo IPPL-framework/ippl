@@ -365,165 +365,432 @@ $(function() {
 <div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span> </div>
 <div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
 <div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> HashType&gt;</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a62a5d1a5eaf6ea983838ab7550f8eed4">  282</a></span>    MPI_Request <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::sendToRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, <span class="keyword">const</span> HashType&amp; hash) {</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nSends    = hash.size();</div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>        MPI_Request request = MPI_REQUEST_NULL;</div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span> </div>
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>        <span class="keyword">auto</span> hashes = <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>(hash, [&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>            <span class="keywordflow">return</span> attributes_m.template get&lt;MemorySpace&gt;().size() &gt; 0;</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        });</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bufSize = packedSize&lt;MemorySpace&gt;(nSends);</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>            <span class="keywordflow">if</span> (bufSize == 0) {</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>            }</div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>            <span class="keyword">auto</span> buf = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getBuffer&lt;MemorySpace&gt;(bufSize);</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span> </div>
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>            forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>                att-&gt;serialize(*buf, hashes.template get&lt;MemorySpace&gt;(), nSends);</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>            });</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span> </div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>            <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;isend(rank, tag++, *buf, request);</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>            buf-&gt;resetWritePos();</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>        });</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>        <span class="keywordflow">return</span> request;</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>    }</div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span> </div>
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> HashType&gt;</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#ad3d4126c982bb9ee4fe1812b6c67b2ef">  308</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::sendToRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag,</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>                                                  std::vector&lt;MPI_Request&gt;&amp; requests,</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>                                                  <span class="keyword">const</span> HashType&amp; hash) {</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>        <span class="keyword">auto</span> hashes = <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>(hash, [&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>            <span class="keywordflow">return</span> attributes_m.template get&lt;MemorySpace&gt;().size() &gt; 0;</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>        });</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>        requests.push_back(sendToRank(rank, tag, hash));</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>    }</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#aaf5d24d53d37df58854baeb8ad3ec5f3">  318</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::recvFromRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs) {</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bufSize = packedSize&lt;MemorySpace&gt;(nRecvs);</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>            <span class="keywordflow">if</span> (bufSize == 0) {</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>            }</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span> </div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>            <span class="keyword">auto</span> buf = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getBuffer&lt;MemorySpace&gt;(bufSize);</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span> </div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>            <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;recv(rank, tag++, *buf, bufSize);</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>            forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>                att-&gt;deserialize(*buf, localNum_m, nRecvs);</div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>            });</div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span> </div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>            buf-&gt;resetReadPos();</div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>        });</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>        localNum_m += nRecvs;</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>    }</div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span> </div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>    std::pair&lt;MPI_Request, std::function&lt;void(<span class="keywordtype">size_t</span>)&gt;&gt;</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a5991e255e46c9773c766c14eaf317b84">  339</a></span>    <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::postRecvFromRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs) {</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        MPI_Request request = MPI_REQUEST_NULL;</div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span> </div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>        <span class="comment">// Collect (buf, nRecvs) per memory space for deferred deserialization</span></div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        <span class="keyword">auto</span> deferred = std::make_shared&lt;std::vector&lt;std::function&lt;void(<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a>)&gt;&gt;&gt;();</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span> </div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bufSize = packedSize&lt;MemorySpace&gt;(nRecvs);</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>            <span class="keywordflow">if</span> (bufSize == 0)</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span> </div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>            <span class="keyword">auto</span> buf = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getBuffer&lt;MemorySpace&gt;(bufSize);</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>            <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;irecv(rank, tag++, *buf, request, bufSize);</div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span> </div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>            deferred-&gt;push_back([<span class="keyword">this</span>, buf, nRecvs](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> offset) {</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>                forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>                    att-&gt;deserialize(*buf, offset, nRecvs);</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>                });</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>                buf-&gt;resetReadPos();</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>            });</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>        });</div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>        <span class="comment">// Finalize takes the offset (localNum_m after destruction) and advances it</span></div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>        <span class="keywordflow">return</span> {request, [<span class="keyword">this</span>, deferred, nRecvs](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> offset) {</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>                    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; fn : *deferred)</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>                        fn(offset);</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>                    localNum_m += nRecvs;</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>                }};</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>    }</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span> </div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Archive&gt;</div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a18a1fd153895545b58cf20bc4a1fa027">  371</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::serialize</a>(Archive&amp; ar, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nsends) {</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>        <span class="keyword">using </span>memory_space = <span class="keyword">typename</span> Archive::buffer_type::memory_space;</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>        forAllAttributes&lt;memory_space&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>            att-&gt;serialize(ar, nsends);</div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>        });</div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>    }</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#ae6cfac42d35cc3ad3995c853576f0361">  282</a></span>    std::vector&lt;MPI_Request&gt; <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::sendToRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag,</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>                                                                      <span class="keyword">const</span> HashType&amp; hash) {</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>        std::vector&lt;MPI_Request&gt; requests;</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>        sendToRank(rank, tag, requests, hash);</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>        <span class="keywordflow">return</span> requests;</div>
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>    }</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span> </div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> HashType&gt;</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#ad3d4126c982bb9ee4fe1812b6c67b2ef">  291</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::sendToRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag,</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>                                                  std::vector&lt;MPI_Request&gt;&amp; requests,</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>                                                  <span class="keyword">const</span> HashType&amp; hash) {</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span>        <span class="comment">// The send buffers stay taken until the caller frees them, e.g. with</span></div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span>        <span class="comment">// Comm-&gt;freeAllBuffers().</span></div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span>        postSendToRank(rank, tag, requests, hash);</div>
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>    }</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span> </div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#aaf5d24d53d37df58854baeb8ad3ec5f3">  300</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::recvFromRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs) {</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bufSize = packedSize&lt;MemorySpace&gt;(nRecvs);</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>            <span class="keywordflow">if</span> (bufSize == 0) {</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>            }</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>            <span class="keyword">auto</span> buf = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getBuffer&lt;MemorySpace&gt;(bufSize);</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span> </div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>            <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;recv(rank, tag++, *buf, bufSize);</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>            forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>                att-&gt;deserialize(*buf, localNum_m, nRecvs);</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>            });</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span> </div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>            buf-&gt;resetReadPos();</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>        });</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>        localNum_m += nRecvs;</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    }</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span> </div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    std::pair&lt;std::vector&lt;MPI_Request&gt;, std::function&lt;void(<span class="keywordtype">size_t</span>)&gt;&gt;</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#aeebec96ac94cf9ef8de0f5cc2ed07864">  321</a></span>    <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::postRecvFromRank</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs) {</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>        <span class="keyword">auto</span> posted   = postRecvFromRankIndexed(rank, tag, nRecvs);</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>        <span class="keyword">auto</span> <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a> = std::move(posted.second);</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>        <span class="comment">// Finalize takes the offset (localNum_m after destruction) and advances it</span></div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>        <span class="keywordflow">return</span> {std::move(posted.first), [<span class="keyword">this</span>, <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>, nRecvs](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> offset) {</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>                    <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>(offset, <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>                    localNum_m += nRecvs;</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>                }};</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>    }</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span> </div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> HashType&gt;</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a4fffdc0022b85d579f0b8e57579bb43a">  333</a></span>    std::function&lt;void()&gt; <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::postSendToRank</a>(</div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>        <span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, std::vector&lt;MPI_Request&gt;&amp; requests, <span class="keyword">const</span> HashType&amp; hash) {</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>        <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nSends = hash.size();</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>        <span class="keyword">auto</span> releases          = std::make_shared&lt;std::vector&lt;std::function&lt;void()&gt;&gt;&gt;();</div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span> </div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        <span class="keyword">auto</span> hashes = <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>(hash, [&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>            <span class="keywordflow">return</span> attributes_m.template get&lt;MemorySpace&gt;().size() &gt; 0;</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        });</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bufSize = packedSize&lt;MemorySpace&gt;(nSends);</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>            <span class="keywordflow">if</span> (bufSize == 0) {</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>            }</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>            <span class="keyword">auto</span> buf = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getBuffer&lt;MemorySpace&gt;(bufSize);</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span> </div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>            forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>                att-&gt;serialize(*buf, hashes.template get&lt;MemorySpace&gt;(), nSends);</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>            });</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span> </div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>            <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;isend(rank, tag++, *buf, requests);</div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>            buf-&gt;resetWritePos();</div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>            releases-&gt;push_back([buf]() {</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>                <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;freeBuffer&lt;MemorySpace&gt;(buf);</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>            });</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>        });</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>        <span class="keywordflow">return</span> [releases]() {</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>            <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; release : *releases)</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>                release();</div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>        };</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>    }</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span> </div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>    std::pair&lt;std::vector&lt;MPI_Request&gt;,</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>              std::function&lt;void(<a class="code hl_typedef" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">detail::size_type</a>, <span class="keyword">const</span> <span class="keyword">typename</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase</a>&lt;</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>                                                        PLayout, IP...&gt;::hash_container_type*)&gt;&gt;</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#ab3f87a544b81e9f7b745830f90c0e625">  368</a></span>    <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::postRecvFromRankIndexed</a>(<span class="keywordtype">int</span> rank, <span class="keywordtype">int</span> tag, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs) {</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>        <span class="keyword">using </span>finalizer_type = std::function&lt;void(<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a>, <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>*)&gt;;</div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>        std::vector&lt;MPI_Request&gt; requests;</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        <span class="keyword">auto</span> deferred = std::make_shared&lt;std::vector&lt;finalizer_type&gt;&gt;();</div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span> </div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bufSize = packedSize&lt;MemorySpace&gt;(nRecvs);</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>            <span class="keywordflow">if</span> (bufSize == 0)</div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>                <span class="keywordflow">return</span>;</div>
 <div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span> </div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Archive&gt;</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#af79e1c75308033ee316306f6d066fcf6">  380</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::deserialize</a>(Archive&amp; ar, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nrecvs) {</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>        <span class="keyword">using </span>memory_space = <span class="keyword">typename</span> Archive::buffer_type::memory_space;</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>        forAllAttributes&lt;memory_space&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>            att-&gt;deserialize(ar, nrecvs);</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>        });</div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>    }</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span> </div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> MemorySpace&gt;</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a3c6d1709d2ba9691d8adbcab65acc048">  389</a></span>    <a class="code hl_typedef" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">detail::size_type</a> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::packedSize</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> count)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> total = 0;</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>        forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(<span class="keyword">const</span> Attribute&amp; att) {</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>            total += att-&gt;packedSize(count);</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>            <span class="keyword">auto</span> buf = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getBuffer&lt;MemorySpace&gt;(bufSize);</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>            <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;irecv(rank, tag++, *buf, requests, bufSize);</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span> </div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>            deferred-&gt;push_back([<span class="keyword">this</span>, buf, nRecvs](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> offset,</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>                                                    <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>* targets) {</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>                forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>                    <span class="keywordflow">if</span> (targets) {</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>                        att-&gt;deserializeIndexed(*buf, targets-&gt;template get&lt;MemorySpace&gt;(), nRecvs);</div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>                    } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>                        att-&gt;deserialize(*buf, offset, nRecvs);</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>                    }</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>                });</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>                buf-&gt;resetReadPos();</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>                <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;freeBuffer&lt;MemorySpace&gt;(buf);</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>            });</div>
 <div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>        });</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>        <span class="keywordflow">return</span> total;</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>    }</div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span> </div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a10bccce6658ee94552afc07cd93e1976">  398</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::pack</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>&amp; hash) {</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>            <span class="keyword">auto</span>&amp; att = attributes_m.template get&lt;MemorySpace&gt;();</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>            <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> j = 0; j &lt; att.size(); j++) {</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>                att[j]-&gt;pack(hash.template get&lt;MemorySpace&gt;());</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>            }</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>        });</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>    }</div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span> </div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a68817eb516a698bce3a0fd30171d5204">  408</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::unpack</a>(<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nrecvs) {</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>            <span class="keyword">auto</span>&amp; att = attributes_m.template get&lt;MemorySpace&gt;();</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>            <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> j = 0; j &lt; att.size(); j++) {</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>                att[j]-&gt;unpack(nrecvs);</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>            }</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>        });</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>        localNum_m += nrecvs;</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>    }</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>}  <span class="comment">// namespace ippl</span></div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span> </div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>        <span class="keywordflow">return</span> {std::move(requests),</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>                [deferred](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> offset, <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>* targets) {</div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>                    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; fn : *deferred)</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>                        fn(offset, targets);</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>                }};</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    }</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span> </div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> HashType&gt;</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a679c8b08c58acadec10bd321045cb3fd">  404</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::exchangeInRounds</a>(</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>        <span class="keywordtype">int</span> tag, <span class="keyword">const</span> std::vector&lt;std::pair&lt;int, HashType&gt;&gt;&amp; sends,</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>        <span class="keyword">const</span> std::vector&lt;std::pair&lt;int, size_type&gt;&gt;&amp; recvs, <span class="keywordtype">bool</span> sentParticlesLeave) {</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>        <span class="keyword">using </span>index_memory_space = <span class="keyword">typename</span> HashType::memory_space;</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>        <span class="keyword">using </span>index_exec_space   = <span class="keyword">typename</span> HashType::execution_space;</div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>        <span class="keyword">using </span>index_view_type    = <a class="code hl_typedef" href="namespaceippl_1_1detail.html#a964f3ca3105d73edc2897efef3060fcb">detail::hash_type&lt;index_memory_space&gt;</a>;</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>        <span class="keyword">using </span>policy_type        = Kokkos::RangePolicy&lt;index_exec_space&gt;;</div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span> </div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> sendTimer = <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleSend&quot;</span>);</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> recvTimer = <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleRecv&quot;</span>);</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> waitTimer = <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleWait&quot;</span>);</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> deserializeTimer =</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>            <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleDeserialize&quot;</span>);</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> reserveTimer    = <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleDeserResize&quot;</span>);</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> freeBufferTimer = <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleFreeBuffers&quot;</span>);</div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a> destroyTimer    = <a class="code hl_function" href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a>(<span class="stringliteral">&quot;particleDestroy&quot;</span>);</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span> </div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> bytesPerParticle = 0;</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>            bytesPerParticle += packedSize&lt;MemorySpace&gt;(1);</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>        });</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>        <span class="keywordflow">if</span> (bytesPerParticle == 0) {</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>            <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>        }</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>        <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> chunk =</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>            std::max&lt;size_type&gt;(1, <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getMaxMessageBytes() / bytesPerParticle);</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>        <span class="comment">// Particles a list of the given length sends or receives in the given round.</span></div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>        <span class="keyword">const</span> <span class="keyword">auto</span> chunkIn = [chunk](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> count, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> round) -&gt; <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> {</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>            <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> begin = round * chunk;</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>            <span class="keywordflow">return</span> begin &lt; count ? std::min(chunk, count - begin) : 0;</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>        };</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span> </div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> rounds     = 0;</div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> totalSends = 0;</div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> maxRecv    = 0;</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [rank, ids] : sends) {</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>            rounds = std::max(rounds, (ids.extent(0) + chunk - 1) / chunk);</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>            totalSends += ids.extent(0);</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>        }</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [rank, count] : recvs) {</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>            rounds  = std::max(rounds, (count + chunk - 1) / chunk);</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>            maxRecv = std::max(maxRecv, count);</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>        }</div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span> </div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>        <span class="comment">// Rounds are posted in order and completed oldest first, at most `window` in flight.</span></div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>        <span class="comment">// A sent particle&#39;s slot is free once its round is packed, since the send buffer holds</span></div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>        <span class="comment">// a copy; received particles take free slots in completion order.</span></div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>        <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> window = <a class="code hl_variable" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">Comm</a>-&gt;getMessageRoundsInFlight();</div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span> </div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>        <span class="comment">// Replay that schedule on counts only to find how many received particles are</span></div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>        <span class="comment">// appended, so storage grows once instead of once per chunk.</span></div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> appended = 0;</div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>        {</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>            <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> freeSlots       = 0;</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>            <span class="keyword">const</span> <span class="keyword">auto</span> completeCounts = [&amp;](<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> round) {</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [rank, count] : recvs) {</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>                    <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> n    = chunkIn(count, round);</div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>                    <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> fill = std::min(n, freeSlots);</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>                    freeSlots -= fill;</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>                    appended += n - fill;</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>                }</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>            };</div>
+<div class="line"><a id="l00466" name="l00466"></a><span class="lineno">  466</span>            <span class="keywordflow">for</span> (<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> round = 0; round &lt; rounds; ++round) {</div>
+<div class="line"><a id="l00467" name="l00467"></a><span class="lineno">  467</span>                <span class="keywordflow">if</span> (sentParticlesLeave) {</div>
+<div class="line"><a id="l00468" name="l00468"></a><span class="lineno">  468</span>                    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [rank, ids] : sends) {</div>
+<div class="line"><a id="l00469" name="l00469"></a><span class="lineno">  469</span>                        freeSlots += chunkIn(ids.extent(0), round);</div>
+<div class="line"><a id="l00470" name="l00470"></a><span class="lineno">  470</span>                    }</div>
+<div class="line"><a id="l00471" name="l00471"></a><span class="lineno">  471</span>                }</div>
+<div class="line"><a id="l00472" name="l00472"></a><span class="lineno">  472</span>                <span class="keywordflow">if</span> (round + 1 &gt;= window) {</div>
+<div class="line"><a id="l00473" name="l00473"></a><span class="lineno">  473</span>                    completeCounts(round + 1 - window);</div>
+<div class="line"><a id="l00474" name="l00474"></a><span class="lineno">  474</span>                }</div>
+<div class="line"><a id="l00475" name="l00475"></a><span class="lineno">  475</span>            }</div>
+<div class="line"><a id="l00476" name="l00476"></a><span class="lineno">  476</span>            <span class="keywordflow">for</span> (<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> round = rounds &gt;= window ? rounds - window + 1 : 0; round &lt; rounds;</div>
+<div class="line"><a id="l00477" name="l00477"></a><span class="lineno">  477</span>                 ++round) {</div>
+<div class="line"><a id="l00478" name="l00478"></a><span class="lineno">  478</span>                completeCounts(round);</div>
+<div class="line"><a id="l00479" name="l00479"></a><span class="lineno">  479</span>            }</div>
+<div class="line"><a id="l00480" name="l00480"></a><span class="lineno">  480</span>        }</div>
+<div class="line"><a id="l00481" name="l00481"></a><span class="lineno">  481</span> </div>
+<div class="line"><a id="l00482" name="l00482"></a><span class="lineno">  482</span>        <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(reserveTimer);</div>
+<div class="line"><a id="l00483" name="l00483"></a><span class="lineno">  483</span>        <span class="keywordflow">if</span> (appended &gt; 0) {</div>
+<div class="line"><a id="l00484" name="l00484"></a><span class="lineno">  484</span>            <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> capacity = localNum_m + appended;</div>
+<div class="line"><a id="l00485" name="l00485"></a><span class="lineno">  485</span>            forAllAttributes([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute*&amp; attribute) {</div>
+<div class="line"><a id="l00486" name="l00486"></a><span class="lineno">  486</span>                attribute-&gt;reserve(capacity);</div>
+<div class="line"><a id="l00487" name="l00487"></a><span class="lineno">  487</span>            });</div>
+<div class="line"><a id="l00488" name="l00488"></a><span class="lineno">  488</span>        }</div>
+<div class="line"><a id="l00489" name="l00489"></a><span class="lineno">  489</span>        <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(reserveTimer);</div>
+<div class="line"><a id="l00490" name="l00490"></a><span class="lineno">  490</span> </div>
+<div class="line"><a id="l00491" name="l00491"></a><span class="lineno">  491</span>        <span class="comment">// Slots of packed particles in posting order; [slotHead, slotEnd) are free.</span></div>
+<div class="line"><a id="l00492" name="l00492"></a><span class="lineno">  492</span>        <span class="keyword">const</span> <span class="keyword">auto</span> scratch = [](index_view_type&amp; view, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> size) -&gt; index_view_type {</div>
+<div class="line"><a id="l00493" name="l00493"></a><span class="lineno">  493</span>            <span class="keywordflow">if</span> (view.extent(0) &lt; size) {</div>
+<div class="line"><a id="l00494" name="l00494"></a><span class="lineno">  494</span>                view = index_view_type(</div>
+<div class="line"><a id="l00495" name="l00495"></a><span class="lineno">  495</span>                    Kokkos::view_alloc(Kokkos::WithoutInitializing, <span class="stringliteral">&quot;exchangeInRounds scratch&quot;</span>),</div>
+<div class="line"><a id="l00496" name="l00496"></a><span class="lineno">  496</span>                    size);</div>
+<div class="line"><a id="l00497" name="l00497"></a><span class="lineno">  497</span>            }</div>
+<div class="line"><a id="l00498" name="l00498"></a><span class="lineno">  498</span>            <span class="keywordflow">return</span> view;</div>
+<div class="line"><a id="l00499" name="l00499"></a><span class="lineno">  499</span>        };</div>
+<div class="line"><a id="l00500" name="l00500"></a><span class="lineno">  500</span>        index_view_type slots = scratch(exchangeSlots_m.template get&lt;index_memory_space&gt;(),</div>
+<div class="line"><a id="l00501" name="l00501"></a><span class="lineno">  501</span>                                        sentParticlesLeave ? totalSends : 0);</div>
+<div class="line"><a id="l00502" name="l00502"></a><span class="lineno">  502</span>        index_view_type targets =</div>
+<div class="line"><a id="l00503" name="l00503"></a><span class="lineno">  503</span>            scratch(exchangeTargets_m.template get&lt;index_memory_space&gt;(), std::min(chunk, maxRecv));</div>
+<div class="line"><a id="l00504" name="l00504"></a><span class="lineno">  504</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> slotHead = 0;</div>
+<div class="line"><a id="l00505" name="l00505"></a><span class="lineno">  505</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> slotEnd  = 0;</div>
+<div class="line"><a id="l00506" name="l00506"></a><span class="lineno">  506</span> </div>
+<div class="line"><a id="l00507" name="l00507"></a><span class="lineno">  507</span>        <span class="keyword">auto</span> attributeSpaces = [&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00508" name="l00508"></a><span class="lineno">  508</span>            <span class="keywordflow">return</span> attributes_m.template get&lt;MemorySpace&gt;().size() &gt; 0;</div>
+<div class="line"><a id="l00509" name="l00509"></a><span class="lineno">  509</span>        };</div>
+<div class="line"><a id="l00510" name="l00510"></a><span class="lineno">  510</span> </div>
+<div class="line"><a id="l00511" name="l00511"></a><span class="lineno">  511</span>        <span class="keyword">struct </span>Round {</div>
+<div class="line"><a id="l00512" name="l00512"></a><span class="lineno">  512</span>            std::vector&lt;MPI_Request&gt; requests;</div>
+<div class="line"><a id="l00513" name="l00513"></a><span class="lineno">  513</span>            std::vector&lt;std::function&lt;void()&gt;&gt; releaseSends;</div>
+<div class="line"><a id="l00514" name="l00514"></a><span class="lineno">  514</span>            std::vector&lt;</div>
+<div class="line"><a id="l00515" name="l00515"></a><span class="lineno">  515</span>                std::pair&lt;<a class="code hl_typedef" href="datatypes_8h.html#a117948da4a7f2c353ea5ef900c1762c4">size_type</a>, std::function&lt;void(<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a>, <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>*)&gt;&gt;&gt;</div>
+<div class="line"><a id="l00516" name="l00516"></a><span class="lineno">  516</span>                finalizers;</div>
+<div class="line"><a id="l00517" name="l00517"></a><span class="lineno">  517</span>        };</div>
+<div class="line"><a id="l00518" name="l00518"></a><span class="lineno">  518</span>        std::deque&lt;Round&gt; inFlight;</div>
+<div class="line"><a id="l00519" name="l00519"></a><span class="lineno">  519</span> </div>
+<div class="line"><a id="l00520" name="l00520"></a><span class="lineno">  520</span>        <span class="keyword">const</span> <span class="keyword">auto</span> complete = [&amp;](Round&amp; round) {</div>
+<div class="line"><a id="l00521" name="l00521"></a><span class="lineno">  521</span>            <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(waitTimer);</div>
+<div class="line"><a id="l00522" name="l00522"></a><span class="lineno">  522</span>            <span class="keywordflow">if</span> (!round.requests.empty()) {</div>
+<div class="line"><a id="l00523" name="l00523"></a><span class="lineno">  523</span>                MPI_Waitall(<span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(round.requests.size()), round.requests.data(),</div>
+<div class="line"><a id="l00524" name="l00524"></a><span class="lineno">  524</span>                            MPI_STATUSES_IGNORE);</div>
+<div class="line"><a id="l00525" name="l00525"></a><span class="lineno">  525</span>            }</div>
+<div class="line"><a id="l00526" name="l00526"></a><span class="lineno">  526</span>            <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(waitTimer);</div>
+<div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span> </div>
+<div class="line"><a id="l00528" name="l00528"></a><span class="lineno">  528</span>            <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(freeBufferTimer);</div>
+<div class="line"><a id="l00529" name="l00529"></a><span class="lineno">  529</span>            <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; release : round.releaseSends) {</div>
+<div class="line"><a id="l00530" name="l00530"></a><span class="lineno">  530</span>                release();</div>
+<div class="line"><a id="l00531" name="l00531"></a><span class="lineno">  531</span>            }</div>
+<div class="line"><a id="l00532" name="l00532"></a><span class="lineno">  532</span>            <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(freeBufferTimer);</div>
+<div class="line"><a id="l00533" name="l00533"></a><span class="lineno">  533</span> </div>
+<div class="line"><a id="l00534" name="l00534"></a><span class="lineno">  534</span>            <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(deserializeTimer);</div>
+<div class="line"><a id="l00535" name="l00535"></a><span class="lineno">  535</span>            <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; [n, <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>] : round.finalizers) {</div>
+<div class="line"><a id="l00536" name="l00536"></a><span class="lineno">  536</span>                <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> fill  = std::min(n, slotEnd - slotHead);</div>
+<div class="line"><a id="l00537" name="l00537"></a><span class="lineno">  537</span>                <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> <a class="code hl_function" href="AbsorbingBC_8h.html#a58ce4b72dde36d8333e494948da516ba">first</a> = localNum_m;</div>
+<div class="line"><a id="l00538" name="l00538"></a><span class="lineno">  538</span>                <span class="keywordflow">if</span> (fill == 0) {</div>
+<div class="line"><a id="l00539" name="l00539"></a><span class="lineno">  539</span>                    <span class="comment">// Nothing to refill: append contiguously, which needs no index list.</span></div>
+<div class="line"><a id="l00540" name="l00540"></a><span class="lineno">  540</span>                    localNum_m += n;</div>
+<div class="line"><a id="l00541" name="l00541"></a><span class="lineno">  541</span>                    <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>(<a class="code hl_function" href="AbsorbingBC_8h.html#a58ce4b72dde36d8333e494948da516ba">first</a>, <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00542" name="l00542"></a><span class="lineno">  542</span>                    <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00543" name="l00543"></a><span class="lineno">  543</span>                }</div>
+<div class="line"><a id="l00544" name="l00544"></a><span class="lineno">  544</span>                <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> head = slotHead;</div>
+<div class="line"><a id="l00545" name="l00545"></a><span class="lineno">  545</span>                <span class="keyword">auto</span> slotsView       = slots;</div>
+<div class="line"><a id="l00546" name="l00546"></a><span class="lineno">  546</span>                <span class="keyword">auto</span> targetView      = targets;</div>
+<div class="line"><a id="l00547" name="l00547"></a><span class="lineno">  547</span>                Kokkos::parallel_for(</div>
+<div class="line"><a id="l00548" name="l00548"></a><span class="lineno">  548</span>                    <span class="stringliteral">&quot;exchangeInRounds targets&quot;</span>, policy_type(0, n), KOKKOS_LAMBDA(<span class="keyword">const</span> <span class="keywordtype">size_t</span> i) {</div>
+<div class="line"><a id="l00549" name="l00549"></a><span class="lineno">  549</span>                        targetView(i) =</div>
+<div class="line"><a id="l00550" name="l00550"></a><span class="lineno">  550</span>                            i &lt; fill ? slotsView(head + i) : static_cast&lt;int&gt;(<a class="code hl_function" href="AbsorbingBC_8h.html#a58ce4b72dde36d8333e494948da516ba">first</a> + (i - fill));</div>
+<div class="line"><a id="l00551" name="l00551"></a><span class="lineno">  551</span>                    });</div>
+<div class="line"><a id="l00552" name="l00552"></a><span class="lineno">  552</span>                Kokkos::fence();</div>
+<div class="line"><a id="l00553" name="l00553"></a><span class="lineno">  553</span>                slotHead += fill;</div>
+<div class="line"><a id="l00554" name="l00554"></a><span class="lineno">  554</span>                localNum_m += n - fill;</div>
+<div class="line"><a id="l00555" name="l00555"></a><span class="lineno">  555</span>                <span class="comment">// Deserializes and returns the receive buffer to the pool.</span></div>
+<div class="line"><a id="l00556" name="l00556"></a><span class="lineno">  556</span>                <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a> chunkTargets(</div>
+<div class="line"><a id="l00557" name="l00557"></a><span class="lineno">  557</span>                    Kokkos::subview(targets, Kokkos::make_pair(<a class="code hl_typedef" href="datatypes_8h.html#a117948da4a7f2c353ea5ef900c1762c4">size_type</a>(0), n)), attributeSpaces);</div>
+<div class="line"><a id="l00558" name="l00558"></a><span class="lineno">  558</span>                <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>(<a class="code hl_function" href="AbsorbingBC_8h.html#a58ce4b72dde36d8333e494948da516ba">first</a>, &amp;chunkTargets);</div>
+<div class="line"><a id="l00559" name="l00559"></a><span class="lineno">  559</span>            }</div>
+<div class="line"><a id="l00560" name="l00560"></a><span class="lineno">  560</span>            <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(deserializeTimer);</div>
+<div class="line"><a id="l00561" name="l00561"></a><span class="lineno">  561</span>        };</div>
+<div class="line"><a id="l00562" name="l00562"></a><span class="lineno">  562</span> </div>
+<div class="line"><a id="l00563" name="l00563"></a><span class="lineno">  563</span>        <span class="keywordflow">for</span> (<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> round = 0; round &lt; rounds; ++round) {</div>
+<div class="line"><a id="l00564" name="l00564"></a><span class="lineno">  564</span>            <span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> begin = round * chunk;</div>
+<div class="line"><a id="l00565" name="l00565"></a><span class="lineno">  565</span>            Round&amp; posted         = inFlight.emplace_back();</div>
+<div class="line"><a id="l00566" name="l00566"></a><span class="lineno">  566</span> </div>
+<div class="line"><a id="l00567" name="l00567"></a><span class="lineno">  567</span>            <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(sendTimer);</div>
+<div class="line"><a id="l00568" name="l00568"></a><span class="lineno">  568</span>            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [rank, ids] : sends) {</div>
+<div class="line"><a id="l00569" name="l00569"></a><span class="lineno">  569</span>                <span class="keywordflow">if</span> (<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> n = chunkIn(ids.extent(0), round); n &gt; 0) {</div>
+<div class="line"><a id="l00570" name="l00570"></a><span class="lineno">  570</span>                    <span class="keyword">const</span> <span class="keyword">auto</span> chunkIds = Kokkos::subview(ids, Kokkos::make_pair(begin, begin + n));</div>
+<div class="line"><a id="l00571" name="l00571"></a><span class="lineno">  571</span>                    posted.releaseSends.push_back(</div>
+<div class="line"><a id="l00572" name="l00572"></a><span class="lineno">  572</span>                        postSendToRank(rank, tag, posted.requests, chunkIds));</div>
+<div class="line"><a id="l00573" name="l00573"></a><span class="lineno">  573</span>                    <span class="keywordflow">if</span> (sentParticlesLeave) {</div>
+<div class="line"><a id="l00574" name="l00574"></a><span class="lineno">  574</span>                        Kokkos::deep_copy(</div>
+<div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>                            Kokkos::subview(slots, Kokkos::make_pair(slotEnd, slotEnd + n)),</div>
+<div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>                            chunkIds);</div>
+<div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span>                        slotEnd += n;</div>
+<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>                    }</div>
+<div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>                }</div>
+<div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span>            }</div>
+<div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span>            <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(sendTimer);</div>
+<div class="line"><a id="l00582" name="l00582"></a><span class="lineno">  582</span> </div>
+<div class="line"><a id="l00583" name="l00583"></a><span class="lineno">  583</span>            <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(recvTimer);</div>
+<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span>            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [rank, count] : recvs) {</div>
+<div class="line"><a id="l00585" name="l00585"></a><span class="lineno">  585</span>                <span class="keywordflow">if</span> (<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> n = chunkIn(count, round); n &gt; 0) {</div>
+<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>                    <span class="keyword">auto</span> [chunkRequests, <a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>] = postRecvFromRankIndexed(rank, tag, n);</div>
+<div class="line"><a id="l00587" name="l00587"></a><span class="lineno">  587</span>                    posted.requests.insert(posted.requests.end(), chunkRequests.begin(),</div>
+<div class="line"><a id="l00588" name="l00588"></a><span class="lineno">  588</span>                                           chunkRequests.end());</div>
+<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>                    posted.finalizers.emplace_back(n, std::move(<a class="code hl_function" href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">finalize</a>));</div>
+<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span>                }</div>
+<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span>            }</div>
+<div class="line"><a id="l00592" name="l00592"></a><span class="lineno">  592</span>            <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(recvTimer);</div>
+<div class="line"><a id="l00593" name="l00593"></a><span class="lineno">  593</span> </div>
+<div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span>            <span class="keywordflow">if</span> (inFlight.size() &gt;= window) {</div>
+<div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span>                complete(inFlight.front());</div>
+<div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span>                inFlight.pop_front();</div>
+<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span>            }</div>
+<div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span>        }</div>
+<div class="line"><a id="l00599" name="l00599"></a><span class="lineno">  599</span>        <span class="keywordflow">while</span> (!inFlight.empty()) {</div>
+<div class="line"><a id="l00600" name="l00600"></a><span class="lineno">  600</span>            complete(inFlight.front());</div>
+<div class="line"><a id="l00601" name="l00601"></a><span class="lineno">  601</span>            inFlight.pop_front();</div>
+<div class="line"><a id="l00602" name="l00602"></a><span class="lineno">  602</span>        }</div>
+<div class="line"><a id="l00603" name="l00603"></a><span class="lineno">  603</span> </div>
+<div class="line"><a id="l00604" name="l00604"></a><span class="lineno">  604</span>        <span class="comment">// Slots that no received particle refilled are holes; move tail particles into them.</span></div>
+<div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>        <span class="keywordflow">if</span> (<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> holes = slotEnd - slotHead; holes &gt; 0) {</div>
+<div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>            <a class="code hl_function" href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a>(destroyTimer);</div>
+<div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span>            <span class="keyword">auto</span>&amp; holeMask = exchangeHoles_m.template get&lt;index_memory_space&gt;();</div>
+<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>            <span class="keywordflow">if</span> (holeMask.extent(0) &lt; localNum_m) {</div>
+<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>                holeMask = <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#aa7840afd74965d43006aefa40b86c756">mask_type&lt;index_memory_space&gt;</a>(<span class="stringliteral">&quot;exchangeInRounds holes&quot;</span>, localNum_m);</div>
+<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>            }</div>
+<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>            <span class="keyword">auto</span> isHole    = holeMask;</div>
+<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>            <span class="keyword">auto</span> slotsView = slots;</div>
+<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>            Kokkos::parallel_for(</div>
+<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>                <span class="stringliteral">&quot;exchangeInRounds mark holes&quot;</span>, policy_type(slotHead, slotEnd),</div>
+<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>                KOKKOS_LAMBDA(<span class="keyword">const</span> <span class="keywordtype">size_t</span> i) { isHole(slotsView(i)) = <span class="keyword">true</span>; });</div>
+<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>            Kokkos::fence();</div>
+<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>            internalDestroy&lt;index_memory_space, index_exec_space&gt;(</div>
+<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>                KOKKOS_LAMBDA(<span class="keywordtype">size_t</span> i) { <span class="keywordflow">return</span> isHole(i); }, holes);</div>
+<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>            <span class="comment">// Unmark only the marked slots, so the mask stays all false between calls.</span></div>
+<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span>            Kokkos::parallel_for(</div>
+<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>                <span class="stringliteral">&quot;exchangeInRounds clear holes&quot;</span>, policy_type(slotHead, slotEnd),</div>
+<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>                KOKKOS_LAMBDA(<span class="keyword">const</span> <span class="keywordtype">size_t</span> i) { isHole(slotsView(i)) = <span class="keyword">false</span>; });</div>
+<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span>            Kokkos::fence();</div>
+<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span>            <a class="code hl_function" href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a>(destroyTimer);</div>
+<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span>        }</div>
+<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>    }</div>
+<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span> </div>
+<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Archive&gt;</div>
+<div class="line"><a id="l00630" name="l00630"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a18a1fd153895545b58cf20bc4a1fa027">  630</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::serialize</a>(Archive&amp; ar, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nsends) {</div>
+<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>        <span class="keyword">using </span>memory_space = <span class="keyword">typename</span> Archive::buffer_type::memory_space;</div>
+<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>        forAllAttributes&lt;memory_space&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
+<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span>            att-&gt;serialize(ar, nsends);</div>
+<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>        });</div>
+<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>    }</div>
+<div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span> </div>
+<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> Archive&gt;</div>
+<div class="line"><a id="l00639" name="l00639"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#af79e1c75308033ee316306f6d066fcf6">  639</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::deserialize</a>(Archive&amp; ar, <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nrecvs) {</div>
+<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>        <span class="keyword">using </span>memory_space = <span class="keyword">typename</span> Archive::buffer_type::memory_space;</div>
+<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>        forAllAttributes&lt;memory_space&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(Attribute&amp; att) {</div>
+<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>            att-&gt;deserialize(ar, nrecvs);</div>
+<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>        });</div>
+<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>    }</div>
+<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span> </div>
+<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>    <span class="keyword">template</span> &lt;<span class="keyword">typename</span> MemorySpace&gt;</div>
+<div class="line"><a id="l00648" name="l00648"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a3c6d1709d2ba9691d8adbcab65acc048">  648</a></span>    <a class="code hl_typedef" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">detail::size_type</a> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::packedSize</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> count)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>        <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> total = 0;</div>
+<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>        forAllAttributes&lt;MemorySpace&gt;([&amp;]&lt;<span class="keyword">typename</span> Attribute&gt;(<span class="keyword">const</span> Attribute&amp; att) {</div>
+<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>            total += att-&gt;packedSize(count);</div>
+<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>        });</div>
+<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>        <span class="keywordflow">return</span> total;</div>
+<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>    }</div>
+<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span> </div>
+<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00657" name="l00657"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a10bccce6658ee94552afc07cd93e1976">  657</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::pack</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>&amp; hash) {</div>
+<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>            <span class="keyword">auto</span>&amp; att = attributes_m.template get&lt;MemorySpace&gt;();</div>
+<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span>            <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> j = 0; j &lt; att.size(); j++) {</div>
+<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span>                att[j]-&gt;pack(hash.template get&lt;MemorySpace&gt;());</div>
+<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>            }</div>
+<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>        });</div>
+<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span>    }</div>
+<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span> </div>
+<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>    <span class="keyword">template</span> &lt;<span class="keyword">class </span>PLayout, <span class="keyword">typename</span>... IP&gt;</div>
+<div class="line"><a id="l00667" name="l00667"></a><span class="lineno"><a class="line" href="classippl_1_1ParticleBase.html#a68817eb516a698bce3a0fd30171d5204">  667</a></span>    <span class="keywordtype">void</span> <a class="code hl_class" href="classippl_1_1ParticleBase.html">ParticleBase&lt;PLayout, IP...&gt;::unpack</a>(<a class="code hl_typedef" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nrecvs) {</div>
+<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>        detail::runForAllSpaces([&amp;]&lt;<span class="keyword">typename</span> MemorySpace&gt;() {</div>
+<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>            <span class="keyword">auto</span>&amp; att = attributes_m.template get&lt;MemorySpace&gt;();</div>
+<div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>            <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> j = 0; j &lt; att.size(); j++) {</div>
+<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>                att[j]-&gt;unpack(nrecvs);</div>
+<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>            }</div>
+<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>        });</div>
+<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>        localNum_m += nrecvs;</div>
+<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>    }</div>
+<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>}  <span class="comment">// namespace ippl</span></div>
+<div class="ttc" id="aAbsorbingBC_8h_html_a58ce4b72dde36d8333e494948da516ba"><div class="ttname"><a href="AbsorbingBC_8h.html#a58ce4b72dde36d8333e494948da516ba">first</a></div><div class="ttdeci">constexpr KOKKOS_INLINE_FUNCTION auto first()</div><div class="ttdef"><b>Definition:</b> AbsorbingBC.h:10</div></div>
 <div class="ttc" id="aPAssert_8h_html_a718e6f44fb7a5898928459b897eee6e4"><div class="ttname"><a href="PAssert_8h.html#a718e6f44fb7a5898928459b897eee6e4">PAssert</a></div><div class="ttdeci">#define PAssert(c)</div><div class="ttdef"><b>Definition:</b> PAssert.h:116</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html"><div class="ttname"><a href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a></div><div class="ttdef"><b>Definition:</b> ParticleBase.h:87</div></div>
+<div class="ttc" id="aclassIpplTimings_html_a06ab8330445cb281b26fa12dbfa2b72c"><div class="ttname"><a href="classIpplTimings.html#a06ab8330445cb281b26fa12dbfa2b72c">IpplTimings::TimerRef</a></div><div class="ttdeci">Timing::TimerRef TimerRef</div><div class="ttdef"><b>Definition:</b> IpplTimings.h:179</div></div>
+<div class="ttc" id="aclassIpplTimings_html_a59ffa7a04c160376d3a6593bff568fb4"><div class="ttname"><a href="classIpplTimings.html#a59ffa7a04c160376d3a6593bff568fb4">IpplTimings::getTimer</a></div><div class="ttdeci">static TimerRef getTimer(const char *nm)</div><div class="ttdef"><b>Definition:</b> IpplTimings.h:185</div></div>
+<div class="ttc" id="aclassIpplTimings_html_a8b229ce711198a6e0e190e7d9098c3eb"><div class="ttname"><a href="classIpplTimings.html#a8b229ce711198a6e0e190e7d9098c3eb">IpplTimings::stopTimer</a></div><div class="ttdeci">static void stopTimer(TimerRef t)</div><div class="ttdef"><b>Definition:</b> IpplTimings.h:191</div></div>
+<div class="ttc" id="aclassIpplTimings_html_af9d914cab7e60b310cb44c75c8bff228"><div class="ttname"><a href="classIpplTimings.html#af9d914cab7e60b310cb44c75c8bff228">IpplTimings::startTimer</a></div><div class="ttdeci">static void startTimer(TimerRef t)</div><div class="ttdef"><b>Definition:</b> IpplTimings.h:188</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html"><div class="ttname"><a href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a></div><div class="ttdef"><b>Definition:</b> ParticleBase.h:92</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_a0be575af2d65071098ead2588619e2af"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a0be575af2d65071098ead2588619e2af">ippl::ParticleBase::addAttribute</a></div><div class="ttdeci">void addAttribute(detail::ParticleAttribBase&lt; MemorySpace &gt; &amp;pa)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:75</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html_a0dd49a2a4f86f0c9938ed992d5c911f0"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">ippl::ParticleBase::hash_container_type</a></div><div class="ttdeci">typename detail::ContainerForAllSpaces&lt; detail::hash_type &gt;::type hash_container_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:109</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html_a33f7a84d63d73359f45796fe4b3be80d"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">ippl::ParticleBase::size_type</a></div><div class="ttdeci">detail::size_type size_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:111</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_a0dd49a2a4f86f0c9938ed992d5c911f0"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">ippl::ParticleBase::hash_container_type</a></div><div class="ttdeci">typename detail::ContainerForAllSpaces&lt; detail::hash_type &gt;::type hash_container_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:114</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_a33f7a84d63d73359f45796fe4b3be80d"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">ippl::ParticleBase::size_type</a></div><div class="ttdeci">detail::size_type size_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:120</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_a3a30b76ad2e2928440c96c41acd94bde"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a3a30b76ad2e2928440c96c41acd94bde">ippl::ParticleBase::globalCreate</a></div><div class="ttdeci">void globalCreate(size_type nTotal)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:150</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_a5548de110f86af0a84fd7875e5c3c837"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a5548de110f86af0a84fd7875e5c3c837">ippl::ParticleBase::internalDestroy</a></div><div class="ttdeci">void internalDestroy(const F &amp;invalid_functor, const size_type destroyNum)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:177</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_a590c9364ebf6ae749d07ca1d87c6c736"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a590c9364ebf6ae749d07ca1d87c6c736">ippl::ParticleBase::initialize</a></div><div class="ttdeci">void initialize(Layout_t &amp;layout)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:81</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_a6ccf18dc93c5f22edfb678514cfeca06"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a6ccf18dc93c5f22edfb678514cfeca06">ippl::ParticleBase::create</a></div><div class="ttdeci">void create(size_type nLocal, bool non_destructive=false)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:89</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_a7084863878529c81e3db676fe70f1165"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a7084863878529c81e3db676fe70f1165">ippl::ParticleBase::destroy</a></div><div class="ttdeci">void destroy(const Kokkos::View&lt; bool *, Properties... &gt; &amp;invalid, const size_type destroyNum)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:168</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html_a8e690016f62ca9003de23d671c55cbb1"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a8e690016f62ca9003de23d671c55cbb1">ippl::ParticleBase::EnableIDs</a></div><div class="ttdeci">static constexpr bool EnableIDs</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:89</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_a8e690016f62ca9003de23d671c55cbb1"><div class="ttname"><a href="classippl_1_1ParticleBase.html#a8e690016f62ca9003de23d671c55cbb1">ippl::ParticleBase::EnableIDs</a></div><div class="ttdeci">static constexpr bool EnableIDs</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:94</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_aa7840afd74965d43006aefa40b86c756"><div class="ttname"><a href="classippl_1_1ParticleBase.html#aa7840afd74965d43006aefa40b86c756">ippl::ParticleBase::mask_type</a></div><div class="ttdeci">Kokkos::View&lt; bool *, MemorySpace &gt; mask_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:117</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_ab13c7aa247bab34b537bdebfc07a1889"><div class="ttname"><a href="classippl_1_1ParticleBase.html#ab13c7aa247bab34b537bdebfc07a1889">ippl::ParticleBase::alloc</a></div><div class="ttdeci">void alloc(size_type nLocal)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:124</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_ab87d85479c6ab4529eda17cf633f5e7e"><div class="ttname"><a href="classippl_1_1ParticleBase.html#ab87d85479c6ab4529eda17cf633f5e7e">ippl::ParticleBase::createWithID</a></div><div class="ttdeci">void createWithID(index_type id)</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:133</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html_abdf11c4649e1f2c081664eea7ea97c95"><div class="ttname"><a href="classippl_1_1ParticleBase.html#abdf11c4649e1f2c081664eea7ea97c95">ippl::ParticleBase::index_type</a></div><div class="ttdeci">typename PLayout::index_type index_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:92</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_abdf11c4649e1f2c081664eea7ea97c95"><div class="ttname"><a href="classippl_1_1ParticleBase.html#abdf11c4649e1f2c081664eea7ea97c95">ippl::ParticleBase::index_type</a></div><div class="ttdeci">typename PLayout::index_type index_type</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:97</div></div>
 <div class="ttc" id="aclassippl_1_1ParticleBase_html_ae68c5dbfc385a73e6c479eaa6be0cf54"><div class="ttname"><a href="classippl_1_1ParticleBase.html#ae68c5dbfc385a73e6c479eaa6be0cf54">ippl::ParticleBase::ParticleBase</a></div><div class="ttdeci">ParticleBase()</div><div class="ttdef"><b>Definition:</b> ParticleBase.hpp:55</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html_af28b1c693f7fb69f12ccd65e507ef22a"><div class="ttname"><a href="classippl_1_1ParticleBase.html#af28b1c693f7fb69f12ccd65e507ef22a">ippl::ParticleBase::R</a></div><div class="ttdeci">particle_position_type R</div><div class="ttdoc">view of particle positions</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:115</div></div>
-<div class="ttc" id="aclassippl_1_1ParticleBase_html_af3b2355cd0b916563d976087cdfe689d"><div class="ttname"><a href="classippl_1_1ParticleBase.html#af3b2355cd0b916563d976087cdfe689d">ippl::ParticleBase::ID</a></div><div class="ttdeci">particle_index_type ID</div><div class="ttdoc">view of particle IDs</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:118</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_af28b1c693f7fb69f12ccd65e507ef22a"><div class="ttname"><a href="classippl_1_1ParticleBase.html#af28b1c693f7fb69f12ccd65e507ef22a">ippl::ParticleBase::R</a></div><div class="ttdeci">particle_position_type R</div><div class="ttdoc">view of particle positions</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:124</div></div>
+<div class="ttc" id="aclassippl_1_1ParticleBase_html_af3b2355cd0b916563d976087cdfe689d"><div class="ttname"><a href="classippl_1_1ParticleBase.html#af3b2355cd0b916563d976087cdfe689d">ippl::ParticleBase::ID</a></div><div class="ttdeci">particle_index_type ID</div><div class="ttdoc">view of particle IDs</div><div class="ttdef"><b>Definition:</b> ParticleBase.h:127</div></div>
 <div class="ttc" id="aclassippl_1_1detail_1_1ParticleAttribBase_html"><div class="ttname"><a href="classippl_1_1detail_1_1ParticleAttribBase.html">ippl::detail::ParticleAttribBase</a></div><div class="ttdef"><b>Definition:</b> ParticleAttribBase.h:36</div></div>
-<div class="ttc" id="aclassippl_1_1detail_1_1ParticleAttribBase_html_a2caa92cf2c0eb13f9fff95d04ae286a7"><div class="ttname"><a href="classippl_1_1detail_1_1ParticleAttribBase.html#a2caa92cf2c0eb13f9fff95d04ae286a7">ippl::detail::ParticleAttribBase::setParticleCount</a></div><div class="ttdeci">void setParticleCount(size_type &amp;num)</div><div class="ttdef"><b>Definition:</b> ParticleAttribBase.h:97</div></div>
+<div class="ttc" id="aclassippl_1_1detail_1_1ParticleAttribBase_html_a2caa92cf2c0eb13f9fff95d04ae286a7"><div class="ttname"><a href="classippl_1_1detail_1_1ParticleAttribBase.html#a2caa92cf2c0eb13f9fff95d04ae286a7">ippl::detail::ParticleAttribBase::setParticleCount</a></div><div class="ttdeci">void setParticleCount(size_type &amp;num)</div><div class="ttdef"><b>Definition:</b> ParticleAttribBase.h:100</div></div>
 <div class="ttc" id="adatatypes_8h_html_a117948da4a7f2c353ea5ef900c1762c4"><div class="ttname"><a href="datatypes_8h.html#a117948da4a7f2c353ea5ef900c1762c4">size_type</a></div><div class="ttdeci">ippl::detail::size_type size_type</div><div class="ttdef"><b>Definition:</b> datatypes.h:27</div></div>
+<div class="ttc" id="anamespaceippl_1_1detail_html_a964f3ca3105d73edc2897efef3060fcb"><div class="ttname"><a href="namespaceippl_1_1detail.html#a964f3ca3105d73edc2897efef3060fcb">ippl::detail::hash_type</a></div><div class="ttdeci">typename detail::ViewType&lt; int, 1, MemorySpace &gt;::view_type hash_type</div><div class="ttdef"><b>Definition:</b> ViewTypes.h:49</div></div>
 <div class="ttc" id="anamespaceippl_1_1detail_html_ac53bbae790d77825bc093c5b22a63d77"><div class="ttname"><a href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">ippl::detail::size_type</a></div><div class="ttdeci">std::size_t size_type</div><div class="ttdef"><b>Definition:</b> IpplTypes.h:13</div></div>
 <div class="ttc" id="anamespaceippl_1_1detail_html_aeb0ea8b584dda433cfe4005e0056f022"><div class="ttname"><a href="namespaceippl_1_1detail.html#aeb0ea8b584dda433cfe4005e0056f022">ippl::detail::runForAllSpaces</a></div><div class="ttdeci">void runForAllSpaces(Functor &amp;&amp;f)</div><div class="ttdef"><b>Definition:</b> TypeUtils.h:433</div></div>
 <div class="ttc" id="anamespaceippl_html"><div class="ttname"><a href="namespaceippl.html">ippl</a></div><div class="ttdef"><b>Definition:</b> Archive.h:29</div></div>
+<div class="ttc" id="anamespaceippl_html_a2067813c0b17952b7d4acb23587c1df2"><div class="ttname"><a href="namespaceippl.html#a2067813c0b17952b7d4acb23587c1df2">ippl::finalize</a></div><div class="ttdeci">void finalize()</div><div class="ttdef"><b>Definition:</b> Ippl.cpp:207</div></div>
 <div class="ttc" id="anamespaceippl_html_abfab7f67f977ee069d97c58cef8bd486"><div class="ttname"><a href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">ippl::Comm</a></div><div class="ttdeci">std::unique_ptr&lt; mpi::Communicator &gt; Comm</div><div class="ttdef"><b>Definition:</b> Ippl.h:21</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

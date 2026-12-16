@@ -132,6 +132,10 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1detail_1_1CreateUniformType.html">CreateUniformType</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1detail_1_1DeserializeHashFunctor.html">DeserializeHashFunctor</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1detail_1_1DeserializeHashVectorFunctor.html">DeserializeHashVectorFunctor</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1detail_1_1Expression.html">Expression</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1detail_1_1ExtractRank.html">ExtractRank</a></td></tr>
@@ -306,6 +310,10 @@ Enumerations</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ab8fae200613181bab495218ef81d5f5a"><td class="memItemLeft" align="right" valign="top">KOKKOS_INLINE_FUNCTION void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1detail.html#ab8fae200613181bab495218ef81d5f5a">copyBytes</a> (char *dst, const char *src, size_t size)</td></tr>
 <tr class="separator:ab8fae200613181bab495218ef81d5f5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c7c60f630e99fbbfb522e60ac0cc08f"><td class="memTemplParams" colspan="2">template&lt;typename Post &gt; </td></tr>
+<tr class="memitem:a9c7c60f630e99fbbfb522e60ac0cc08f"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1detail.html#a9c7c60f630e99fbbfb522e60ac0cc08f">forEachMessageChunk</a> (<a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">ippl::detail::size_type</a> bytes, Post &amp;&amp;post, int maxChunkBytes=INT_MAX)</td></tr>
+<tr class="memdesc:a9c7c60f630e99fbbfb522e60ac0cc08f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Visit byte ranges representable by classic MPI int counts.  <a href="namespaceippl_1_1detail.html#a9c7c60f630e99fbbfb522e60ac0cc08f">More...</a><br /></td></tr>
+<tr class="separator:a9c7c60f630e99fbbfb522e60ac0cc08f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac2447f0b7b87bc65cbd47b802b836c30"><td class="memTemplParams" colspan="2">template&lt;bool IsCPU, typename Func &gt; </td></tr>
 <tr class="memitem:ac2447f0b7b87bc65cbd47b802b836c30"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl_1_1detail.html#ac2447f0b7b87bc65cbd47b802b836c30">runConcurrentBatch</a> (int count, Func &amp;&amp;func)</td></tr>
 <tr class="memdesc:ac2447f0b7b87bc65cbd47b802b836c30"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run <code>func(local)</code> for <code>local</code> in [0, count) with optional OpenMP outer parallelism.  <a href="namespaceippl_1_1detail.html#ac2447f0b7b87bc65cbd47b802b836c30">More...</a><br /></td></tr>
@@ -1375,6 +1383,45 @@ template&lt;typename DstView , typename SrcView &gt; </div>
 </div><div class="memdoc">
 
 <p>Release all bin-sort buffers for known memory spaces. Call this before Kokkos::finalize(). </p>
+
+</div>
+</div>
+<a id="a9c7c60f630e99fbbfb522e60ac0cc08f" name="a9c7c60f630e99fbbfb522e60ac0cc08f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c7c60f630e99fbbfb522e60ac0cc08f">&#9670;&#160;</a></span>forEachMessageChunk()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Post &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::detail::forEachMessageChunk </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">ippl::detail::size_type</a>&#160;</td>
+          <td class="paramname"><em>bytes</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Post &amp;&amp;&#160;</td>
+          <td class="paramname"><em>post</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>maxChunkBytes</em> = <code>INT_MAX</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Visit byte ranges representable by classic MPI int counts. </p>
+<dl class="section note"><dt>Note</dt><dd>Zero bytes still produces one message. Peers must use the same chunk size and post chunks in order with the same tag; MPI's nonovertaking rule preserves matching. </dd></dl>
 
 </div>
 </div>

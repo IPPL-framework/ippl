@@ -1,6 +1,6 @@
 <map id="ippl::FieldLayout&lt; Dim &gt;" name="ippl::FieldLayout&lt; Dim &gt;">
-<area shape="rect" id="node1" title=" " alt="" coords="153,637,324,1044"/>
-<area shape="rect" id="node2" href="$classippl_1_1mpi_1_1Communicator.html" title=" " alt="" coords="5,227,189,575"/>
-<area shape="rect" id="node3" href="$classTagMaker.html" title=" " alt="" coords="31,5,164,177"/>
-<area shape="rect" id="node4" href="$structippl_1_1detail_1_1ViewType.html" title=" " alt="" coords="213,373,360,428"/>
+<area shape="rect" id="node1" title=" " alt="" coords="127,696,298,1103"/>
+<area shape="rect" id="node2" href="$classippl_1_1mpi_1_1Communicator.html" title=" " alt="" coords="5,227,217,633"/>
+<area shape="rect" id="node3" href="$classTagMaker.html" title=" " alt="" coords="45,5,178,177"/>
+<area shape="rect" id="node4" href="$structippl_1_1detail_1_1ViewType.html" title=" " alt="" coords="242,403,389,457"/>
 </map>

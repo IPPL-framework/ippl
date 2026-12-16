@@ -99,7 +99,7 @@ Inheritance diagram for ippl::ParticleBase&lt; PLayout, IDProperties &gt;:</div>
 <div class="dyncontent">
 <div class="center"><img src="classippl_1_1ParticleBase__inherit__graph.png" border="0" usemap="#aippl_1_1ParticleBase_3_01PLayout_00_01IDProperties_01_4_inherit__map" alt="Inheritance graph"/></div>
 <map name="aippl_1_1ParticleBase_3_01PLayout_00_01IDProperties_01_4_inherit__map" id="aippl_1_1ParticleBase_3_01PLayout_00_01IDProperties_01_4_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,108,176,515"/>
+<area shape="rect" title=" " alt="" coords="5,108,176,559"/>
 <area shape="rect" href="classippl_1_1ParticleBaseBase.html" title=" " alt="" coords="11,5,170,60"/>
 </map>
 </div>
@@ -108,7 +108,7 @@ Collaboration diagram for ippl::ParticleBase&lt; PLayout, IDProperties &gt;:</di
 <div class="dyncontent">
 <div class="center"><img src="classippl_1_1ParticleBase__coll__graph.png" border="0" usemap="#aippl_1_1ParticleBase_3_01PLayout_00_01IDProperties_01_4_coll__map" alt="Collaboration graph"/></div>
 <map name="aippl_1_1ParticleBase_3_01PLayout_00_01IDProperties_01_4_coll__map" id="aippl_1_1ParticleBase_3_01PLayout_00_01IDProperties_01_4_coll__map">
-<area shape="rect" title=" " alt="" coords="403,475,574,823"/>
+<area shape="rect" title=" " alt="" coords="458,519,629,867"/>
 <area shape="rect" href="classippl_1_1ParticleBaseBase.html" title=" " alt="" coords="49,255,208,309"/>
 <area shape="rect" href="classippl_1_1ParticleAttrib.html" title=" " alt="" coords="232,167,425,397"/>
 <area shape="rect" title=" " alt="" coords="5,20,228,75"/>
@@ -116,6 +116,7 @@ Collaboration diagram for ippl::ParticleBase&lt; PLayout, IDProperties &gt;:</di
 <area shape="rect" href="structippl_1_1detail_1_1ViewType.html" title=" " alt="" coords="429,20,623,75"/>
 <area shape="rect" href="structippl_1_1detail_1_1ContainerForAllSpaces.html" title=" " alt="" coords="450,247,637,317"/>
 <area shape="rect" href="structippl_1_1detail_1_1ContainerForAllSpaces.html" title=" " alt="" coords="661,247,860,317"/>
+<area shape="rect" href="structippl_1_1detail_1_1ContainerForAllSpaces.html" title=" " alt="" coords="884,247,1051,317"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -143,6 +144,11 @@ Public Types</h2></td></tr>
 <tr class="separator:ac930d17756eef4bac64b2d110ffa5b28"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0dd49a2a4f86f0c9938ed992d5c911f0"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a> = typename <a class="el" href="structippl_1_1detail_1_1ContainerForAllSpaces.html">detail::ContainerForAllSpaces</a>&lt; <a class="el" href="namespaceippl_1_1detail.html#a964f3ca3105d73edc2897efef3060fcb">detail::hash_type</a> &gt;::type</td></tr>
 <tr class="separator:a0dd49a2a4f86f0c9938ed992d5c911f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa7840afd74965d43006aefa40b86c756"><td class="memTemplParams" colspan="2">template&lt;typename MemorySpace &gt; </td></tr>
+<tr class="memitem:aa7840afd74965d43006aefa40b86c756"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#aa7840afd74965d43006aefa40b86c756">mask_type</a> = Kokkos::View&lt; bool *, MemorySpace &gt;</td></tr>
+<tr class="separator:aa7840afd74965d43006aefa40b86c756"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af05ad69f5d3dbd3df89f0e90ab13c159"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#af05ad69f5d3dbd3df89f0e90ab13c159">mask_container_type</a> = typename <a class="el" href="structippl_1_1detail_1_1ContainerForAllSpaces.html">detail::ContainerForAllSpaces</a>&lt; <a class="el" href="classippl_1_1ParticleBase.html#aa7840afd74965d43006aefa40b86c756">mask_type</a> &gt;::type</td></tr>
+<tr class="separator:af05ad69f5d3dbd3df89f0e90ab13c159"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a33f7a84d63d73359f45796fe4b3be80d"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> = <a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">detail::size_type</a></td></tr>
 <tr class="separator:a33f7a84d63d73359f45796fe4b3be80d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -213,13 +219,22 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad3d4126c982bb9ee4fe1812b6c67b2ef"><td class="memTemplParams" colspan="2">template&lt;typename HashType &gt; </td></tr>
 <tr class="memitem:ad3d4126c982bb9ee4fe1812b6c67b2ef"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#ad3d4126c982bb9ee4fe1812b6c67b2ef">sendToRank</a> (int rank, int tag, std::vector&lt; MPI_Request &gt; &amp;requests, const HashType &amp;hash)</td></tr>
 <tr class="separator:ad3d4126c982bb9ee4fe1812b6c67b2ef"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a62a5d1a5eaf6ea983838ab7550f8eed4"><td class="memTemplParams" colspan="2">template&lt;typename HashType &gt; </td></tr>
-<tr class="memitem:a62a5d1a5eaf6ea983838ab7550f8eed4"><td class="memTemplItemLeft" align="right" valign="top">MPI_Request&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a62a5d1a5eaf6ea983838ab7550f8eed4">sendToRank</a> (int rank, int tag, const HashType &amp;hash)</td></tr>
-<tr class="separator:a62a5d1a5eaf6ea983838ab7550f8eed4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae6cfac42d35cc3ad3995c853576f0361"><td class="memTemplParams" colspan="2">template&lt;typename HashType &gt; </td></tr>
+<tr class="memitem:ae6cfac42d35cc3ad3995c853576f0361"><td class="memTemplItemLeft" align="right" valign="top">std::vector&lt; MPI_Request &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#ae6cfac42d35cc3ad3995c853576f0361">sendToRank</a> (int rank, int tag, const HashType &amp;hash)</td></tr>
+<tr class="separator:ae6cfac42d35cc3ad3995c853576f0361"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaf5d24d53d37df58854baeb8ad3ec5f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#aaf5d24d53d37df58854baeb8ad3ec5f3">recvFromRank</a> (int rank, int tag, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs)</td></tr>
 <tr class="separator:aaf5d24d53d37df58854baeb8ad3ec5f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5991e255e46c9773c766c14eaf317b84"><td class="memItemLeft" align="right" valign="top">std::pair&lt; MPI_Request, std::function&lt; void(<a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a>)&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a5991e255e46c9773c766c14eaf317b84">postRecvFromRank</a> (int rank, int tag, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs)</td></tr>
-<tr class="separator:a5991e255e46c9773c766c14eaf317b84"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aeebec96ac94cf9ef8de0f5cc2ed07864"><td class="memItemLeft" align="right" valign="top">std::pair&lt; std::vector&lt; MPI_Request &gt;, std::function&lt; void(<a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a>)&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#aeebec96ac94cf9ef8de0f5cc2ed07864">postRecvFromRank</a> (int rank, int tag, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs)</td></tr>
+<tr class="separator:aeebec96ac94cf9ef8de0f5cc2ed07864"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4fffdc0022b85d579f0b8e57579bb43a"><td class="memTemplParams" colspan="2">template&lt;typename HashType &gt; </td></tr>
+<tr class="memitem:a4fffdc0022b85d579f0b8e57579bb43a"><td class="memTemplItemLeft" align="right" valign="top">std::function&lt; void()&gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a4fffdc0022b85d579f0b8e57579bb43a">postSendToRank</a> (int rank, int tag, std::vector&lt; MPI_Request &gt; &amp;requests, const HashType &amp;hash)</td></tr>
+<tr class="separator:a4fffdc0022b85d579f0b8e57579bb43a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab3f87a544b81e9f7b745830f90c0e625"><td class="memItemLeft" align="right" valign="top">std::pair&lt; std::vector&lt; MPI_Request &gt;, std::function&lt; void(<a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> offset, const <a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a> *targets)&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#ab3f87a544b81e9f7b745830f90c0e625">postRecvFromRankIndexed</a> (int rank, int tag, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nRecvs)</td></tr>
+<tr class="separator:ab3f87a544b81e9f7b745830f90c0e625"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a679c8b08c58acadec10bd321045cb3fd"><td class="memTemplParams" colspan="2">template&lt;typename HashType &gt; </td></tr>
+<tr class="memitem:a679c8b08c58acadec10bd321045cb3fd"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a679c8b08c58acadec10bd321045cb3fd">exchangeInRounds</a> (int tag, const std::vector&lt; std::pair&lt; int, HashType &gt; &gt; &amp;sends, const std::vector&lt; std::pair&lt; int, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> &gt; &gt; &amp;recvs, bool sentParticlesLeave)</td></tr>
+<tr class="memdesc:a679c8b08c58acadec10bd321045cb3fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exchange particles with other ranks in rounds of bounded messages.  <a href="classippl_1_1ParticleBase.html#a679c8b08c58acadec10bd321045cb3fd">More...</a><br /></td></tr>
+<tr class="separator:a679c8b08c58acadec10bd321045cb3fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a18a1fd153895545b58cf20bc4a1fa027"><td class="memTemplParams" colspan="2">template&lt;typename Archive &gt; </td></tr>
 <tr class="memitem:a18a1fd153895545b58cf20bc4a1fa027"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a18a1fd153895545b58cf20bc4a1fa027">serialize</a> (Archive &amp;ar, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> nsends)</td></tr>
 <tr class="separator:a18a1fd153895545b58cf20bc4a1fa027"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -282,6 +297,12 @@ Private Attributes</h2></td></tr>
 <tr class="separator:add592024834896751110bee461fe6dae"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad2b9bf9b2631b1195ccddca936696ceb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#ad2b9bf9b2631b1195ccddca936696ceb">keepIndex_m</a></td></tr>
 <tr class="separator:ad2b9bf9b2631b1195ccddca936696ceb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4112592d1bd4c27219a80ba3d58ac788"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a4112592d1bd4c27219a80ba3d58ac788">exchangeSlots_m</a></td></tr>
+<tr class="separator:a4112592d1bd4c27219a80ba3d58ac788"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae76ea43bf49b25c1f6b381c6b5881e6c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#ae76ea43bf49b25c1f6b381c6b5881e6c">exchangeTargets_m</a></td></tr>
+<tr class="separator:ae76ea43bf49b25c1f6b381c6b5881e6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a59666d7161094d542c5ca272b1f58a4d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParticleBase.html#af05ad69f5d3dbd3df89f0e90ab13c159">mask_container_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html#a59666d7161094d542c5ca272b1f58a4d">exchangeHoles_m</a></td></tr>
+<tr class="separator:a59666d7161094d542c5ca272b1f58a4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;class PLayout, typename... IDProperties&gt;<br />
@@ -403,6 +424,40 @@ template&lt;class PLayout , typename... IDProperties&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">using <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IDProperties &gt;::Layout_t =  PLayout</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af05ad69f5d3dbd3df89f0e90ab13c159" name="af05ad69f5d3dbd3df89f0e90ab13c159"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af05ad69f5d3dbd3df89f0e90ab13c159">&#9670;&#160;</a></span>mask_container_type</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IDProperties&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IDProperties &gt;::mask_container_type =  typename <a class="el" href="structippl_1_1detail_1_1ContainerForAllSpaces.html">detail::ContainerForAllSpaces</a>&lt;<a class="el" href="classippl_1_1ParticleBase.html#aa7840afd74965d43006aefa40b86c756">mask_type</a>&gt;::type</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa7840afd74965d43006aefa40b86c756" name="aa7840afd74965d43006aefa40b86c756"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7840afd74965d43006aefa40b86c756">&#9670;&#160;</a></span>mask_type</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IDProperties&gt; </div>
+<div class="memtemplate">
+template&lt;typename MemorySpace &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IDProperties &gt;::mask_type =  Kokkos::View&lt;bool*, MemorySpace&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -736,6 +791,61 @@ template&lt;typename... Properties&gt; </div>
   <table class="params">
     <tr><td class="paramname">invalid</td><td>View marking which indices are invalid </td></tr>
     <tr><td class="paramname">destroyNum</td><td>Total number of invalid particles </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a679c8b08c58acadec10bd321045cb3fd" name="a679c8b08c58acadec10bd321045cb3fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a679c8b08c58acadec10bd321045cb3fd">&#9670;&#160;</a></span>exchangeInRounds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IP&gt; </div>
+<div class="memtemplate">
+template&lt;typename HashType &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::exchangeInRounds </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tag</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::pair&lt; int, HashType &gt; &gt; &amp;&#160;</td>
+          <td class="paramname"><em>sends</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::pair&lt; int, <a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a> &gt; &gt; &amp;&#160;</td>
+          <td class="paramname"><em>recvs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>sentParticlesLeave</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exchange particles with other ranks in rounds of bounded messages. </p>
+<p >Round k sends particles [kC, (k+1)C) of every send list and receives the matching chunk from every source, with C = Comm-&gt;getMaxMessageBytes() divided by the packed bytes per particle. At most W = Comm-&gt;getMessageRoundsInFlight() rounds are in flight: before round k + W is packed, round k is waited for and unpacked. The buffers thus hold at most W chunks per peer and direction; W = 1 waits after every round, W = 2 packs the next round while the previous one is on the wire. Both peers derive C from the same attributes, so chunks match without extra metadata, and MPI's non-overtaking order keeps the rounds apart under one tag. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tag</td><td>MPI tag of the first memory space; further spaces use tag + 1, ... </td></tr>
+    <tr><td class="paramname">sends</td><td>destination rank and local indices of the particles to send </td></tr>
+    <tr><td class="paramname">recvs</td><td>source rank and number of particles to receive </td></tr>
+    <tr><td class="paramname">sentParticlesLeave</td><td>true if every sent particle leaves this rank, i.e. appears in exactly one send list. Received particles then refill the slots freed by earlier rounds and the unfilled slots are compacted at the end, so the sent particles are gone on return and storage grows only where receives outpace sends. Otherwise the received particles are appended and the caller destroys the sent ones. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1266,8 +1376,8 @@ template&lt;typename MemorySpace &gt; </div>
 
 </div>
 </div>
-<a id="a5991e255e46c9773c766c14eaf317b84" name="a5991e255e46c9773c766c14eaf317b84"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5991e255e46c9773c766c14eaf317b84">&#9670;&#160;</a></span>postRecvFromRank()</h2>
+<a id="aeebec96ac94cf9ef8de0f5cc2ed07864" name="aeebec96ac94cf9ef8de0f5cc2ed07864"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeebec96ac94cf9ef8de0f5cc2ed07864">&#9670;&#160;</a></span>postRecvFromRank()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1275,7 +1385,7 @@ template&lt;typename MemorySpace &gt; </div>
 template&lt;class PLayout , typename... IP&gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">std::pair&lt; MPI_Request, std::function&lt; void(size_t)&gt; &gt; <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::postRecvFromRank </td>
+          <td class="memname">std::pair&lt; std::vector&lt; MPI_Request &gt;, std::function&lt; void(size_t)&gt; &gt; <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::postRecvFromRank </td>
           <td>(</td>
           <td class="paramtype">int&#160;</td>
           <td class="paramname"><em>rank</em>, </td>
@@ -1299,6 +1409,88 @@ template&lt;class PLayout , typename... IP&gt; </div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab3f87a544b81e9f7b745830f90c0e625" name="ab3f87a544b81e9f7b745830f90c0e625"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3f87a544b81e9f7b745830f90c0e625">&#9670;&#160;</a></span>postRecvFromRankIndexed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IP&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::pair&lt; std::vector&lt; MPI_Request &gt;, std::function&lt; void(<a class="el" href="namespaceippl_1_1detail.html#ac53bbae790d77825bc093c5b22a63d77">detail::size_type</a>, const typename <a class="el" href="classippl_1_1ParticleBase.html">ParticleBase</a>&lt; PLayout, IP... &gt;<a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">::hash_container_type</a> *)&gt; &gt; <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::postRecvFromRankIndexed </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>rank</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tag</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classippl_1_1ParticleBase.html#a33f7a84d63d73359f45796fe4b3be80d">size_type</a>&#160;</td>
+          <td class="paramname"><em>nRecvs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p >Like postRecvFromRank, but the finalizer writes the i-th particle to slot targets(i), or to offset + i if targets is null, and returns the receive buffer to the pool. </p>
+
+</div>
+</div>
+<a id="a4fffdc0022b85d579f0b8e57579bb43a" name="a4fffdc0022b85d579f0b8e57579bb43a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fffdc0022b85d579f0b8e57579bb43a">&#9670;&#160;</a></span>postSendToRank()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IP&gt; </div>
+<div class="memtemplate">
+template&lt;typename HashType &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::function&lt; void()&gt; <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::postSendToRank </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>rank</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>tag</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; MPI_Request &gt; &amp;&#160;</td>
+          <td class="paramname"><em>requests</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const HashType &amp;&#160;</td>
+          <td class="paramname"><em>hash</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p >Like sendToRank; the returned function returns the send buffers to the pool once the requests completed. </p>
 
 </div>
 </div>
@@ -1346,8 +1538,8 @@ template&lt;class PLayout , typename... IP&gt; </div>
 
 </div>
 </div>
-<a id="a62a5d1a5eaf6ea983838ab7550f8eed4" name="a62a5d1a5eaf6ea983838ab7550f8eed4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a62a5d1a5eaf6ea983838ab7550f8eed4">&#9670;&#160;</a></span>sendToRank() <span class="overload">[1/2]</span></h2>
+<a id="ae6cfac42d35cc3ad3995c853576f0361" name="ae6cfac42d35cc3ad3995c853576f0361"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6cfac42d35cc3ad3995c853576f0361">&#9670;&#160;</a></span>sendToRank() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1357,7 +1549,7 @@ template&lt;class PLayout , typename... IP&gt; </div>
 template&lt;typename HashType &gt; </div>
       <table class="memname">
         <tr>
-          <td class="memname">MPI_Request <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::sendToRank </td>
+          <td class="memname">std::vector&lt; MPI_Request &gt; <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IP &gt;::sendToRank </td>
           <td>(</td>
           <td class="paramtype">int&#160;</td>
           <td class="paramname"><em>rank</em>, </td>
@@ -1710,6 +1902,79 @@ template&lt;class PLayout , typename... IDProperties&gt; </div>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a59666d7161094d542c5ca272b1f58a4d" name="a59666d7161094d542c5ca272b1f58a4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59666d7161094d542c5ca272b1f58a4d">&#9670;&#160;</a></span>exchangeHoles_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IDProperties&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1ParticleBase.html#af05ad69f5d3dbd3df89f0e90ab13c159">mask_container_type</a> <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IDProperties &gt;::exchangeHoles_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4112592d1bd4c27219a80ba3d58ac788" name="a4112592d1bd4c27219a80ba3d58ac788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4112592d1bd4c27219a80ba3d58ac788">&#9670;&#160;</a></span>exchangeSlots_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IDProperties&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a> <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IDProperties &gt;::exchangeSlots_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p >exchangeInRounds scratch: slots freed by sent particles, slots of received ones, and a mask of the unfilled slots that is all false between calls. Kept between calls so a migration allocates device memory only when it needs more than before. </p>
+
+</div>
+</div>
+<a id="ae76ea43bf49b25c1f6b381c6b5881e6c" name="ae76ea43bf49b25c1f6b381c6b5881e6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae76ea43bf49b25c1f6b381c6b5881e6c">&#9670;&#160;</a></span>exchangeTargets_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class PLayout , typename... IDProperties&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1ParticleBase.html#a0dd49a2a4f86f0c9938ed992d5c911f0">hash_container_type</a> <a class="el" href="classippl_1_1ParticleBase.html">ippl::ParticleBase</a>&lt; PLayout, IDProperties &gt;::exchangeTargets_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
