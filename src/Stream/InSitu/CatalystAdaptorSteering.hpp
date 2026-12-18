@@ -200,7 +200,7 @@ void CatalystAdaptor::InitSteerChannel( [[maybe_unused]] const E& e, const std::
 }
 
 // Bool-like Switch: init (checkbox in GUI)
-void CatalystAdaptor::InitSteerChannel( [[maybe_unused]] const bool& sw, const std::string& label ){
+inline void CatalystAdaptor::InitSteerChannel( [[maybe_unused]] const bool& sw, const std::string& label ){
     catalystInfo_m << level4 << "::Initialize()::InitSteerChannel(" << label << "):  | Type: Switch" << endl;
     proxyWriter_m.includeBool(label, static_cast<bool>(sw));
 
@@ -209,7 +209,7 @@ void CatalystAdaptor::InitSteerChannel( [[maybe_unused]] const bool& sw, const s
 }
 
 // Button-like: init (push button in GUI)
-void CatalystAdaptor::InitSteerChannel( [[maybe_unused]] const ippl::Button& btn, const std::string& label ){
+inline void CatalystAdaptor::InitSteerChannel( [[maybe_unused]] const ippl::Button& btn, const std::string& label ){
     catalystInfo_m << level4 << "::Initialize()::InitSteerChannel(" << label << "):  | Type: Button" << endl;
     proxyWriter_m.includeButton(label);
     conduit_cpp::Node scriptArgs = node_m["catalyst/scripts/script/args"];
@@ -382,7 +382,7 @@ void CatalystAdaptor::ForwardSteerChannel( const E& e, const std::string& steera
 }
 
 // Bool-like Switch overload: forward as single scalar (0/1)
-void CatalystAdaptor::ForwardSteerChannel( const bool& sw, const std::string& steerableSuffix )
+inline void CatalystAdaptor::ForwardSteerChannel( const bool& sw, const std::string& steerableSuffix )
 {
     catalystInfo_m << level4 << "::Execute()::ForwardSteerChannel(" << steerableSuffix << ");  | Type: bool/Switch" << endl;
     
@@ -407,7 +407,7 @@ void CatalystAdaptor::ForwardSteerChannel( const bool& sw, const std::string& st
 }
 
 // Bool-like Button overload: forward as single scalar (0/1)
-void CatalystAdaptor::ForwardSteerChannel( const ippl::Button& btn, const std::string& steerableSuffix )
+inline void CatalystAdaptor::ForwardSteerChannel( const ippl::Button& btn, const std::string& steerableSuffix )
 {
     catalystInfo_m << level4 << "::Execute()::ForwardSteerChannel(" << steerableSuffix << ");  | Type: Button" << endl;
     auto steerableChannel = node_m["catalyst/channels/steerable_channel_0D_mesh"];
@@ -618,7 +618,7 @@ template<typename T>
 requires (!std::is_enum_v<std::decay_t<T>>)
 void CatalystAdaptor::FetchSteerChannel( T& steerableScalarBackwardpass, const std::string& label) {
 
-    std::string unified_path = std::string("catalyst/steerable_channel_backward_all/fields/") +
+    std::string unified_path = resultFieldsPath_m +
                                "steerable_field_b_" + label + "/values";
 
     const std::string* chosen = nullptr;
@@ -660,7 +660,7 @@ template<typename E>
 requires (std::is_enum_v<std::decay_t<E>>)
 void CatalystAdaptor::FetchSteerChannel( E& e, const std::string& label)
 {
-    std::string unified_path = std::string("catalyst/steerable_channel_backward_all/fields/") +
+    std::string unified_path = resultFieldsPath_m +
                                "steerable_field_b_" + label + "/values";
     if (!results_m.has_path(unified_path)) {
         catalystInfo_m << level4 << "  no backward enum found for label '" << label << "'" << endl;
@@ -685,7 +685,7 @@ void CatalystAdaptor::FetchSteerChannel( ippl::Vector<T, Dim_v>& steerableVecBac
 {
     const unsigned comps = Dim_v > 3 ? 3u : Dim_v;
     
-    std::string unified_vec_values = std::string("catalyst/steerable_channel_backward_all/fields/") +
+    std::string unified_vec_values = resultFieldsPath_m +
                                      "steerable_field_b_" + label + "/values";
     const std::string* chosen = nullptr;
     if (results_m.has_path(unified_vec_values)) chosen = &unified_vec_values;
@@ -743,7 +743,7 @@ void CatalystAdaptor::FetchSteerChannel( std::vector<Elem>& out, const std::stri
 {
     // Normalize: ensure 'array:' prefix matches fields created in proxies/pipeline
     const std::string alabel = (label.rfind("array:", 0) == 0) ? label : std::string("array:") + label;
-    const std::string path = std::string("catalyst/steerable_channel_backward_all/fields/") +
+    const std::string path = resultFieldsPath_m +
                              "steerable_field_b_" + alabel + "/values";
     if (!results_m.has_path(path)) {
         catalystInfo_m << level4 << "  no backward array for '" << alabel << "'" << endl;
@@ -832,7 +832,7 @@ void CatalystAdaptor::FetchSteerChannel( std::vector<ippl::Vector<T, Dim_v>>& ou
 {
     // Normalize: ensure 'array:' prefix matches fields created in proxies/pipeline
     const std::string alabel = (label.rfind("array:", 0) == 0) ? label : std::string("array:") + label;
-    const std::string root = std::string("catalyst/steerable_channel_backward_all/fields/") +
+    const std::string root = resultFieldsPath_m +
                              "steerable_field_b_" + alabel + "/values";
     
     // Handle 1D vector array appearing as flat array

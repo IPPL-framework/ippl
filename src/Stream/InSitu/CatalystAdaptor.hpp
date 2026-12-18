@@ -38,7 +38,7 @@ namespace ippl {
     //  HELPERS
     //  =====================================================================================
     // ==============================================================================================
-    void CatalystAdaptor::setNodeScript(conduit_cpp::Node nodePath, const std::string envVar,
+    inline void CatalystAdaptor::setNodeScript(conduit_cpp::Node nodePath, const std::string envVar,
                                         const std::filesystem::path defaultFilePath) {
         const char* filePathEnv = std::getenv(envVar.c_str());
         std::filesystem::path filePath;
@@ -71,10 +71,39 @@ namespace ippl {
     // this does not really need to be a separate function call,
     // May we should just inline this into the execute functions ...
     ///////////////////////////////////////////////////////////////
-    void CatalystAdaptor::fetchResults() {
+    inline void CatalystAdaptor::fetchResults() {
+        results_m.reset();
+        resultFieldsPath_m.clear();
         catalyst_status err = catalyst_results(conduit_cpp::c_node(&results_m));
         if (err != catalyst_status_ok) {
+            results_m.reset();
             std::cerr << "Failed to execute Catalyst-results: " << err << std::endl;
+            return;
+        }
+        const std::string channel = "catalyst/steerable_channel_backward_all/";
+        // ParaView 6.1 wraps vtkSteeringDataGenerator output in a multimesh.
+        // Previous implementations returned the fields directly on the channel.
+        for (const auto* fields : {"data/partition0/fields", "data/fields", "fields"}) {
+            if (results_m.has_path(channel + fields)) {
+                resultFieldsPath_m = channel + fields + "/";
+                break;
+            }
+        }
+        if (pipeline_m && !pipeline_m->steeringLabels.empty() && ippl::Comm->rank() == 0) {
+            for (const auto& [key, label] : pipeline_m->steeringLabels) {
+                const auto path = resultFieldsPath_m + "steerable_field_b_" + key + "/values";
+                if (resultFieldsPath_m.empty() || !results_m.has_path(path)
+                    || !results_m[path].dtype().is_number()
+                    || results_m[path].dtype().number_of_elements() != 1) {
+                    if (!reportedMissingControls_m) {
+                        catalystWarn_m << "No complete scalar steering result for " << label.label
+                                       << ". Check the pipeline's create_scalar_controls() setup." << endl;
+                        reportedMissingControls_m = true;
+                    }
+                    resultFieldsPath_m.clear();
+                    break;
+                }
+            }
         }
     }
 
@@ -83,7 +112,7 @@ namespace ippl {
     // Channel-based Initialize / Execute
     // =====================================================================================
 
-    void CatalystAdaptor::Initialize(const std::shared_ptr<VisRegistryRuntime>& steerReg) {
+    inline void CatalystAdaptor::Initialize(const std::shared_ptr<VisRegistryRuntime>& steerReg) {
         if (!visEnabled_m)
             return;
 
@@ -91,6 +120,7 @@ namespace ippl {
             throw IpplException("CatalystAdaptor::Initialize", "Finalize before reinitializing Catalyst.");
         }
         validateParticleAttributeSelections();
+        reportedMissingControls_m = false;
         node_m.reset();
 
         catalystInfo_m
@@ -105,14 +135,20 @@ namespace ippl {
         catalystInfo_m << level4 << "::Initialize() Ranks ready for catalyst int: " << all_ready
                        << " ranks" << endl;
 
+        if (steerEnabled_m && !steerReg)
+            throw IpplException("CatalystAdaptor::Initialize", "Steering requires a registry.");
         steerRegistry_m = steerReg;
 
         const int fcomm       = MPI_Comm_c2f(MPI_COMM_WORLD);
         const int64_t fcomm64 = static_cast<int64_t>(fcomm);
         node_m["catalyst/mpi_comm"].set(fcomm64);
 
-        setNodeScript(node_m["catalyst/scripts/script/filename"], "CATALYST_PIPELINE_PATH",
-                      resourceDir_m / "pipeline_default.py");
+        if (pipeline_m) {
+            node_m["catalyst/scripts/script/filename"].set_string(pipeline_m->script.string());
+        } else {
+            setNodeScript(node_m["catalyst/scripts/script/filename"], "CATALYST_PIPELINE_PATH",
+                          resourceDir_m / "pipeline_default.py");
+        }
         conduit_cpp::Node args = node_m["catalyst/scripts/script/args"];
 
         // Pass channel names from registered channels.  Mesh blocks nested
@@ -162,83 +198,17 @@ namespace ippl {
 
         args.append().set_string("--steer_channel_names");
 
-        // Proxy writer (unchanged from old path)
-        std::filesystem::path proxyPath = outputDir_m / "catalyst_proxy.xml";
-        bool useExistingProxy           = false;
-        if (const char* proxyPathEnv = std::getenv("IPPL_CATALYST_PROXY_PATH");
-            proxyPathEnv && *proxyPathEnv) {
-            proxyPath        = proxyPathEnv;
-            useExistingProxy = true;
-        } else if (const char* legacyProxyPathEnv = std::getenv("CATALYST_PROXYS_PATH");
-                   legacyProxyPathEnv && *legacyProxyPathEnv) {
-            proxyPath        = legacyProxyPathEnv;
-            useExistingProxy = true;
-            catalystWarn_m << "CATALYST_PROXYS_PATH is deprecated; use "
-                              "IPPL_CATALYST_PROXY_PATH instead."
-                           << endl;
+        if (!pipeline_m || steerEnabled_m) initializeSteeringProxy();
+        if (pipeline_m && steerEnabled_m) {
+            args.append().set_string("--ippl-steering-dir");
+            args.append().set_string(resourceDir_m.string());
         }
-
-        std::string cfgYaml;
-        if (const char* cfg_env = std::getenv("IPPL_PROXY_CONFIG_YAML")) {
-            if (std::filesystem::exists(cfg_env)) {
-                cfgYaml = std::string(cfg_env);
-            } else {
-                catalystInfo_m << level4
-                               << "::Initialize() IPPL_PROXY_CONFIG_YAML set but file not found: '"
-                               << cfg_env << "', using default." << endl;
-            }
-        }
-        if (cfgYaml.empty()) {
-            auto default_cfgYaml = (resourceDir_m / "proxy_default_config.yaml").string();
-            if (std::filesystem::exists(default_cfgYaml)) {
-                cfgYaml = std::move(default_cfgYaml);
+        if (pipeline_m) {
+            for (const auto& argument : pipeline_m->arguments) {
+                args.append().set_string(argument);
             }
         }
 
-        proxyWriter_m.initialize(proxyPath, cfgYaml);
-        if (steerEnabled_m) {
-            SteerInitVisitor steerInitV{*this};
-            steerRegistry_m->forEach(steerInitV);
-        }
-        const bool generateProxy = !useExistingProxy && proxyOption_m != "OFF";
-        int proxyReady           = 1;
-
-        if (ippl::Comm->rank() == 0) {
-            if (useExistingProxy) {
-                proxyReady = std::filesystem::is_regular_file(proxyPath) ? 1 : 0;
-            } else if (generateProxy) {
-                proxyReady = proxyWriter_m.produceUnified("SteerableParameters_SCALARS",
-                                                          "SteerableParameters")
-                                 ? 1
-                                 : 0;
-            } else {
-                proxyReady = std::filesystem::is_regular_file(proxyPath) ? 1 : 0;
-            }
-        }
-
-#if defined(MPI_VERSION)
-        MPI_Bcast(&proxyReady, 1, MPI_INT, 0, MPI_COMM_WORLD);
-        MPI_Barrier(MPI_COMM_WORLD);
-#endif
-
-        if ((useExistingProxy || generateProxy) && !proxyReady) {
-            throw IpplException(
-                "Stream::InSitu::CatalystAdaptor::Initialize()",
-                "Could not create or read Catalyst proxy XML: " + proxyPath.string());
-        }
-
-        if (proxyReady) {
-            node_m["catalyst/proxies/proxy_/filename"].set(proxyPath.string());
-        } else if (steerEnabled_m) {
-            catalystWarn_m << "Steering is enabled without a Catalyst proxy XML because "
-                              "IPPL_CATALYST_PROXY_OPTION=OFF and no existing proxy was found at "
-                           << proxyPath.string() << endl;
-        }
-
-        if (proxyOption_m == "PRODUCE_ONLY") {
-            throw IpplException("Stream::InSitu::CatalystAdaptor",
-                                "write_proxy_only_run: proxy available at " + proxyPath.string());
-        }
 
         catalystInfo_m << level4
                        << "::Initialize()   Printing Conduit `node_m` instance passed to "
@@ -267,7 +237,86 @@ namespace ippl {
             << "::Initialize()  DONE============================================================= 1"
             << endl;
     }
-    void CatalystAdaptor::Execute(int cycle, double time,
+
+    inline void CatalystAdaptor::initializeSteeringProxy() {
+        std::filesystem::path proxyPath = outputDir_m / "catalyst_proxy.xml";
+        bool useExistingProxy           = false;
+        if (const char* proxyPathEnv = std::getenv("IPPL_CATALYST_PROXY_PATH");
+            !pipeline_m && proxyPathEnv && *proxyPathEnv) {
+            proxyPath        = proxyPathEnv;
+            useExistingProxy = true;
+        } else if (const char* legacyProxyPathEnv = std::getenv("CATALYST_PROXYS_PATH");
+                   !pipeline_m && legacyProxyPathEnv && *legacyProxyPathEnv) {
+            proxyPath        = legacyProxyPathEnv;
+            useExistingProxy = true;
+            catalystWarn_m << "CATALYST_PROXYS_PATH is deprecated; use "
+                              "IPPL_CATALYST_PROXY_PATH instead."
+                           << endl;
+        }
+
+        std::string cfgYaml;
+        if (const char* cfg_env = std::getenv("IPPL_PROXY_CONFIG_YAML"); !pipeline_m && cfg_env) {
+            if (std::filesystem::exists(cfg_env)) {
+                cfgYaml = std::string(cfg_env);
+            } else {
+                catalystInfo_m << level4
+                               << "::Initialize() IPPL_PROXY_CONFIG_YAML set but file not found: '"
+                               << cfg_env << "', using default." << endl;
+            }
+        }
+        if (!pipeline_m && cfgYaml.empty()) {
+            auto default_cfgYaml = (resourceDir_m / "proxy_default_config.yaml").string();
+            if (std::filesystem::exists(default_cfgYaml)) {
+                cfgYaml = std::move(default_cfgYaml);
+            }
+        }
+
+        proxyWriter_m.initialize(proxyPath, cfgYaml, !pipeline_m);
+        if (steerEnabled_m) {
+            SteerInitVisitor steerInitV{*this};
+            steerRegistry_m->forEach(steerInitV);
+        }
+        const bool generateProxy = !useExistingProxy && proxyOption_m != "OFF";
+        int proxyReady           = 1;
+
+        if (ippl::Comm->rank() == 0) {
+            if (useExistingProxy) {
+                proxyReady = std::filesystem::is_regular_file(proxyPath) ? 1 : 0;
+            } else if (generateProxy) {
+                const ProxyWriter::ScalarControls noLabels;
+                proxyReady = proxyWriter_m.produceUnified("SteerableParameters_SCALARS", "SteerableParameters",
+                                                          pipeline_m ? pipeline_m->steeringLabels : noLabels);
+            } else {
+                proxyReady = std::filesystem::is_regular_file(proxyPath) ? 1 : 0;
+            }
+        }
+
+#if defined(MPI_VERSION)
+        MPI_Bcast(&proxyReady, 1, MPI_INT, 0, MPI_COMM_WORLD);
+        MPI_Barrier(MPI_COMM_WORLD);
+#endif
+
+        if ((useExistingProxy || generateProxy) && !proxyReady) {
+            throw IpplException(
+                "Stream::InSitu::CatalystAdaptor::Initialize()",
+                "Could not create or read Catalyst proxy XML: " + proxyPath.string());
+        }
+
+        if (proxyReady) {
+            node_m["catalyst/proxies/proxy_/filename"].set(proxyPath.string());
+        } else if (steerEnabled_m) {
+            catalystWarn_m << "Steering is enabled without a Catalyst proxy XML because "
+                              "IPPL_CATALYST_PROXY_OPTION=OFF and no existing proxy was found at "
+                           << proxyPath.string() << endl;
+        }
+
+        if (proxyOption_m == "PRODUCE_ONLY") {
+            throw IpplException("Stream::InSitu::CatalystAdaptor",
+                                "write_proxy_only_run: proxy available at " + proxyPath.string());
+        }
+    }
+
+    inline void CatalystAdaptor::Execute(int cycle, double time,
                                   int rank /* default = ippl::Comm->rank() */) {
         if (!visEnabled_m)
             return;
@@ -343,7 +392,7 @@ namespace ippl {
 
             fetchResults();
             SteerFetchVisitor fetchV{*this};
-            steerRegistry_m->forEach(fetchV);
+            if (err == catalyst_status_ok && !resultFieldsPath_m.empty()) steerRegistry_m->forEach(fetchV);
 
             IpplTimings::stopTimer(TMRfetchResult);
         }
@@ -357,7 +406,7 @@ namespace ippl {
             << endl;
     }
 
-    void CatalystAdaptor::Finalize() {
+    inline void CatalystAdaptor::Finalize() {
         if (!visEnabled_m)
             return;
 
@@ -433,17 +482,52 @@ namespace ippl {
             name, const_cast<void*>(static_cast<const void*>(&pc)));
         auto* raw = ch.get();
 
+        // A region is one uniform cell, including when the rank owns no particles.
+        // RegionLayout already keeps the decomposition on the host.
+        auto updateRegions = [&pc](conduit_cpp::Node& channel, int rank, bool initialize) {
+            if constexpr (has_getRegionLayout_v<typename T::Layout_t>) {
+                auto writeBox = [&](const char* name, const auto& region) {
+                    auto data = channel[std::string("data/") + name];
+                    auto coords = data["coordsets/bound_helper_coords"];
+                    if (initialize) {
+                        channel[std::string("assembly/") + name].set_string(name);
+                        data["type"].set_string("mesh");
+                        coords["type"].set_string("uniform");
+                        data["topologies/bound_helper_topo/type"].set_string("uniform");
+                        data["topologies/bound_helper_topo/coordset"].set_string("bound_helper_coords");
+                    }
+                    constexpr const char* dims[] = {"dims/i", "dims/j", "dims/k"};
+                    constexpr const char* origins[] = {"origin/x", "origin/y", "origin/z"};
+                    constexpr const char* spacings[] = {"spacing/dx", "spacing/dy", "spacing/dz"};
+                    for (unsigned d = 0; d < T::Layout_t::dim && d < 3; ++d) {
+                        if (initialize) coords[dims[d]].set(2);
+                        coords[origins[d]].set(region[d].min());
+                        coords[spacings[d]].set(region[d].max() - region[d].min());
+                    }
+                };
+                const auto& layout = pc.getLayout().getRegionLayout();
+                writeBox("boundingbox", layout.getDomain());
+                if constexpr (requires { layout.gethLocalRegions(); }) {
+                    writeBox("rankdomain", layout.gethLocalRegions()(rank));
+                    if (initialize) {
+                        auto owner = channel["data/rankdomain/fields/RankID"];
+                        owner["association"].set_string("element");
+                        owner["topology"].set_string("bound_helper_topo");
+                        owner["values"].set(rank);
+                    }
+                }
+            }
+        };
+
         // Type-specific init function: builds multimesh, allocates mirrors,
         // sets Conduit external pointers on first Execute and after count changes.
-        raw->setInitFn([this, name, &pc, raw](conduit_cpp::Node& channel, int rank, Inform& info) {
+        raw->setInitFn([this, name, &pc, raw, updateRegions](conduit_cpp::Node& channel, int rank, Inform& info) {
             const size_t localNum = pc.getLocalNum();
             const auto& selection = getParticleAttributeSelection(name);
             channel["type"].set_string("multimesh");
             channel["assembly/particles"]   = "particles";
-            channel["assembly/boundingbox"] = "boundingbox";
 
-            auto data      = channel["data/particles"];
-            auto data_help = channel["data/boundingbox"];
+            auto data = channel["data/particles"];
             data["type"].set_string("mesh");
 
             // Persistent iota + rank_id
@@ -586,36 +670,7 @@ namespace ippl {
                 }
             });
 
-            // Helper block (bounding box)
-            if constexpr (has_getRegionLayout_v<typename T::Layout_t>) {
-                using RLayout_t         = typename T::Layout_t::RegionLayout_t;
-                using NDRegion_t        = typename RLayout_t::NDRegion_t;
-                constexpr unsigned dim_ = T::Layout_t::dim;
-                const NDRegion_t ndr    = pc.getLayout().getRegionLayout().getDomain();
-
-                data_help["coordsets/bound_helper_coords/type"].set_string("uniform");
-                data_help["topologies/bound_helper_topo/coordset"].set_string(
-                    "bound_helper_coords");
-                data_help["topologies/bound_helper_topo/type"].set_string("uniform");
-                {
-                    data_help["coordsets/bound_helper_coords/dims/i"].set(2);
-                    data_help["coordsets/bound_helper_coords/spacing/dx"].set(ndr[0].max()
-                                                                              - ndr[0].min());
-                    data_help["coordsets/bound_helper_coords/origin/x"].set(ndr[0].min());
-                }
-                if constexpr (dim_ >= 2) {
-                    data_help["coordsets/bound_helper_coords/dims/j"].set(2);
-                    data_help["coordsets/bound_helper_coords/spacing/dy"].set(ndr[1].max()
-                                                                              - ndr[1].min());
-                    data_help["coordsets/bound_helper_coords/origin/y"].set(ndr[1].min());
-                }
-                if constexpr (dim_ >= 3) {
-                    data_help["coordsets/bound_helper_coords/dims/k"].set(2);
-                    data_help["coordsets/bound_helper_coords/spacing/dz"].set(ndr[2].max()
-                                                                              - ndr[2].min());
-                    data_help["coordsets/bound_helper_coords/origin/z"].set(ndr[2].min());
-                }
-            }
+            updateRegions(channel, rank, true);
 
             // Publish the assembly entry only with its optional data block.
             if (raw->hasTransform()) {
@@ -660,7 +715,7 @@ namespace ippl {
         // Type-specific execute function: deep-copy into persistent mirrors.
         // Called every Execute().
         raw->setExecuteFn(
-            [this, name, &pc, raw](conduit_cpp::Node& channel, int rank, Inform& info) {
+            [this, name, &pc, raw, updateRegions](conduit_cpp::Node& channel, int rank, Inform& info) {
                 const size_t localNum = pc.getLocalNum();
                 const auto& selection = getParticleAttributeSelection(name);
 
@@ -675,6 +730,8 @@ namespace ippl {
                     raw->initFn_m(channel, rank, info);
                     return;
                 }
+
+                updateRegions(channel, rank, false);
 
                 // Deep-copy R into persistent mirror
                 using RAttrib_t = std::remove_reference_t<decltype(pc.R)>;
@@ -730,7 +787,7 @@ namespace ippl {
         return ParticleChannelHandle(raw);
     }
 
-    void CatalystAdaptor::refresh(const std::string& label) {
+    inline void CatalystAdaptor::refresh(const std::string& label) {
         if (!visEnabled_m)
             return;
         for (auto& ch : channels_m) {

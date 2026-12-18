@@ -56,6 +56,17 @@ namespace ippl {
      */
     class CatalystAdaptor {
     public:
+        /// Explicit application pipeline. Register channels before calling Initialize().
+        struct Pipeline {
+            std::filesystem::path script;
+            std::filesystem::path outputDirectory;
+            std::vector<std::string> arguments;
+            bool live = false;
+            bool png = false;
+            bool steer = false;
+            ProxyWriter::ScalarControls steeringLabels;  // Fixed scalar controls with display labels.
+        };
+
         struct SteerInitVisitor;
         struct SteerForwardVisitor;
         struct SteerFetchVisitor;
@@ -94,10 +105,13 @@ namespace ippl {
         std::map<std::string, std::function<std::vector<std::string>()>> particleAttributeSources_m;
 
         void validateParticleAttributeSelections() const;
+        void initializeSteeringProxy();
 
         ViewRegistry viewRegistry_m;
         conduit_cpp::Node node_m;
         conduit_cpp::Node results_m;
+        std::string resultFieldsPath_m;
+        bool reportedMissingControls_m = false;
 
     public:
         Inform catalystInfo_m;
@@ -109,6 +123,7 @@ namespace ippl {
             enumChoicesByType_m;
         std::unordered_map<std::string, std::vector<std::pair<std::string, int>>> enumChoices_m;
 
+        const std::optional<Pipeline> pipeline_m;
         const std::optional<std::string> experimentName_m;
         const std::string catalystVis_m;
         const std::string catalystLive_m;
@@ -136,26 +151,34 @@ namespace ippl {
          * Runtime output is written below IPPL_CATALYST_OUTPUT_DIR, or ./catalyst when unset.
          */
         explicit CatalystAdaptor(std::optional<std::string> experimentName = std::nullopt)
+            : CatalystAdaptor(std::nullopt, std::move(experimentName)) {}
+
+        explicit CatalystAdaptor(Pipeline pipeline)
+            : CatalystAdaptor(std::move(pipeline), std::nullopt) {}
+
+    private:
+        CatalystAdaptor(std::optional<Pipeline> pipeline, std::optional<std::string> experimentName)
             : catalystInfo_m("CatalystAdaptor::", 0)
             ,  // Only print on rank 0
             catalystWarn_m("CatalystAdaptor_WARNING", std::cerr, INFORM_ALL_NODES)
+            , pipeline_m(std::move(pipeline))
             , experimentName_m(normalizeExperimentName(std::move(experimentName)))
-            , catalystVis_m(environmentValue("IPPL_CATALYST_VIS", "OFF"))
-            , catalystLive_m(environmentValue("IPPL_CATALYST_LIVE", "OFF"))
-            , catalystSteer_m(environmentValue("IPPL_CATALYST_STEER", "OFF"))
-            , catalystPng_m(environmentValue("IPPL_CATALYST_PNG", "OFF"))
-            , catalystVtk_m(environmentValue("IPPL_CATALYST_VTK", "OFF"))
+            , catalystVis_m(pipeline_m ? "ON" : environmentValue("IPPL_CATALYST_VIS", "OFF"))
+            , catalystLive_m(pipeline_m ? (pipeline_m->live ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_LIVE", "OFF"))
+            , catalystSteer_m(pipeline_m ? (pipeline_m->steer ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_STEER", "OFF"))
+            , catalystPng_m(pipeline_m ? (pipeline_m->png ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_PNG", "OFF"))
+            , catalystVtk_m(pipeline_m ? "OFF" : environmentValue("IPPL_CATALYST_VTK", "OFF"))
             , catalystVerbosity_m(environmentValue("IPPL_CATALYST_VERBOSITY",
                                                    std::to_string(ippl::Info->getOutputLevel())))
             , catalystGhostMask_m(environmentValue("IPPL_CATALYST_GHOST_MASKS", "OFF"))
-            , proxyOption_m(environmentValue("IPPL_CATALYST_PROXY_OPTION", "ON"))
+            , proxyOption_m(pipeline_m ? (pipeline_m->steer ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_PROXY_OPTION", "ON"))
             , visEnabled_m(catalystVis_m == "ON")
             , liveEnabled_m(catalystLive_m == "ON")
             , steerEnabled_m(catalystSteer_m == "ON" && catalystLive_m == "ON")
             , outputLevel_m(std::stoi(catalystVerbosity_m))
             , useGhostMasks_m(catalystGhostMask_m == "ON")
             , resourceDir_m(IPPL_CATALYST_SCRIPTS_DIR)
-            , outputDir_m(catalystOutputDirectory()) {
+            , outputDir_m(pipeline_m ? pipeline_m->outputDirectory : catalystOutputDirectory()) {
             catalystInfo_m.setOutputLevel(outputLevel_m);
 
             // #if defined(MPI_VERSION)

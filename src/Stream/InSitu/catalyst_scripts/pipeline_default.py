@@ -925,11 +925,8 @@ if steer_enabled:
     print_info_("BACKWARD")
     try:
         # Unified sender: one proxy carrying one property per channel, single result mesh
-        sender_all = CreateSteerableParameters(
-            steerable_proxy_type_name           = "SteerableParameters_SCALARS",
-            steerable_proxy_registration_name   = "SteeringParameters_SCALARS",
-            result_mesh_name                    = "steerable_channel_backward_all"
-        )
+        from ippl_steering import create_scalar_controls
+        sender_all = create_scalar_controls()
 
         if sender_all is None:
             print_info_("Error: SteerableParameters_ALL proxy not found (CreateSteerableParameters returned None).")
