@@ -1,6 +1,10 @@
 #pragma once
 #include "Ippl.h"
 
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
+
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -38,6 +42,35 @@ namespace ippl {
     //  HELPERS
     //  =====================================================================================
     // ==============================================================================================
+    inline std::filesystem::path CatalystAdaptor::catalystResourceDirectory() {
+#ifdef IPPL_CATALYST_RELATIVE_DIR
+        // Prefer the installation next to the running executable, even if the
+        // original build tree still exists. Never resolve scripts from the cwd.
+        namespace fs = std::filesystem;
+        std::error_code error;
+        fs::path executable;
+#if defined(__linux__)
+        executable = fs::read_symlink("/proc/self/exe", error);
+#elif defined(__APPLE__)
+        std::uint32_t size = 0;
+        _NSGetExecutablePath(nullptr, &size);
+        std::vector<char> buffer(size);
+        if (_NSGetExecutablePath(buffer.data(), &size) == 0) {
+            executable = fs::canonical(buffer.data(), error);
+        }
+#endif
+        if (!error && executable.is_absolute()) {
+            const auto installed =
+                (executable.parent_path() / IPPL_CATALYST_RELATIVE_DIR).lexically_normal();
+            if (fs::is_regular_file(installed / "ippl_steering.py", error)) {
+                return installed;
+            }
+        }
+#endif
+        // Staged build resources or the prefix provided by find_package(IPPL).
+        return IPPL_CATALYST_SCRIPTS_DIR;
+    }
+
     inline void CatalystAdaptor::setNodeScript(conduit_cpp::Node nodePath, const std::string envVar,
                                                const std::filesystem::path defaultFilePath) {
         const char* filePathEnv = std::getenv(envVar.c_str());

@@ -16,6 +16,21 @@ if(IPPL_ENABLE_CATALYST)
   add_dependencies(CatalystParticleTransforms ippl_snapshot_capture)
   set(_snapshot_tests CatalystFieldSnapshots CatalystParticleTransforms)
 
+  # Simulate a relocated installation while the build-tree scripts are still available.
+  if((CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
+     AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_BINDIR}" AND NOT IS_ABSOLUTE "${CMAKE_INSTALL_DATADIR}")
+    set(_prefix "${CMAKE_CURRENT_BINARY_DIR}/relocated/$<CONFIG>")
+    set(_scripts "${_prefix}/${CMAKE_INSTALL_DATADIR}/ippl/catalyst_scripts")
+    file(GENERATE OUTPUT "${_scripts}/ippl_steering.py"
+         INPUT "${PROJECT_SOURCE_DIR}/src/Stream/InSitu/catalyst_scripts/ippl_steering.py")
+    add_ippl_test(CatalystResources WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/resources")
+    set_target_properties(CatalystResources PROPERTIES
+                          RUNTIME_OUTPUT_DIRECTORY "${_prefix}/${CMAKE_INSTALL_BINDIR}")
+    target_compile_definitions(CatalystResources PRIVATE EXPECTED_SCRIPTS_DIR="${_scripts}")
+    add_dependencies(CatalystResources ippl_snapshot_capture)
+    list(APPEND _snapshot_tests CatalystResources)
+  endif()
+
   if(IPPL_ENABLE_SOLVERS AND IPPL_ENABLE_FFT)
     add_ippl_test(CatalystPenningDensity
                  INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/../../../demos/alpine")

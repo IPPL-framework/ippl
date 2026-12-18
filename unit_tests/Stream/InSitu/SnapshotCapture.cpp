@@ -1,8 +1,8 @@
 //
 // Unit-test support: Catalyst field-snapshot capture implementation
 //
-// Copies each execute payload and returns it through catalyst_results so the channel
-// tests can inspect the actual Conduit fields and values received by the backend.
+// Return the latest initialization or execution payload through catalyst_results
+// so tests can inspect the script arguments and channel data sent to the backend.
 //
 
 #include <catalyst.h>
@@ -14,8 +14,9 @@ namespace {
     conduit_node* snapshot = nullptr;
 }
 
-catalyst_status catalyst_initialize_ippl_snapshot_capture(const conduit_node*) {
+catalyst_status catalyst_initialize_ippl_snapshot_capture(const conduit_node* params) {
     snapshot = conduit_node_create();
+    conduit_node_set_node(snapshot, const_cast<conduit_node*>(params));
     return catalyst_status_ok;
 }
 

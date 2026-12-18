@@ -81,6 +81,8 @@ namespace ippl {
             return value && *value ? std::string(value) : std::move(fallback);
         }
 
+        static std::filesystem::path catalystResourceDirectory();
+
         static std::filesystem::path catalystOutputDirectory() {
             const char* value = std::getenv("IPPL_CATALYST_OUTPUT_DIR");
             return value && *value ? std::filesystem::path(value)
@@ -182,7 +184,7 @@ namespace ippl {
             , steerEnabled_m(catalystSteer_m == "ON" && catalystLive_m == "ON")
             , outputLevel_m(std::stoi(catalystVerbosity_m))
             , useGhostMasks_m(catalystGhostMask_m == "ON")
-            , resourceDir_m(IPPL_CATALYST_SCRIPTS_DIR)
+            , resourceDir_m(catalystResourceDirectory())
             , outputDir_m(pipeline_m ? pipeline_m->outputDirectory : catalystOutputDirectory()) {
             catalystInfo_m.setOutputLevel(outputLevel_m);
 
