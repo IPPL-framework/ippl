@@ -67,7 +67,9 @@ BENCHMARK_DEFINE_F(LandauDampingFixture, BM_Advance)(benchmark::State& state) {
     }
 }
 
-BENCHMARK_REGISTER_F(LandauDampingFixture, BM_Advance);
+// Fixed iteration count: advance() is collective, so every rank must execute the same number of
+// iterations. Google Benchmark's time-based auto-scaling picks the count per rank and can deadlock.
+BENCHMARK_REGISTER_F(LandauDampingFixture, BM_Advance)->Iterations(5);
 
 int main(int argc, char** argv) {
     ippl::initialize(argc, argv);
