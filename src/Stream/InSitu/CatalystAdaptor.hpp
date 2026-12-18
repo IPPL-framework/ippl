@@ -39,7 +39,7 @@ namespace ippl {
     //  =====================================================================================
     // ==============================================================================================
     inline void CatalystAdaptor::setNodeScript(conduit_cpp::Node nodePath, const std::string envVar,
-                                        const std::filesystem::path defaultFilePath) {
+                                               const std::filesystem::path defaultFilePath) {
         const char* filePathEnv = std::getenv(envVar.c_str());
         std::filesystem::path filePath;
         if (filePathEnv && std::filesystem::exists(filePathEnv)) {
@@ -97,7 +97,8 @@ namespace ippl {
                     || results_m[path].dtype().number_of_elements() != 1) {
                     if (!reportedMissingControls_m) {
                         catalystWarn_m << "No complete scalar steering result for " << label.label
-                                       << ". Check the pipeline's create_scalar_controls() setup." << endl;
+                                       << ". Check the pipeline's create_scalar_controls() setup."
+                                       << endl;
                         reportedMissingControls_m = true;
                     }
                     resultFieldsPath_m.clear();
@@ -106,7 +107,6 @@ namespace ippl {
             }
         }
     }
-
 
     // =====================================================================================
     // Channel-based Initialize / Execute
@@ -117,7 +117,8 @@ namespace ippl {
             return;
 
         if (initialized_m) {
-            throw IpplException("CatalystAdaptor::Initialize", "Finalize before reinitializing Catalyst.");
+            throw IpplException("CatalystAdaptor::Initialize",
+                                "Finalize before reinitializing Catalyst.");
         }
         validateParticleAttributeSelections();
         reportedMissingControls_m = false;
@@ -198,7 +199,8 @@ namespace ippl {
 
         args.append().set_string("--steer_channel_names");
 
-        if (!pipeline_m || steerEnabled_m) initializeSteeringProxy();
+        if (!pipeline_m || steerEnabled_m)
+            initializeSteeringProxy();
         if (pipeline_m && steerEnabled_m) {
             args.append().set_string("--ippl-steering-dir");
             args.append().set_string(resourceDir_m.string());
@@ -208,7 +210,6 @@ namespace ippl {
                 args.append().set_string(argument);
             }
         }
-
 
         catalystInfo_m << level4
                        << "::Initialize()   Printing Conduit `node_m` instance passed to "
@@ -230,7 +231,7 @@ namespace ippl {
         // Channel tree will be built on first Execute() and reused thereafter.
         node_m.reset();
         channelsBuilt_m = false;
-        initialized_m = true;
+        initialized_m   = true;
 
         catalystInfo_m
             << level4
@@ -284,8 +285,9 @@ namespace ippl {
                 proxyReady = std::filesystem::is_regular_file(proxyPath) ? 1 : 0;
             } else if (generateProxy) {
                 const ProxyWriter::ScalarControls noLabels;
-                proxyReady = proxyWriter_m.produceUnified("SteerableParameters_SCALARS", "SteerableParameters",
-                                                          pipeline_m ? pipeline_m->steeringLabels : noLabels);
+                proxyReady = proxyWriter_m.produceUnified(
+                    "SteerableParameters_SCALARS", "SteerableParameters",
+                    pipeline_m ? pipeline_m->steeringLabels : noLabels);
             } else {
                 proxyReady = std::filesystem::is_regular_file(proxyPath) ? 1 : 0;
             }
@@ -317,7 +319,7 @@ namespace ippl {
     }
 
     inline void CatalystAdaptor::Execute(int cycle, double time,
-                                  int rank /* default = ippl::Comm->rank() */) {
+                                         int rank /* default = ippl::Comm->rank() */) {
         if (!visEnabled_m)
             return;
 
@@ -392,7 +394,8 @@ namespace ippl {
 
             fetchResults();
             SteerFetchVisitor fetchV{*this};
-            if (err == catalyst_status_ok && !resultFieldsPath_m.empty()) steerRegistry_m->forEach(fetchV);
+            if (err == catalyst_status_ok && !resultFieldsPath_m.empty())
+                steerRegistry_m->forEach(fetchV);
 
             IpplTimings::stopTimer(TMRfetchResult);
         }
@@ -415,7 +418,7 @@ namespace ippl {
         if (err != catalyst_status_ok) {
             std::cerr << "Failed to finalize Catalyst: " << err << std::endl;
         }
-        initialized_m = false;
+        initialized_m   = false;
         channelsBuilt_m = false;
         node_m.reset();
         viewRegistry_m.clear();
@@ -487,20 +490,22 @@ namespace ippl {
         auto updateRegions = [&pc](conduit_cpp::Node& channel, int rank, bool initialize) {
             if constexpr (has_getRegionLayout_v<typename T::Layout_t>) {
                 auto writeBox = [&](const char* name, const auto& region) {
-                    auto data = channel[std::string("data/") + name];
+                    auto data   = channel[std::string("data/") + name];
                     auto coords = data["coordsets/bound_helper_coords"];
                     if (initialize) {
                         channel[std::string("assembly/") + name].set_string(name);
                         data["type"].set_string("mesh");
                         coords["type"].set_string("uniform");
                         data["topologies/bound_helper_topo/type"].set_string("uniform");
-                        data["topologies/bound_helper_topo/coordset"].set_string("bound_helper_coords");
+                        data["topologies/bound_helper_topo/coordset"].set_string(
+                            "bound_helper_coords");
                     }
-                    constexpr const char* dims[] = {"dims/i", "dims/j", "dims/k"};
-                    constexpr const char* origins[] = {"origin/x", "origin/y", "origin/z"};
+                    constexpr const char* dims[]     = {"dims/i", "dims/j", "dims/k"};
+                    constexpr const char* origins[]  = {"origin/x", "origin/y", "origin/z"};
                     constexpr const char* spacings[] = {"spacing/dx", "spacing/dy", "spacing/dz"};
                     for (unsigned d = 0; d < T::Layout_t::dim && d < 3; ++d) {
-                        if (initialize) coords[dims[d]].set(2);
+                        if (initialize)
+                            coords[dims[d]].set(2);
                         coords[origins[d]].set(region[d].min());
                         coords[spacings[d]].set(region[d].max() - region[d].min());
                     }
@@ -521,11 +526,12 @@ namespace ippl {
 
         // Type-specific init function: builds multimesh, allocates mirrors,
         // sets Conduit external pointers on first Execute and after count changes.
-        raw->setInitFn([this, name, &pc, raw, updateRegions](conduit_cpp::Node& channel, int rank, Inform& info) {
+        raw->setInitFn([this, name, &pc, raw, updateRegions](conduit_cpp::Node& channel, int rank,
+                                                             Inform& info) {
             const size_t localNum = pc.getLocalNum();
             const auto& selection = getParticleAttributeSelection(name);
             channel["type"].set_string("multimesh");
-            channel["assembly/particles"]   = "particles";
+            channel["assembly/particles"] = "particles";
 
             auto data = channel["data/particles"];
             data["type"].set_string("mesh");
@@ -585,11 +591,11 @@ namespace ippl {
             }
 
             if (localNum == 0) {
-                using Component = typename RAttrib_t::value_type::value_type;
+                using Component    = typename RAttrib_t::value_type::value_type;
                 const char* axes[] = {"x", "y", "z"};
                 for (unsigned d = 0; d < ParticleDim && d < 3; ++d) {
-                    data[std::string("coordsets/p_explicit_coords/values/") + axes[d]]
-                        .set_external(static_cast<Component*>(nullptr), 0);
+                    data[std::string("coordsets/p_explicit_coords/values/") + axes[d]].set_external(
+                        static_cast<Component*>(nullptr), 0);
                 }
             }
 
@@ -653,18 +659,19 @@ namespace ippl {
             }
 
             if (localNum == 0) {
-                using Component = typename RAttrib_t::value_type::value_type;
+                using Component    = typename RAttrib_t::value_type::value_type;
                 const char* axes[] = {"x", "y", "z"};
                 for (unsigned d = 0; d < ParticleDim && d < 3; ++d) {
-                    R_field[std::string("values/") + axes[d]]
-                        .set_external(static_cast<Component*>(nullptr), 0);
+                    R_field[std::string("values/") + axes[d]].set_external(
+                        static_cast<Component*>(nullptr), 0);
                 }
             }
 
             // User-defined attributes (persistent mirrors via prepareConduitNode)
             pc.forAllAttributes([&]<typename Attributes>(const Attributes& atts) {
                 for (auto* attribute : atts) {
-                    if (!pc.isBuiltinAttribute(attribute) && selection.selects(attribute->get_name())) {
+                    if (!pc.isBuiltinAttribute(attribute)
+                        && selection.selects(attribute->get_name())) {
                         attribute->prepareConduitNode(localNum, fields, info);
                     }
                 }
@@ -675,8 +682,8 @@ namespace ippl {
             // Publish the assembly entry only with its optional data block.
             if (raw->hasTransform()) {
                 channel["assembly/transform"] = "transform";
-                const auto& td = *raw->transform();
-                auto data_tf   = channel["data/transform"];
+                const auto& td                = *raw->transform();
+                auto data_tf                  = channel["data/transform"];
                 data_tf["type"].set_string("mesh");
                 data_tf["coordsets/tf_coords/type"].set_string("explicit");
                 data_tf["coordsets/tf_coords/values/x"].set(0.0);
@@ -714,72 +721,72 @@ namespace ippl {
 
         // Type-specific execute function: deep-copy into persistent mirrors.
         // Called every Execute().
-        raw->setExecuteFn(
-            [this, name, &pc, raw, updateRegions](conduit_cpp::Node& channel, int rank, Inform& info) {
-                const size_t localNum = pc.getLocalNum();
-                const auto& selection = getParticleAttributeSelection(name);
+        raw->setExecuteFn([this, name, &pc, raw, updateRegions](conduit_cpp::Node& channel,
+                                                                int rank, Inform& info) {
+            const size_t localNum = pc.getLocalNum();
+            const auto& selection = getParticleAttributeSelection(name);
 
-                // Rebuild when particle storage changes or the first transform is added.
-                const bool transformAdded =
-                    raw->hasTransform() && !channel.has_path("data/transform");
-                if (localNum != raw->lastLocalNum_m || transformAdded) {
-                    catalystInfo_m << level4 << "  ParticleChannel '" << name
-                                   << "' rebuilding for " << localNum << " particles"
-                                   << (transformAdded ? " and a new transform" : "") << endl;
-                    channel.reset();
-                    raw->initFn_m(channel, rank, info);
-                    return;
+            // Rebuild when particle storage changes or the first transform is added.
+            const bool transformAdded = raw->hasTransform() && !channel.has_path("data/transform");
+            if (localNum != raw->lastLocalNum_m || transformAdded) {
+                catalystInfo_m << level4 << "  ParticleChannel '" << name << "' rebuilding for "
+                               << localNum << " particles"
+                               << (transformAdded ? " and a new transform" : "") << endl;
+                channel.reset();
+                raw->initFn_m(channel, rank, info);
+                return;
+            }
+
+            updateRegions(channel, rank, false);
+
+            // Deep-copy R into persistent mirror
+            using RAttrib_t = std::remove_reference_t<decltype(pc.R)>;
+            using RHost_t   = typename RAttrib_t::host_mirror_type;
+            auto* RHost     = viewRegistry_m.find<RHost_t>(name + "_R");
+            if (RHost) {
+                Kokkos::deep_copy(*RHost, pc.R.getView());
+            }
+
+            // Deep-copy ID (if enabled)
+            if constexpr (T::EnableIDs) {
+                using IDHost_t =
+                    typename std::remove_reference_t<decltype(pc.ID)>::host_mirror_type;
+                auto* IDHost = viewRegistry_m.find<IDHost_t>(name + "_ID");
+                if (selection.includesParticleIds() && IDHost) {
+                    Kokkos::deep_copy(*IDHost, pc.ID.getView());
                 }
+            }
 
-                updateRegions(channel, rank, false);
-
-                // Deep-copy R into persistent mirror
-                using RAttrib_t = std::remove_reference_t<decltype(pc.R)>;
-                using RHost_t   = typename RAttrib_t::host_mirror_type;
-                auto* RHost     = viewRegistry_m.find<RHost_t>(name + "_R");
-                if (RHost) {
-                    Kokkos::deep_copy(*RHost, pc.R.getView());
-                }
-
-                // Deep-copy ID (if enabled)
-                if constexpr (T::EnableIDs) {
-                    using IDHost_t =
-                        typename std::remove_reference_t<decltype(pc.ID)>::host_mirror_type;
-                    auto* IDHost = viewRegistry_m.find<IDHost_t>(name + "_ID");
-                    if (selection.includesParticleIds() && IDHost) {
-                        Kokkos::deep_copy(*IDHost, pc.ID.getView());
+            // Deep-copy selected user-defined attributes
+            pc.forAllAttributes([&]<typename Attributes>(const Attributes& atts) {
+                for (auto* attribute : atts) {
+                    if (!pc.isBuiltinAttribute(attribute)
+                        && selection.selects(attribute->get_name())) {
+                        attribute->updateConduitData();
                     }
-                }
-
-                // Deep-copy selected user-defined attributes
-                pc.forAllAttributes([&]<typename Attributes>(const Attributes& atts) {
-                    for (auto* attribute : atts) {
-                        if (!pc.isBuiltinAttribute(attribute) && selection.selects(attribute->get_name())) {
-                            attribute->updateConduitData();
-                        }
-                    }
-                });
-
-                // Update transform block values (if present)
-                if (raw->hasTransform()) {
-                    const auto& td    = *raw->transform();
-                    auto data_tf      = channel["data/transform"];
-                    auto setVec3Field = [&](const std::string& fieldName,
-                                            const ippl::Vector<double, 3>& v) {
-                        data_tf[std::string("fields/") + fieldName + "/values/x"].set(v[0]);
-                        data_tf[std::string("fields/") + fieldName + "/values/y"].set(v[1]);
-                        data_tf[std::string("fields/") + fieldName + "/values/z"].set(v[2]);
-                    };
-                    setVec3Field("BunchOrigin", td.origin);
-                    setVec3Field("BunchRotRow0", td.rows[0]);
-                    setVec3Field("BunchRotRow1", td.rows[1]);
-                    setVec3Field("BunchRotRow2", td.rows[2]);
-                    setVec3Field("BunchInvOrigin", td.invOrigin);
-                    setVec3Field("BunchInvRotRow0", td.invRows[0]);
-                    setVec3Field("BunchInvRotRow1", td.invRows[1]);
-                    setVec3Field("BunchInvRotRow2", td.invRows[2]);
                 }
             });
+
+            // Update transform block values (if present)
+            if (raw->hasTransform()) {
+                const auto& td    = *raw->transform();
+                auto data_tf      = channel["data/transform"];
+                auto setVec3Field = [&](const std::string& fieldName,
+                                        const ippl::Vector<double, 3>& v) {
+                    data_tf[std::string("fields/") + fieldName + "/values/x"].set(v[0]);
+                    data_tf[std::string("fields/") + fieldName + "/values/y"].set(v[1]);
+                    data_tf[std::string("fields/") + fieldName + "/values/z"].set(v[2]);
+                };
+                setVec3Field("BunchOrigin", td.origin);
+                setVec3Field("BunchRotRow0", td.rows[0]);
+                setVec3Field("BunchRotRow1", td.rows[1]);
+                setVec3Field("BunchRotRow2", td.rows[2]);
+                setVec3Field("BunchInvOrigin", td.invOrigin);
+                setVec3Field("BunchInvRotRow0", td.invRows[0]);
+                setVec3Field("BunchInvRotRow1", td.invRows[1]);
+                setVec3Field("BunchInvRotRow2", td.invRows[2]);
+            }
+        });
 
         channels_m.push_back(ch);
         catalystInfo_m << level4 << "::addParticleChannel('" << name
@@ -801,20 +808,20 @@ namespace ippl {
         catalystWarn_m << "::refresh() label not found: '" << label << "'" << endl;
     }
 
-
-
     // =====================================================================================
     // Particle Attribute Selection, edfine which attributes are made availlabe
     // =====================================================================================
 
-        inline void CatalystAdaptor::setParticleAttributeSelection(
+    inline void CatalystAdaptor::setParticleAttributeSelection(
         const std::string& label, ParticleAttributeSelection selection) {
         if (initialized_m) {
-            throw IpplException("CatalystAdaptor::setParticleAttributeSelection",
-                                "Configure particle attributes before Initialize(), or after Finalize().");
+            throw IpplException(
+                "CatalystAdaptor::setParticleAttributeSelection",
+                "Configure particle attributes before Initialize(), or after Finalize().");
         }
         if (label.empty()) {
-            throw IpplException("CatalystAdaptor::setParticleAttributeSelection", "Empty channel label.");
+            throw IpplException("CatalystAdaptor::setParticleAttributeSelection",
+                                "Empty channel label.");
         }
         particleAttributeSelections_m.insert_or_assign(label, std::move(selection));
     }
@@ -822,7 +829,7 @@ namespace ippl {
     inline const ParticleAttributeSelection& CatalystAdaptor::getParticleAttributeSelection(
         const std::string& label) const {
         static const auto DEFAULT_SELECTION = ParticleAttributeSelection::all();
-        const auto it = particleAttributeSelections_m.find(label);
+        const auto it                       = particleAttributeSelections_m.find(label);
         return it == particleAttributeSelections_m.end() ? DEFAULT_SELECTION : it->second;
     }
 
@@ -846,7 +853,7 @@ namespace ippl {
         };
         for (const auto& [label, names] : particleAttributeNames) {
             const auto& selection = getParticleAttributeSelection(label);
-            const auto reason = selection.validationError(names);
+            const auto reason     = selection.validationError(names);
             if (!reason.empty() && error.empty()) {
                 error = "Particle channel '" + label + "': " + reason;
             }
@@ -855,9 +862,11 @@ namespace ippl {
             append(selection.includesParticleIds() ? "ids" : "no ids");
             append(selection.includesRankIds() ? "ranks" : "no ranks");
             append(std::to_string(selection.names().size()));
-            for (const auto& name : selection.names()) append(name);
+            for (const auto& name : selection.names())
+                append(name);
             append(std::to_string(names.size()));
-            for (const auto& name : names) append(name);
+            for (const auto& name : names)
+                append(name);
         }
         if (signature.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
             error = "Particle attribute configuration is too large for MPI validation.";
@@ -868,8 +877,9 @@ namespace ippl {
         MPI_Allreduce(MPI_IN_PLACE, &invalid, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
         if (invalid) {
             throw IpplException("CatalystAdaptor::Initialize",
-                                error.empty() ? "Invalid particle attribute selection on another MPI rank."
-                                              : error);
+                                error.empty()
+                                    ? "Invalid particle attribute selection on another MPI rank."
+                                    : error);
         }
         int length = static_cast<int>(signature.size());
         MPI_Bcast(&length, 1, MPI_INT, 0, MPI_COMM_WORLD);
@@ -883,6 +893,5 @@ namespace ippl {
                                 "Particle attribute names or selections differ between MPI ranks.");
         }
     }
-
 
 }  // namespace ippl

@@ -77,14 +77,13 @@ namespace ippl {
                 }
 
                 info << level4 << "  MeshChannel: initialized array '" << name_m << "' ("
-                     << dimsStored_m[0] << "x" << dimsStored_m[1] << "x" << dimsStored_m[2]
-                     << ")" << endl;
+                     << dimsStored_m[0] << "x" << dimsStored_m[1] << "x" << dimsStored_m[2] << ")"
+                     << endl;
             }
 
             void refresh(int /*rank*/, Inform& /*info*/) override {
                 if (policy_m == UpdatePolicy::Static && stagingReady_m
-                    && dimsStored_m == currentDimensions()
-                    && nghostStored_m == field_m.getNghost())
+                    && dimsStored_m == currentDimensions() && nghostStored_m == field_m.getNghost())
                     return;
                 captureField();
             }
@@ -107,7 +106,7 @@ namespace ippl {
             }
 
             void captureField() {
-                const auto dims = currentDimensions();
+                const auto dims   = currentDimensions();
                 const auto nGhost = field_m.getNghost();
                 if (!stagingReady_m || dimsStored_m != dims) {
                     if constexpr (Dim == 1) {
@@ -119,9 +118,9 @@ namespace ippl {
                     }
                 }
                 nghostStored_m = nGhost;
-                dimsStored_m = dims;
+                dimsStored_m   = dims;
                 copyInterior(nGhost, dims[0], dims[1], dims[2]);
-                stagingReady_m = true;
+                stagingReady_m  = true;
                 snapshotReady_m = true;
                 clearDirty();
             }
@@ -332,9 +331,8 @@ namespace ippl {
         // When basePath_m is set, this mesh is a block inside a parent
         // multimesh channel (catalyst/channels/<basePath>/data/<name>).
         // Otherwise it is a top-level channel (catalyst/channels/<name>).
-        auto data = basePath_m.empty()
-                        ? root["catalyst/channels/" + name_m]["data"]
-                        : root["catalyst/channels/" + basePath_m]["data/" + name_m];
+        auto data = basePath_m.empty() ? root["catalyst/channels/" + name_m]["data"]
+                                       : root["catalyst/channels/" + basePath_m]["data/" + name_m];
         if (basePath_m.empty()) {
             root["catalyst/channels/" + name_m]["type"].set_string("mesh");
         } else {
@@ -365,9 +363,8 @@ namespace ippl {
         state["time"].set(time);
         state["domain_id"].set(rank);
 
-        auto data = basePath_m.empty()
-                        ? root["catalyst/channels/" + name_m]["data"]
-                        : root["catalyst/channels/" + basePath_m]["data/" + name_m];
+        auto data = basePath_m.empty() ? root["catalyst/channels/" + name_m]["data"]
+                                       : root["catalyst/channels/" + basePath_m]["data/" + name_m];
 
         // When basePath_m is set, the parent particle channel may have
         // reset this node (on particle count change).  If the node is

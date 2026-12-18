@@ -61,10 +61,11 @@ namespace ippl {
             std::filesystem::path script;
             std::filesystem::path outputDirectory;
             std::vector<std::string> arguments;
-            bool live = false;
-            bool png = false;
+            bool live  = false;
+            bool png   = false;
             bool steer = false;
-            ProxyWriter::ScalarControls steeringLabels;  // Fixed scalar controls with display labels.
+            ProxyWriter::ScalarControls
+                steeringLabels;  // Fixed scalar controls with display labels.
         };
 
         struct SteerInitVisitor;
@@ -100,7 +101,7 @@ namespace ippl {
         std::vector<std::shared_ptr<Channel>> channels_m;
         // True after the channel Conduit tree has been built (first Execute)
         bool channelsBuilt_m = false;
-        bool initialized_m = false;
+        bool initialized_m   = false;
         std::map<std::string, ParticleAttributeSelection> particleAttributeSelections_m;
         std::map<std::string, std::function<std::vector<std::string>()>> particleAttributeSources_m;
 
@@ -164,14 +165,18 @@ namespace ippl {
             , pipeline_m(std::move(pipeline))
             , experimentName_m(normalizeExperimentName(std::move(experimentName)))
             , catalystVis_m(pipeline_m ? "ON" : environmentValue("IPPL_CATALYST_VIS", "OFF"))
-            , catalystLive_m(pipeline_m ? (pipeline_m->live ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_LIVE", "OFF"))
-            , catalystSteer_m(pipeline_m ? (pipeline_m->steer ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_STEER", "OFF"))
-            , catalystPng_m(pipeline_m ? (pipeline_m->png ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_PNG", "OFF"))
+            , catalystLive_m(pipeline_m ? (pipeline_m->live ? "ON" : "OFF")
+                                        : environmentValue("IPPL_CATALYST_LIVE", "OFF"))
+            , catalystSteer_m(pipeline_m ? (pipeline_m->steer ? "ON" : "OFF")
+                                         : environmentValue("IPPL_CATALYST_STEER", "OFF"))
+            , catalystPng_m(pipeline_m ? (pipeline_m->png ? "ON" : "OFF")
+                                       : environmentValue("IPPL_CATALYST_PNG", "OFF"))
             , catalystVtk_m(pipeline_m ? "OFF" : environmentValue("IPPL_CATALYST_VTK", "OFF"))
             , catalystVerbosity_m(environmentValue("IPPL_CATALYST_VERBOSITY",
                                                    std::to_string(ippl::Info->getOutputLevel())))
             , catalystGhostMask_m(environmentValue("IPPL_CATALYST_GHOST_MASKS", "OFF"))
-            , proxyOption_m(pipeline_m ? (pipeline_m->steer ? "ON" : "OFF") : environmentValue("IPPL_CATALYST_PROXY_OPTION", "ON"))
+            , proxyOption_m(pipeline_m ? (pipeline_m->steer ? "ON" : "OFF")
+                                       : environmentValue("IPPL_CATALYST_PROXY_OPTION", "ON"))
             , visEnabled_m(catalystVis_m == "ON")
             , liveEnabled_m(catalystLive_m == "ON")
             , steerEnabled_m(catalystSteer_m == "ON" && catalystLive_m == "ON")
@@ -488,7 +493,8 @@ namespace ippl {
             const std::string& label,
             ParticleAttributeSelection selection = ParticleAttributeSelection::all());
 
-        const ParticleAttributeSelection& getParticleAttributeSelection(const std::string& label) const;
+        const ParticleAttributeSelection& getParticleAttributeSelection(
+            const std::string& label) const;
 
         /**
          * @brief Captures a field array now, before its source may be overwritten.
