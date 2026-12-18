@@ -11,7 +11,7 @@
 #include "catalyst_impl_ippl_snapshot_capture.h"
 
 namespace {
-conduit_node* snapshot = nullptr;
+    conduit_node* snapshot = nullptr;
 }
 
 catalyst_status catalyst_initialize_ippl_snapshot_capture(const conduit_node*) {

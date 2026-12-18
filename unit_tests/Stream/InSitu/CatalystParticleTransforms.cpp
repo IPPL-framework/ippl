@@ -1,61 +1,62 @@
 // Unit tests: optional particle transforms have matching assembly and data blocks.
 // The capture backend checks mixed channels, empty particles, transform updates,
-// late registration and channel rebuilds, using two MPI ranks by default.
-// Particle and field data use the default Kokkos execution/memory space.
+// late registration, channel rebuilds and moving per-rank layout domains, using two MPI ranks by
+// default. Particle and field data use the default Kokkos execution/memory space.
 
-#include "Stream/InSitu/CatalystAdaptor.h"
 #include "SnapshotTestUtils.h"
+#include "Stream/InSitu/CatalystAdaptor.h"
 
 namespace {
-using Vector = ippl::Vector<double, 3>;
-using Mesh = ippl::UniformCartesian<double, 3>;
-using Layout = ippl::ParticleSpatialLayout<double, 3, Mesh>;
-using ScalarField = ippl::Field<double, 3, Mesh, Mesh::DefaultCentering>;
+    using Vector      = ippl::Vector<double, 3>;
+    using Mesh        = ippl::UniformCartesian<double, 3>;
+    using Layout      = ippl::ParticleSpatialLayout<double, 3, Mesh>;
+    using ScalarField = ippl::Field<double, 3, Mesh, Mesh::DefaultCentering>;
 
-struct Particles {
-    ippl::NDIndex<3> owned_m{ippl::Index(8), ippl::Index(8), ippl::Index(8)};
-    ippl::FieldLayout<3> fieldLayout_m{*ippl::Comm, owned_m, {true, true, true}, true};
-    Mesh mesh_m{owned_m, Vector(1.), Vector(0.)};
-    Layout layout_m{fieldLayout_m, mesh_m};
-    ippl::ParticleBase<Layout> bunch_m{layout_m};
+    struct Particles {
+        ippl::NDIndex<3> owned_m{ippl::Index(8), ippl::Index(8), ippl::Index(8)};
+        ippl::FieldLayout<3> fieldLayout_m{*ippl::Comm, owned_m, {true, true, true}, true};
+        Mesh mesh_m{owned_m, Vector(1.), Vector(0.)};
+        Layout layout_m{fieldLayout_m, mesh_m};
+        ippl::ParticleBase<Layout> bunch_m{layout_m};
 
-    explicit Particles(size_t count = 2) {
-        bunch_m.create(count);
-        if (count > 0) bunch_m.R = Vector(0.25, 0.5, 0.75);
+        explicit Particles(size_t count = 2) {
+            bunch_m.create(count);
+            if (count > 0)
+                bunch_m.R = Vector(0.25, 0.5, 0.75);
+        }
+    };
+
+    ippl::TransformData makeTransform(double scale) {
+        ippl::TransformData transform;
+        transform.origin    = Vector(scale, 2. * scale, 3. * scale);
+        transform.rows      = {Vector(0., -1., 0.), Vector(1., 0., 0.), Vector(0., 0., 1.)};
+        transform.invOrigin = Vector(2. * scale, -scale, -3. * scale);
+        transform.invRows   = {Vector(0., 1., 0.), Vector(-1., 0., 0.), Vector(0., 0., 1.)};
+        return transform;
     }
-};
 
-ippl::TransformData makeTransform(double scale) {
-    ippl::TransformData transform;
-    transform.origin = Vector(scale, 2. * scale, 3. * scale);
-    transform.rows = {Vector(0., -1., 0.), Vector(1., 0., 0.), Vector(0., 0., 1.)};
-    transform.invOrigin = Vector(2. * scale, -scale, -3. * scale);
-    transform.invRows = {Vector(0., 1., 0.), Vector(-1., 0., 0.), Vector(0., 0., 1.)};
-    return transform;
-}
-
-void expectTransform(conduit_cpp::Node channel, const ippl::TransformData& transform) {
-    ASSERT_TRUE(channel.has_path("assembly/transform"));
-    ASSERT_TRUE(channel.has_path("data/transform/coordsets/tf_coords/type"));
-    ASSERT_TRUE(channel.has_path("data/transform/topologies/tf_topo/elements/connectivity"));
-    const char* names[] = {"BunchOrigin", "BunchRotRow0", "BunchRotRow1", "BunchRotRow2",
-                           "BunchInvOrigin", "BunchInvRotRow0", "BunchInvRotRow1",
-                           "BunchInvRotRow2"};
-    const Vector values[] = {transform.origin, transform.rows[0], transform.rows[1],
-                              transform.rows[2], transform.invOrigin, transform.invRows[0],
-                              transform.invRows[1], transform.invRows[2]};
-    const char* axes[] = {"x", "y", "z"};
-    for (unsigned i = 0; i < 8; ++i) {
-        const std::string field = std::string("data/transform/fields/") + names[i];
-        ASSERT_TRUE(channel.has_path(field + "/association"));
-        ASSERT_TRUE(channel.has_path(field + "/topology"));
-        for (unsigned d = 0; d < 3; ++d) {
-            const std::string path = field + "/values/" + axes[d];
-            ASSERT_TRUE(channel.has_path(path));
-            snapshot_test::expectValues(channel[path], {values[i][d]});
+    void expectTransform(conduit_cpp::Node channel, const ippl::TransformData& transform) {
+        ASSERT_TRUE(channel.has_path("assembly/transform"));
+        ASSERT_TRUE(channel.has_path("data/transform/coordsets/tf_coords/type"));
+        ASSERT_TRUE(channel.has_path("data/transform/topologies/tf_topo/elements/connectivity"));
+        const char* names[]   = {"BunchOrigin",     "BunchRotRow0",   "BunchRotRow1",
+                                 "BunchRotRow2",    "BunchInvOrigin", "BunchInvRotRow0",
+                                 "BunchInvRotRow1", "BunchInvRotRow2"};
+        const Vector values[] = {transform.origin,     transform.rows[0],   transform.rows[1],
+                                 transform.rows[2],    transform.invOrigin, transform.invRows[0],
+                                 transform.invRows[1], transform.invRows[2]};
+        const char* axes[]    = {"x", "y", "z"};
+        for (unsigned i = 0; i < 8; ++i) {
+            const std::string field = std::string("data/transform/fields/") + names[i];
+            ASSERT_TRUE(channel.has_path(field + "/association"));
+            ASSERT_TRUE(channel.has_path(field + "/topology"));
+            for (unsigned d = 0; d < 3; ++d) {
+                const std::string path = field + "/values/" + axes[d];
+                ASSERT_TRUE(channel.has_path(path));
+                snapshot_test::expectValues(channel[path], {values[i][d]});
+            }
         }
     }
-}
 }  // namespace
 
 // An untransformed channel must omit both transform paths, including an initially
@@ -71,12 +72,48 @@ TEST(CatalystParticleTransforms, NoTransformForEmptyAndGrowingParticles) {
             particles.bunch_m.R = Vector(0.25, 0.5, 0.75);
         }
         adaptor.Execute(cycle, 0.1 * cycle);
-        auto root = snapshot_test::captured();
+        auto root    = snapshot_test::captured();
         auto channel = root["catalyst/channels/plain"];
         EXPECT_FALSE(channel.has_path("assembly/transform"));
         EXPECT_FALSE(channel.has_path("data/transform"));
         EXPECT_TRUE(channel.has_path("data/particles"));
         EXPECT_TRUE(channel.has_path("data/boundingbox"));
+    }
+    adaptor.Finalize();
+}
+
+// Two ranks publish their own cell bounds and rank ID even with no particles. Moving the
+// mesh without changing particle counts must update both the global and owned boxes.
+TEST(CatalystParticleTransforms, MovingDomainWithoutParticles) {
+    Particles particles(0);
+    ippl::CatalystAdaptor adaptor;
+    adaptor.addParticleChannel("beam", particles.bunch_m);
+    adaptor.Initialize();
+    const int rank = ippl::Comm->rank();
+    for (int cycle = 0; cycle < 2; ++cycle) {
+        if (cycle == 1) {
+            particles.mesh_m.setOrigin(Vector(4., -1., 2.));
+            particles.mesh_m.setMeshSpacing(Vector(0.5, 1., 2.));
+            particles.layout_m.updateLayout(particles.fieldLayout_m, particles.mesh_m);
+        }
+        adaptor.Execute(cycle, cycle * 0.1);
+        auto root          = snapshot_test::captured();
+        auto channel       = root["catalyst/channels/beam"];
+        const auto& layout = particles.layout_m.getRegionLayout();
+        auto check         = [&](const std::string& name, const auto& region) {
+            ASSERT_TRUE(channel.has_path("assembly/" + name));
+            auto coords        = channel["data/" + name + "/coordsets/bound_helper_coords"];
+            const char* axes[] = {"x", "y", "z"};
+            for (int d = 0; d < 3; ++d) {
+                snapshot_test::expectValues(coords[std::string("origin/") + axes[d]],
+                                                    {region[d].min()});
+                snapshot_test::expectValues(coords[std::string("spacing/d") + axes[d]],
+                                                    {region[d].max() - region[d].min()});
+            }
+        };
+        check("boundingbox", layout.getDomain());
+        check("rankdomain", layout.gethLocalRegions()(rank));
+        EXPECT_EQ(channel["data/rankdomain/fields/RankID/values"].to_int32(), rank);
     }
     adaptor.Finalize();
 }
@@ -136,9 +173,8 @@ TEST(CatalystParticleTransforms, LateTransformAndRebuildPreserveNestedMesh) {
         expectTransform(root["catalyst/channels/beam"], transform);
         const auto local = particles.fieldLayout_m.getLocalNDIndex();
         const auto count = local[0].length() * local[1].length() * local[2].length();
-        snapshot_test::expectValues(
-            root["catalyst/channels/beam/data/mesh/fields/density/values"],
-            std::vector<double>(count, double(cycle)));
+        snapshot_test::expectValues(root["catalyst/channels/beam/data/mesh/fields/density/values"],
+                                    std::vector<double>(count, double(cycle)));
     }
     adaptor.Finalize();
 }

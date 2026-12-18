@@ -3,36 +3,36 @@
 // Scalar/vector sources use the default Kokkos execution/memory space, with an
 // additional HostSpace scalar. Captures must own their values independently.
 
-#include "Stream/InSitu/CatalystAdaptor.h"
 #include "SnapshotTestUtils.h"
+#include "Stream/InSitu/CatalystAdaptor.h"
 
 namespace {
-using Vector = ippl::Vector<double, 3>;
-using Mesh = ippl::UniformCartesian<double, 3>;
-using ScalarField = ippl::Field<double, 3, Mesh, Mesh::DefaultCentering>;
-using VectorField = ippl::Field<Vector, 3, Mesh, Mesh::DefaultCentering>;
-using HostField = ippl::Field<double, 3, Mesh, Mesh::DefaultCentering, Kokkos::HostSpace>;
+    using Vector      = ippl::Vector<double, 3>;
+    using Mesh        = ippl::UniformCartesian<double, 3>;
+    using ScalarField = ippl::Field<double, 3, Mesh, Mesh::DefaultCentering>;
+    using VectorField = ippl::Field<Vector, 3, Mesh, Mesh::DefaultCentering>;
+    using HostField   = ippl::Field<double, 3, Mesh, Mesh::DefaultCentering, Kokkos::HostSpace>;
 
-struct Domain {
-    ippl::NDIndex<3> owned{ippl::Index(8), ippl::Index(8), ippl::Index(8)};
-    ippl::FieldLayout<3> layout{*ippl::Comm, owned, {true, true, true}, true};
-    Mesh mesh{owned, Vector(1.), Vector(0.)};
+    struct Domain {
+        ippl::NDIndex<3> owned{ippl::Index(8), ippl::Index(8), ippl::Index(8)};
+        ippl::FieldLayout<3> layout{*ippl::Comm, owned, {true, true, true}, true};
+        Mesh mesh{owned, Vector(1.), Vector(0.)};
 
-    void resize(unsigned n) {
-        owned = ippl::NDIndex<3>{ippl::Index(n), ippl::Index(n), ippl::Index(n)};
-        layout.initialize(owned, {true, true, true}, true);
-        mesh.initialize(owned, Vector(1.), Vector(0.));
+        void resize(unsigned n) {
+            owned = ippl::NDIndex<3>{ippl::Index(n), ippl::Index(n), ippl::Index(n)};
+            layout.initialize(owned, {true, true, true}, true);
+            mesh.initialize(owned, Vector(1.), Vector(0.));
+        }
+    };
+
+    void expectConstant(conduit_cpp::Node root, const std::string& path, const Domain& domain,
+                        double expected) {
+        const auto local = domain.layout.getLocalNDIndex();
+        const auto count = local[0].length() * local[1].length() * local[2].length();
+        snapshot_test::expectValues(root[path], std::vector<double>(count, expected));
     }
-};
 
-void expectConstant(conduit_cpp::Node root, const std::string& path,
-                    const Domain& domain, double expected) {
-    const auto local = domain.layout.getLocalNDIndex();
-    const auto count = local[0].length() * local[1].length() * local[2].length();
-    snapshot_test::expectValues(root[path], std::vector<double>(count, expected));
-}
-
-const std::string VALUES = "catalyst/channels/grid/data/fields/density/values";
+    const std::string VALUES = "catalyst/channels/grid/data/fields/density/values";
 }  // namespace
 
 // A legacy rememberNow call before first Execute must capture immediately. A
@@ -44,7 +44,7 @@ TEST(CatalystFieldSnapshots, FirstCaptureAndAutomaticUpdates) {
     adaptor.addMeshChannel("grid", domain.mesh, domain.layout).addArray("density", field);
     adaptor.Initialize();
     const double rank = ippl::Comm->rank();
-    field = rank + 2.;
+    field             = rank + 2.;
     adaptor.rememberNow("density");
     field = rank + 9.;
     adaptor.Execute(1, 0.1);
@@ -79,23 +79,24 @@ TEST(CatalystFieldSnapshots, IndependentUpdatePolicies) {
     adaptor.Initialize();
     density = 2.;
     adaptor.refresh("density");
-    density = 9.;
+    density  = 9.;
     electric = Vector(1., 2., 3.);
-    fixed = 4.;
+    fixed    = 4.;
     adaptor.Execute(1, 0.1);
     expectConstant(snapshot_test::captured(), VALUES, domain, 2.);
 
-    density = 10.;
+    density  = 10.;
     electric = Vector(5., 6., 7.);
-    fixed = 8.;
+    fixed    = 8.;
     adaptor.Execute(2, 0.2);
     auto root = snapshot_test::captured();
     expectConstant(root, VALUES, domain, 2.);
     expectConstant(root, "catalyst/channels/grid/data/fields/fixed/values", domain, 4.);
     for (unsigned d = 0; d < 3; ++d) {
         const char* axes[] = {"x", "y", "z"};
-        expectConstant(root, std::string("catalyst/channels/grid/data/fields/electric/values/")
-                                + axes[d], domain, 5. + d);
+        expectConstant(root,
+                       std::string("catalyst/channels/grid/data/fields/electric/values/") + axes[d],
+                       domain, 5. + d);
     }
 
     density = 11.;
@@ -118,11 +119,12 @@ TEST(CatalystFieldSnapshots, VectorCaptureBeforeFirstExecute) {
     adaptor.refresh("electric");
     field = Vector(7., 8., 9.);
     adaptor.Execute(1, 0.1);
-    const auto root = snapshot_test::captured();
+    const auto root    = snapshot_test::captured();
     const char* axes[] = {"x", "y", "z"};
     for (unsigned d = 0; d < 3; ++d) {
-        expectConstant(root, std::string("catalyst/channels/grid/data/fields/electric/values/")
-                                + axes[d], domain, 1. + d);
+        expectConstant(root,
+                       std::string("catalyst/channels/grid/data/fields/electric/values/") + axes[d],
+                       domain, 1. + d);
     }
     adaptor.Finalize();
 }
@@ -153,7 +155,8 @@ TEST(CatalystFieldSnapshots, ChangedLocalExtents) {
 // With two MPI ranks, uneven partitions of the same global mesh change local
 // extents in opposite directions. Each rank must export its newly captured cells.
 TEST(CatalystFieldSnapshots, RepartitionOfSameGlobalMesh) {
-    if (ippl::Comm->size() != 2) GTEST_SKIP() << "Requires exactly two MPI ranks.";
+    if (ippl::Comm->size() != 2)
+        GTEST_SKIP() << "Requires exactly two MPI ranks.";
     Domain domain;
     ScalarField field(domain.mesh, domain.layout);
     ippl::CatalystAdaptor adaptor;
@@ -169,7 +172,7 @@ TEST(CatalystFieldSnapshots, RepartitionOfSameGlobalMesh) {
         domain.layout.updateLayout(partitions);
         field.updateLayout(domain.layout);
         const double expected = split + ippl::Comm->rank();
-        field = expected;
+        field                 = expected;
         adaptor.refresh("density");
         field = -expected;
         adaptor.Execute(split, 0.2);
@@ -214,7 +217,7 @@ TEST(CatalystFieldSnapshots, NestedBlockRebinding) {
     Domain domain;
     ScalarField field(domain.mesh, domain.layout);
     ippl::MeshChannelT<3> channel("mesh", domain.mesh, domain.layout, 1, false,
-                                ippl::GeometryPolicy::Dynamic, "parent");
+                                  ippl::GeometryPolicy::Dynamic, "parent");
     channel.addArray("density", field, ippl::UpdatePolicy::Manual);
     Inform info("snapshot test");
     conduit_cpp::Node root;
