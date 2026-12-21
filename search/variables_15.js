@@ -24,8 +24,8 @@ var searchData=
   ['usedsize_21',['usedSize',['../structippl_1_1LogEntry.html#a733d77a562dd2c5d6b9627586e1dd718',1,'ippl::LogEntry']]],
   ['usedsize_5fm_22',['usedSize_m',['../classippl_1_1DefaultBufferHandler.html#a263471173e9de65385a6f6f09d3a42c6',1,'ippl::DefaultBufferHandler']]],
   ['usefinufft_5fm_23',['useFinufft_m',['../classippl_1_1FFT_3_01NUFFTransform_00_01RealField_01_4.html#adcd460edac3ae9582a7cf18f1eb88a15',1,'ippl::FFT&lt; NUFFTransform, RealField &gt;']]],
-  ['useghostmasks_5fm_24',['useGhostMasks_m',['../classippl_1_1CatalystAdaptor.html#a1d0aef3335c9622e11d8b5056087a9fa',1,'ippl::CatalystAdaptor']]],
-  ['useinputbounds_25',['UseInputBounds',['../namespacepng__ext__sfield.html#a41a27b3ea69a2ca9e14d1e15118dc23f',1,'png_ext_sfield.UseInputBounds()'],['../namespacepipeline__default.html#a42edc35dca0fdc44aa5296fb193f3901',1,'pipeline_default.UseInputBounds()']]],
+  ['useghostmasks_5fm_24',['useGhostMasks_m',['../classippl_1_1MeshChannelT.html#ace21857f6f436e8024e01e3730bd4ab5',1,'ippl::MeshChannelT::useGhostMasks_m()'],['../classippl_1_1CatalystAdaptor.html#a1d0aef3335c9622e11d8b5056087a9fa',1,'ippl::CatalystAdaptor::useGhostMasks_m()']]],
+  ['useinputbounds_25',['UseInputBounds',['../namespacepng__ext__sfield.html#a41a27b3ea69a2ca9e14d1e15118dc23f',1,'png_ext_sfield']]],
   ['user2c_5fm_26',['useR2C_m',['../classippl_1_1FFT_3_01NUFFTransform_00_01RealField_01_4.html#a3577660a53f700ba7fb94443638e81c7',1,'ippl::FFT&lt; NUFFTransform, RealField &gt;']]],
   ['useupsampledinputs_5fm_27',['useUpsampledInputs_m',['../classippl_1_1FFT_3_01NUFFTransform_00_01RealField_01_4.html#a05808d735db248ad6ec589e158a24fef',1,'ippl::FFT&lt; NUFFTransform, RealField &gt;']]]
 ];

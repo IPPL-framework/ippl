@@ -1,0 +1,5 @@
+<map id="ippl::ParticleChannel" name="ippl::ParticleChannel">
+<area shape="rect" id="node1" title="A visualization channel that publishes a particle container as a Conduit multimesh with optional bunc..." alt="" coords="45,255,187,529"/>
+<area shape="rect" id="node2" href="$classippl_1_1Channel.html" title="Abstract base for a visualization export channel." alt="" coords="5,5,117,192"/>
+<area shape="rect" id="node3" title=" " alt="" coords="142,79,202,119"/>
+</map>

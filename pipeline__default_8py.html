@@ -89,7 +89,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Main ParaView Catalyst pipeline: live visualization, VTK extracts, and steering.  
+<p>Main ParaView Catalyst pipeline: live visualization, VTK extracts, PNG extracts, and steering.  
 <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -107,6 +107,20 @@ Functions</h2></td></tr>
 <tr class="separator:a155cf9455fae74cafc76cfbb23fb75e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad0cebb3cfef42ff0c1bd3d04e9c9ab16"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ad0cebb3cfef42ff0c1bd3d04e9c9ab16">pipeline_default.print_info_</a> (s, level=_CATALYST_INFO_LEVEL)</td></tr>
 <tr class="separator:ad0cebb3cfef42ff0c1bd3d04e9c9ab16"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c17eba9e7c5fc0de1aab677558206ed"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a1c17eba9e7c5fc0de1aab677558206ed">pipeline_default._normalized_attribute_name</a> (name)</td></tr>
+<tr class="separator:a1c17eba9e7c5fc0de1aab677558206ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae3ced9e22ff92dad08b179fb6ebb767c"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ae3ced9e22ff92dad08b179fb6ebb767c">pipeline_default._first_custom_particle_attribute</a> (point_data_info)</td></tr>
+<tr class="separator:ae3ced9e22ff92dad08b179fb6ebb767c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac8d86ee22f632cafca309e7590ea4ce2"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac8d86ee22f632cafca309e7590ea4ce2">pipeline_default._configure_particle_coloring</a> (state, point_data_info)</td></tr>
+<tr class="separator:ac8d86ee22f632cafca309e7590ea4ce2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9e0a6a64394956b49df5ad889b1f653"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ad9e0a6a64394956b49df5ad889b1f653">pipeline_default._setup_particle_png_channel</a> (cname, producer, particles, helper)</td></tr>
+<tr class="separator:ad9e0a6a64394956b49df5ad889b1f653"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6b7c73ca069e1203af4cd5d3200b4bc4"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a6b7c73ca069e1203af4cd5d3200b4bc4">pipeline_default._setup_sfield_view</a> (cname, mesh_src, name, ghost_info)</td></tr>
+<tr class="separator:a6b7c73ca069e1203af4cd5d3200b4bc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c3211bb490c11818abaec5ad54e6d87"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a9c3211bb490c11818abaec5ad54e6d87">pipeline_default._setup_vfield_view</a> (cname, mesh_src, name, assoc, single_vector)</td></tr>
+<tr class="separator:a9c3211bb490c11818abaec5ad54e6d87"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7118185432841ebe8e5ab170b10050fb"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a7118185432841ebe8e5ab170b10050fb">pipeline_default._setup_mesh_channels</a> ()</td></tr>
+<tr class="separator:a7118185432841ebe8e5ab170b10050fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4acc922d76477d100e7c12d6bcee34df"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a4acc922d76477d100e7c12d6bcee34df">pipeline_default.catalyst_initialize</a> ()</td></tr>
 <tr class="separator:a4acc922d76477d100e7c12d6bcee34df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6d570cbe8a81c906b9d1fa1c294d3655"><td class="memItemLeft" align="right" valign="top">def&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a6d570cbe8a81c906b9d1fa1c294d3655">pipeline_default.catalyst_execute</a> (info)</td></tr>
@@ -139,7 +153,7 @@ Variables</h2></td></tr>
 <tr class="separator:a0b8c82090caa66941faaf41b3f2f71b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab5a1d9e7811ac2b6551f8db62abfc8af"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab5a1d9e7811ac2b6551f8db62abfc8af">pipeline_default.nargs</a></td></tr>
 <tr class="separator:ab5a1d9e7811ac2b6551f8db62abfc8af"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3b66e5c66218443e2ed343811a1e7607"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a3b66e5c66218443e2ed343811a1e7607">pipeline_default.help</a></td></tr>
+<tr class="memitem:a3b66e5c66218443e2ed343811a1e7607"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a3b66e5c66218443e2ed343811a1e7607">pipeline_default.help</a> = &quot;Pass All Channel Names for which we need to update the privial producer each round&quot;)</td></tr>
 <tr class="separator:a3b66e5c66218443e2ed343811a1e7607"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a648468e52507621abdcd43ca5b51e1fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a648468e52507621abdcd43ca5b51e1fd">pipeline_default.type</a></td></tr>
 <tr class="separator:a648468e52507621abdcd43ca5b51e1fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -147,13 +161,15 @@ Variables</h2></td></tr>
 <tr class="separator:a72d2115272f70045cb7bf1d3eb805e0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a312899a5fc745df80065c412a0cdcc53"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a312899a5fc745df80065c412a0cdcc53">pipeline_default.default</a></td></tr>
 <tr class="separator:a312899a5fc745df80065c412a0cdcc53"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a33d356c34408c0c8ea73543f55bbc226"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a33d356c34408c0c8ea73543f55bbc226">pipeline_default.parsed</a></td></tr>
+<tr class="memitem:a33d356c34408c0c8ea73543f55bbc226"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a33d356c34408c0c8ea73543f55bbc226">pipeline_default.parsed</a> = parser.parse_args(arg_list)</td></tr>
 <tr class="separator:a33d356c34408c0c8ea73543f55bbc226"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa4683f14348b0ea7ca3a267dad16c400"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aa4683f14348b0ea7ca3a267dad16c400">pipeline_default.exp_string</a></td></tr>
+<tr class="memitem:aa4683f14348b0ea7ca3a267dad16c400"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aa4683f14348b0ea7ca3a267dad16c400">pipeline_default.exp_string</a> = parsed.experiment_name</td></tr>
 <tr class="separator:aa4683f14348b0ea7ca3a267dad16c400"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5efb5cb41bbdbf83b7836e2fc29fea82"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a5efb5cb41bbdbf83b7836e2fc29fea82">pipeline_default.verbosity</a></td></tr>
+<tr class="memitem:a5efb5cb41bbdbf83b7836e2fc29fea82"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a5efb5cb41bbdbf83b7836e2fc29fea82">pipeline_default.verbosity</a> = parsed.verbosity</td></tr>
 <tr class="separator:a5efb5cb41bbdbf83b7836e2fc29fea82"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab6b733981c7ba75a7e08c20fe114a439"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab6b733981c7ba75a7e08c20fe114a439">pipeline_default.options</a></td></tr>
+<tr class="memitem:a2c14f4313082d7bed787f9bfb17edb5e"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a2c14f4313082d7bed787f9bfb17edb5e">pipeline_default.png_enabled</a> = &quot;ON&quot;</td></tr>
+<tr class="separator:a2c14f4313082d7bed787f9bfb17edb5e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab6b733981c7ba75a7e08c20fe114a439"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab6b733981c7ba75a7e08c20fe114a439">pipeline_default.options</a> = catalyst.Options()</td></tr>
 <tr class="separator:ab6b733981c7ba75a7e08c20fe114a439"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac7dbc701daf0eeac50d7176c84a00d8e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac7dbc701daf0eeac50d7176c84a00d8e">pipeline_default.EnableCatalystLive</a></td></tr>
 <tr class="separator:ac7dbc701daf0eeac50d7176c84a00d8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -165,121 +181,69 @@ Variables</h2></td></tr>
 <tr class="separator:a79d229eb3c333bf1f392fdfba8d8be8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac34a5d870bec27f5f94f118b907c3c07"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac34a5d870bec27f5f94f118b907c3c07">pipeline_default.ExtractsOutputDirectory</a></td></tr>
 <tr class="separator:ac34a5d870bec27f5f94f118b907c3c07"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad739145c534863275f93631569ec4978"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ad739145c534863275f93631569ec4978">pipeline_default.steer_enabled</a></td></tr>
-<tr class="separator:ad739145c534863275f93631569ec4978"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2324c0d35a63ece0df95db412b469baa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a2324c0d35a63ece0df95db412b469baa">pipeline_default.src</a></td></tr>
+<tr class="memitem:ae7878046cdd03a47b19f5f4bfd0ecb52"><td class="memItemLeft" align="right" valign="top">string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ae7878046cdd03a47b19f5f4bfd0ecb52">pipeline_default.steer_enabled</a> = &quot;ON&quot;</td></tr>
+<tr class="separator:ae7878046cdd03a47b19f5f4bfd0ecb52"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2324c0d35a63ece0df95db412b469baa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a2324c0d35a63ece0df95db412b469baa">pipeline_default.src</a> = paraview.simple.FindSource(&quot;steerable_channel_0D_mesh&quot;)</td></tr>
 <tr class="separator:a2324c0d35a63ece0df95db412b469baa"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ada88af620a163e9574922f4fcdde7bfc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ada88af620a163e9574922f4fcdde7bfc">pipeline_default.reg_name</a></td></tr>
-<tr class="separator:ada88af620a163e9574922f4fcdde7bfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9b04a1a6f5507202e00bbbe59254f33b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a9b04a1a6f5507202e00bbbe59254f33b">pipeline_default.ns</a></td></tr>
-<tr class="separator:a9b04a1a6f5507202e00bbbe59254f33b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6feb032c496af47c36a233fd14f2a50e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a6feb032c496af47c36a233fd14f2a50e">pipeline_default.dot</a></td></tr>
+<tr class="memitem:a57f8594b7d8bd9f18db37589460facf8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a57f8594b7d8bd9f18db37589460facf8">pipeline_default.reg_name</a> = None</td></tr>
+<tr class="separator:a57f8594b7d8bd9f18db37589460facf8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a067a2f921d92909512b7258e16332e17"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a067a2f921d92909512b7258e16332e17">pipeline_default.ns</a> = sname</td></tr>
+<tr class="separator:a067a2f921d92909512b7258e16332e17"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6feb032c496af47c36a233fd14f2a50e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a6feb032c496af47c36a233fd14f2a50e">pipeline_default.dot</a> = ns.find('.')</td></tr>
 <tr class="separator:a6feb032c496af47c36a233fd14f2a50e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0bba917b2e338b52cef1f10db3a4b8f9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a0bba917b2e338b52cef1f10db3a4b8f9">pipeline_default.src_arr</a></td></tr>
+<tr class="memitem:a0bba917b2e338b52cef1f10db3a4b8f9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a0bba917b2e338b52cef1f10db3a4b8f9">pipeline_default.src_arr</a> = paraview.simple.FindSource(reg_name)</td></tr>
 <tr class="separator:a0bba917b2e338b52cef1f10db3a4b8f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa8a2f44ca7ec379b50cfa27a68d86c0d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aa8a2f44ca7ec379b50cfa27a68d86c0d">pipeline_default._extractors</a></td></tr>
-<tr class="separator:aa8a2f44ca7ec379b50cfa27a68d86c0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae91a88159f5306d57cf7177c70f9b443"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ae91a88159f5306d57cf7177c70f9b443">pipeline_default._sources</a></td></tr>
-<tr class="separator:ae91a88159f5306d57cf7177c70f9b443"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8d5fc1781d13be9567c1ea2f999e4fd2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a8d5fc1781d13be9567c1ea2f999e4fd2">pipeline_default._filters</a></td></tr>
-<tr class="separator:a8d5fc1781d13be9567c1ea2f999e4fd2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a525c1bd5ea54a2af2916a97b63ee0e06"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a525c1bd5ea54a2af2916a97b63ee0e06">pipeline_default.pm</a></td></tr>
+<tr class="memitem:ae8ab70b6884278247d64f87ee014adce"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ae8ab70b6884278247d64f87ee014adce">pipeline_default._extractors</a> = {}</td></tr>
+<tr class="separator:ae8ab70b6884278247d64f87ee014adce"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6bdb03979f87e27cd92528ed67d03c2a"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a6bdb03979f87e27cd92528ed67d03c2a">pipeline_default._sources</a> = {}</td></tr>
+<tr class="separator:a6bdb03979f87e27cd92528ed67d03c2a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae039b4d873d39f63136d50a05fed7fb2"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ae039b4d873d39f63136d50a05fed7fb2">pipeline_default._filters</a> = {}</td></tr>
+<tr class="separator:ae039b4d873d39f63136d50a05fed7fb2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3e5d4fc43b7d1b4e90f772c80e2e144a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a3e5d4fc43b7d1b4e90f772c80e2e144a">pipeline_default._channel_types</a> = parsed.channel_types or []</td></tr>
+<tr class="separator:a3e5d4fc43b7d1b4e90f772c80e2e144a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab49568815aabf376541c4a195f50e083"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab49568815aabf376541c4a195f50e083">pipeline_default._channels</a> = list(zip(parsed.channel_names or [], _channel_types))</td></tr>
+<tr class="separator:ab49568815aabf376541c4a195f50e083"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8115c2bef0fa93ec08bd42699f56cd0f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a8115c2bef0fa93ec08bd42699f56cd0f">pipeline_default.live_view</a> = None</td></tr>
+<tr class="separator:a8115c2bef0fa93ec08bd42699f56cd0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adf067e527bbf95ae97a9a8eb87d0d8b3"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#adf067e527bbf95ae97a9a8eb87d0d8b3">pipeline_default._BUILTIN_PARTICLE_ATTRIBUTES</a></td></tr>
+<tr class="separator:adf067e527bbf95ae97a9a8eb87d0d8b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b1ea1717ce20d742ecd6e6567ce1cfa"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a3b1ea1717ce20d742ecd6e6567ce1cfa">pipeline_default._pending_mesh</a> = []</td></tr>
+<tr class="separator:a3b1ea1717ce20d742ecd6e6567ce1cfa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7d9939b8016399cf4cf5fe294fac0977"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a7d9939b8016399cf4cf5fe294fac0977">pipeline_default._png_particle_channels</a> = {}</td></tr>
+<tr class="separator:a7d9939b8016399cf4cf5fe294fac0977"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a85c45143c4f50aceb18dac7912e27f88"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a85c45143c4f50aceb18dac7912e27f88">pipeline_default._png_sfield_channels</a> = []</td></tr>
+<tr class="separator:a85c45143c4f50aceb18dac7912e27f88"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a08f878ddfdbe7a61027c1283f6fdfe94"><td class="memItemLeft" align="right" valign="top">list&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a08f878ddfdbe7a61027c1283f6fdfe94">pipeline_default._png_vfield_channels</a> = []</td></tr>
+<tr class="separator:a08f878ddfdbe7a61027c1283f6fdfe94"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a525c1bd5ea54a2af2916a97b63ee0e06"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a525c1bd5ea54a2af2916a97b63ee0e06">pipeline_default.pm</a> = servermanager.ProxyManager()</td></tr>
 <tr class="separator:a525c1bd5ea54a2af2916a97b63ee0e06"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac40f59381acb9e66568bef260a1860c7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac40f59381acb9e66568bef260a1860c7">pipeline_default.proxy</a></td></tr>
+<tr class="memitem:a022f07500ca8b927aa327078a04c7ebb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a022f07500ca8b927aa327078a04c7ebb">pipeline_default.parent_name</a></td></tr>
+<tr class="separator:a022f07500ca8b927aa327078a04c7ebb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2f8a92fed6512cb32aaac54310b05ef2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a2f8a92fed6512cb32aaac54310b05ef2">pipeline_default.block_name</a></td></tr>
+<tr class="separator:a2f8a92fed6512cb32aaac54310b05ef2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac40f59381acb9e66568bef260a1860c7"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac40f59381acb9e66568bef260a1860c7">pipeline_default.proxy</a> = _sources.get(parent_name)</td></tr>
 <tr class="separator:ac40f59381acb9e66568bef260a1860c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a38adbcace09e41575f589521f21853e6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a38adbcace09e41575f589521f21853e6">pipeline_default.registrationName</a></td></tr>
-<tr class="separator:a38adbcace09e41575f589521f21853e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8ec180980c52f58fdc637e83a03b5148"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a8ec180980c52f58fdc637e83a03b5148">pipeline_default.mesh_src</a></td></tr>
+<tr class="separator:a8ec180980c52f58fdc637e83a03b5148"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0b084e1972617d1fd0cd48c619fe65aa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a0b084e1972617d1fd0cd48c619fe65aa">pipeline_default.particles</a></td></tr>
 <tr class="separator:a0b084e1972617d1fd0cd48c619fe65aa"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adb9c71fca9c10ce81e892865282eaf01"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#adb9c71fca9c10ce81e892865282eaf01">pipeline_default.Input</a></td></tr>
-<tr class="separator:adb9c71fca9c10ce81e892865282eaf01"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaeb089c34e386e6ee50e68c9d11175dc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aaeb089c34e386e6ee50e68c9d11175dc">pipeline_default.Selectors</a></td></tr>
-<tr class="separator:aaeb089c34e386e6ee50e68c9d11175dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab3451e4439c54589365d8423ec59c9af"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab3451e4439c54589365d8423ec59c9af">pipeline_default.helper</a></td></tr>
 <tr class="separator:ab3451e4439c54589365d8423ec59c9af"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab0b1996bc8ad28729609b5f41e3e18ec"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab0b1996bc8ad28729609b5f41e3e18ec">pipeline_default.merged</a></td></tr>
-<tr class="separator:ab0b1996bc8ad28729609b5f41e3e18ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a40f62ad408a08986ce096473de3b6e6d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a40f62ad408a08986ce096473de3b6e6d">pipeline_default.MergePartitionsOnly</a></td></tr>
-<tr class="separator:a40f62ad408a08986ce096473de3b6e6d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3cf3585a562775cde709060f07c917f8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a3cf3585a562775cde709060f07c917f8">pipeline_default.cell2point</a></td></tr>
-<tr class="separator:a3cf3585a562775cde709060f07c917f8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a551952bc1e3151535ef3659478b28397"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a551952bc1e3151535ef3659478b28397">pipeline_default.info</a></td></tr>
-<tr class="separator:a551952bc1e3151535ef3659478b28397"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac9608aff345aea29e1ce3324ee8c980c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac9608aff345aea29e1ce3324ee8c980c">pipeline_default.local_bounds</a></td></tr>
-<tr class="separator:ac9608aff345aea29e1ce3324ee8c980c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7aba79223d02e119691e5dc05371c8dd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a7aba79223d02e119691e5dc05371c8dd">pipeline_default.local_extent</a></td></tr>
-<tr class="separator:a7aba79223d02e119691e5dc05371c8dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa26244c301caf746fbfa23f5e07d56d0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aa26244c301caf746fbfa23f5e07d56d0">pipeline_default.global_bounds</a></td></tr>
-<tr class="separator:aa26244c301caf746fbfa23f5e07d56d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ada3592b9ae5b701fd15235c34cf092d8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ada3592b9ae5b701fd15235c34cf092d8">pipeline_default.nx</a></td></tr>
-<tr class="separator:ada3592b9ae5b701fd15235c34cf092d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1fc2eaa5bee9e17950a1d21eecc4ae48"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a1fc2eaa5bee9e17950a1d21eecc4ae48">pipeline_default.ny</a></td></tr>
-<tr class="separator:a1fc2eaa5bee9e17950a1d21eecc4ae48"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab1eab622e2bce4ca370865b55d6a38b1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab1eab622e2bce4ca370865b55d6a38b1">pipeline_default.nz</a></td></tr>
-<tr class="separator:ab1eab622e2bce4ca370865b55d6a38b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9f62648e1724d3deb7360af144c9565a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a9f62648e1724d3deb7360af144c9565a">pipeline_default.lx</a></td></tr>
-<tr class="separator:a9f62648e1724d3deb7360af144c9565a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a12fe077471e458e66ee406c604a7cb85"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a12fe077471e458e66ee406c604a7cb85">pipeline_default.ly</a></td></tr>
-<tr class="separator:a12fe077471e458e66ee406c604a7cb85"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab4ba5fb1074c6ff5d5a99b343554990c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab4ba5fb1074c6ff5d5a99b343554990c">pipeline_default.lz</a></td></tr>
-<tr class="separator:ab4ba5fb1074c6ff5d5a99b343554990c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7a87903f602df1a7772c85c5bea17b1c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a7a87903f602df1a7772c85c5bea17b1c">pipeline_default.spacing_x</a></td></tr>
-<tr class="separator:a7a87903f602df1a7772c85c5bea17b1c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af3081676cae135c3f04d7b8135988595"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#af3081676cae135c3f04d7b8135988595">pipeline_default.spacing_y</a></td></tr>
-<tr class="separator:af3081676cae135c3f04d7b8135988595"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7c2ed18536dfb4996d6ee80753d1b7e9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a7c2ed18536dfb4996d6ee80753d1b7e9">pipeline_default.spacing_z</a></td></tr>
-<tr class="separator:a7c2ed18536dfb4996d6ee80753d1b7e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a494d99996eb2a5474138cc4d72a949cd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a494d99996eb2a5474138cc4d72a949cd">pipeline_default.dx</a></td></tr>
-<tr class="separator:a494d99996eb2a5474138cc4d72a949cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a303a0277e63f23263980b3cd0192baba"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a303a0277e63f23263980b3cd0192baba">pipeline_default.dy</a></td></tr>
-<tr class="separator:a303a0277e63f23263980b3cd0192baba"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aedd31622cca21cc5f9fb7a0271b44b02"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aedd31622cca21cc5f9fb7a0271b44b02">pipeline_default.dz</a></td></tr>
-<tr class="separator:aedd31622cca21cc5f9fb7a0271b44b02"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a06384290d23e2a4a8be08e68703ced15"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a06384290d23e2a4a8be08e68703ced15">pipeline_default.ghost_x</a></td></tr>
-<tr class="separator:a06384290d23e2a4a8be08e68703ced15"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaf1177637d71b63826a300b61c0b10e4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aaf1177637d71b63826a300b61c0b10e4">pipeline_default.ghost_y</a></td></tr>
-<tr class="separator:aaf1177637d71b63826a300b61c0b10e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a4f019e72016006129052e798c01364df"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a4f019e72016006129052e798c01364df">pipeline_default.ghost_z</a></td></tr>
-<tr class="separator:a4f019e72016006129052e798c01364df"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a41c2a702c52bf0f109d5a2380eab98b8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a41c2a702c52bf0f109d5a2380eab98b8">pipeline_default.dim_x</a></td></tr>
-<tr class="separator:a41c2a702c52bf0f109d5a2380eab98b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac24ae66f18af32c3c03adb2b969d1ea1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac24ae66f18af32c3c03adb2b969d1ea1">pipeline_default.dim_y</a></td></tr>
-<tr class="separator:ac24ae66f18af32c3c03adb2b969d1ea1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afcffb6e65232032617ea3febb6f8fb9f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#afcffb6e65232032617ea3febb6f8fb9f">pipeline_default.dim_z</a></td></tr>
-<tr class="separator:afcffb6e65232032617ea3febb6f8fb9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9010d0b81d9f33af33870d5234041f80"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a9010d0b81d9f33af33870d5234041f80">pipeline_default.global_extent</a></td></tr>
-<tr class="separator:a9010d0b81d9f33af33870d5234041f80"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a55fabe4fb887c8314d7762bb93d364b4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a55fabe4fb887c8314d7762bb93d364b4">pipeline_default.resample</a></td></tr>
-<tr class="separator:a55fabe4fb887c8314d7762bb93d364b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a42edc35dca0fdc44aa5296fb193f3901"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a42edc35dca0fdc44aa5296fb193f3901">pipeline_default.UseInputBounds</a></td></tr>
-<tr class="separator:a42edc35dca0fdc44aa5296fb193f3901"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac6b5132982ca3dd7417e318b247e53cd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ac6b5132982ca3dd7417e318b247e53cd">pipeline_default.SamplingDimensions</a></td></tr>
-<tr class="separator:ac6b5132982ca3dd7417e318b247e53cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa809b28d269d156914eb72f046d2bd1f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aa809b28d269d156914eb72f046d2bd1f">pipeline_default.glyph</a></td></tr>
-<tr class="separator:aa809b28d269d156914eb72f046d2bd1f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a702309f4116e526a94f246888394a484"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a702309f4116e526a94f246888394a484">pipeline_default.GlyphType</a></td></tr>
-<tr class="separator:a702309f4116e526a94f246888394a484"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abcb6cd2c5ddc35067da226eb57881272"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#abcb6cd2c5ddc35067da226eb57881272">pipeline_default.OrientationArray</a></td></tr>
-<tr class="separator:abcb6cd2c5ddc35067da226eb57881272"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8cf9ed1e59254ecca63afd39ad7771f1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a8cf9ed1e59254ecca63afd39ad7771f1">pipeline_default.steer_channel_readers</a></td></tr>
-<tr class="separator:a8cf9ed1e59254ecca63afd39ad7771f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a98e28148effa12768b7c920a65f93c02"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a98e28148effa12768b7c920a65f93c02">pipeline_default.steer_channel_senders</a></td></tr>
-<tr class="separator:a98e28148effa12768b7c920a65f93c02"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a89d186ad5197feb940b71446812f6dfb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a89d186ad5197feb940b71446812f6dfb">pipeline_default.steer_channels</a></td></tr>
-<tr class="separator:a89d186ad5197feb940b71446812f6dfb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4ea489df945f81d46ff819e11d7d673"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ab4ea489df945f81d46ff819e11d7d673">pipeline_default.transform</a></td></tr>
+<tr class="separator:ab4ea489df945f81d46ff819e11d7d673"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0407e64b99bde16a88f91baf2e6da795"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a0407e64b99bde16a88f91baf2e6da795">pipeline_default.steer_channel_readers</a> = {}</td></tr>
+<tr class="separator:a0407e64b99bde16a88f91baf2e6da795"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afc23e0eb9cf62324e4ac3621ae91feb6"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#afc23e0eb9cf62324e4ac3621ae91feb6">pipeline_default.steer_channel_senders</a> = {}</td></tr>
+<tr class="separator:afc23e0eb9cf62324e4ac3621ae91feb6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a60a482ba33069bb3eb5b53c81e9993a5"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a60a482ba33069bb3eb5b53c81e9993a5">pipeline_default.steer_channels</a> = {}</td></tr>
+<tr class="separator:a60a482ba33069bb3eb5b53c81e9993a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9d63e36142d004c395a0fb99a112d6b7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a9d63e36142d004c395a0fb99a112d6b7">pipeline_default.sender_all</a></td></tr>
 <tr class="separator:a9d63e36142d004c395a0fb99a112d6b7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9522d8c5f3bd56a6bb862585caf712e4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a9522d8c5f3bd56a6bb862585caf712e4">pipeline_default.steerable_proxy_type_name</a></td></tr>
-<tr class="separator:a9522d8c5f3bd56a6bb862585caf712e4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afac433b5450bf5c6c1b5566dbd55cd67"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#afac433b5450bf5c6c1b5566dbd55cd67">pipeline_default.steerable_proxy_registration_name</a></td></tr>
-<tr class="separator:afac433b5450bf5c6c1b5566dbd55cd67"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaae422f92eca474d72522386d09ca2d0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#aaae422f92eca474d72522386d09ca2d0">pipeline_default.result_mesh_name</a></td></tr>
-<tr class="separator:aaae422f92eca474d72522386d09ca2d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae655d72a6083af87d21ccbb9f77bc9c7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#ae655d72a6083af87d21ccbb9f77bc9c7">pipeline_default.struct_array_senders</a></td></tr>
-<tr class="separator:ae655d72a6083af87d21ccbb9f77bc9c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a26e3dce8fe0dc72b9b8bf81d422f3bfe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a26e3dce8fe0dc72b9b8bf81d422f3bfe">pipeline_default.detected_namespaces</a></td></tr>
+<tr class="memitem:a92e753fa09e5b7a5d7c717493d96d1d4"><td class="memItemLeft" align="right" valign="top">dictionary&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a92e753fa09e5b7a5d7c717493d96d1d4">pipeline_default.struct_array_senders</a> = {}</td></tr>
+<tr class="separator:a92e753fa09e5b7a5d7c717493d96d1d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a26e3dce8fe0dc72b9b8bf81d422f3bfe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a26e3dce8fe0dc72b9b8bf81d422f3bfe">pipeline_default.detected_namespaces</a> = set()</td></tr>
 <tr class="separator:a26e3dce8fe0dc72b9b8bf81d422f3bfe"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5086bbaf523ae9996de777d8ff67b731"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a5086bbaf523ae9996de777d8ff67b731">pipeline_default.tail</a></td></tr>
+<tr class="memitem:a5086bbaf523ae9996de777d8ff67b731"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a5086bbaf523ae9996de777d8ff67b731">pipeline_default.tail</a> = entry.split(&quot;:&quot;, 1)[1]</td></tr>
 <tr class="separator:a5086bbaf523ae9996de777d8ff67b731"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8585f7068548556f66d61dab988e3b87"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepipeline__default.html#a8585f7068548556f66d61dab988e3b87">pipeline_default.level</a></td></tr>
 <tr class="separator:a8585f7068548556f66d61dab988e3b87"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -287,9 +251,9 @@ Variables</h2></td></tr>
 <tr class="separator:aa34f1d8f67214b50790d05951320bf0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p >Main ParaView Catalyst pipeline: live visualization, VTK extracts, and steering. </p>
-<p >Discovers channel proxies, wires optional extractors, updates live views, and forwards/fetches steerable parameters between the simulation an <br  />
- </p>
+<div class="textblock"><p >Main ParaView Catalyst pipeline: live visualization, VTK extracts, PNG extracts, and steering. </p>
+<p >Discovers channel proxies, wires optional extractors, updates live views, and forwards/fetches steerable parameters between the simulation and ParaView.</p>
+<p >PNG extracts replicate the rendering of the former per-channel extractor scripts (<a class="el" href="png__ext__particle_8py.html" title="Catalyst PNG extractor for 3D particles (ParticleContainer/ParticleBase).">catalyst_extractors/png_ext_particle.py</a>, <a class="el" href="png__ext__sfield_8py.html" title="Catalyst PNG extractor for 3D scalar fields.">png_ext_sfield.py</a> and <a class="el" href="png__ext__vfield_8py.html" title="Catalyst PNG extractor for 3D vector fields (e.g., ippl::Field&lt;Vector&lt;T,3&gt;,3&gt;).">png_ext_vfield.py</a>): every channel - or every array of a mesh channel - gets its own dedicated render view, styled and extracted exactly like those scripts did, written to 'data_png_extracts_&lt;experiment_name&gt;'. </p>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

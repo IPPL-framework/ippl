@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['pairkernel_0',['PairKernel',['../classippl_1_1TruncatedGreenParticleInteraction.html#a0fe425b5095a17ede9fee06cdf67caf6',1,'ippl::TruncatedGreenParticleInteraction']]]
+  ['outputtype_0',['OutputType',['../classippl_1_1Poisson.html#a46f42979d7cf8518784fd655229ef1ee',1,'ippl::Poisson']]]
 ];

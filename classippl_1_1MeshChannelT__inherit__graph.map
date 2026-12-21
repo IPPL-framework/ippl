@@ -1,0 +1,4 @@
+<map id="ippl::MeshChannelT&lt; Dim &gt;" name="ippl::MeshChannelT&lt; Dim &gt;">
+<area shape="rect" id="node1" title="A visualization channel that publishes one mesh with multiple field arrays." alt="" coords="5,240,152,705"/>
+<area shape="rect" id="node2" href="$classippl_1_1Channel.html" title="Abstract base for a visualization export channel." alt="" coords="23,5,135,192"/>
+</map>

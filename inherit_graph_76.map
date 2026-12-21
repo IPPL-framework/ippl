@@ -1,3 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" href="$structippl_1_1CatalystAdaptor_1_1SteerInitVisitor.html" title="Declares steerable properties (scalars/vectors/bools/buttons/enums) for the GUI." alt="" coords="5,5,145,45"/>
+<area shape="rect" id="node1" href="$classippl_1_1Channel.html" title="Abstract base for a visualization export channel." alt="" coords="5,42,100,67"/>
+<area shape="rect" id="node2" href="$classippl_1_1MeshChannelT.html" title="A visualization channel that publishes one mesh with multiple field arrays." alt="" coords="150,5,285,45"/>
+<area shape="rect" id="node3" href="$classippl_1_1ParticleChannel.html" title="A visualization channel that publishes a particle container as a Conduit multimesh with optional bunc..." alt="" coords="148,70,287,95"/>
 </map>

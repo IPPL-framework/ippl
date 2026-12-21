@@ -104,7 +104,7 @@ Collaboration diagram for ippl::CatalystAdaptor:</div>
 <div class="dyncontent">
 <div class="center"><img src="classippl_1_1CatalystAdaptor__coll__graph.png" border="0" usemap="#aippl_1_1CatalystAdaptor_coll__map" alt="Collaboration graph"/></div>
 <map name="aippl_1_1CatalystAdaptor_coll__map" id="aippl_1_1CatalystAdaptor_coll__map">
-<area shape="rect" title="High&#45;level orchestrator for Catalyst initialization, execution, and steering." alt="" coords="130,621,334,1131"/>
+<area shape="rect" title="High&#45;level orchestrator for Catalyst initialization, execution, and steering." alt="" coords="129,621,335,1233"/>
 <area shape="rect" href="classippl_1_1ViewRegistry.html" title="A dynamic registry for storing and retrieving named objects using type erasure." alt="" coords="5,240,133,412"/>
 <area shape="rect" title=" " alt="" coords="39,5,99,45"/>
 <area shape="rect" href="classInform.html" title=" " alt="" coords="158,130,306,522"/>
@@ -114,12 +114,6 @@ Collaboration diagram for ippl::CatalystAdaptor:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1CatalystAdaptor_1_1ExecVisitor.html">ExecVisitor</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Publishes data views each step for registered fields/particles.  <a href="structippl_1_1CatalystAdaptor_1_1ExecVisitor.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1CatalystAdaptor_1_1InitVisitor.html">InitVisitor</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds Conduit channel metadata for registered fields/particles.  <a href="structippl_1_1CatalystAdaptor_1_1InitVisitor.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerFetchVisitor.html">SteerFetchVisitor</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves updated values from Catalyst and writes back into the simulation.  <a href="structippl_1_1CatalystAdaptor_1_1SteerFetchVisitor.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -132,8 +126,6 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a3734368e67bad45f98d6cdbeaa01923c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a3734368e67bad45f98d6cdbeaa01923c">VisVisitorVariant_t</a> = std::variant&lt; <a class="el" href="structippl_1_1CatalystAdaptor_1_1InitVisitor.html">InitVisitor</a> *, <a class="el" href="structippl_1_1CatalystAdaptor_1_1ExecVisitor.html">ExecVisitor</a> * &gt;</td></tr>
-<tr class="separator:a3734368e67bad45f98d6cdbeaa01923c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ada72c8eff07d3a371b0b73edee7a1852"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ada72c8eff07d3a371b0b73edee7a1852">SteerVisitorVariant_t</a> = std::variant&lt; <a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerInitVisitor.html">SteerInitVisitor</a> *, <a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerForwardVisitor.html">SteerForwardVisitor</a> *, <a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerFetchVisitor.html">SteerFetchVisitor</a> * &gt;</td></tr>
 <tr class="separator:ada72c8eff07d3a371b0b73edee7a1852"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -147,14 +139,35 @@ requires (std::is_enum_v&lt;std::decay_t&lt;E&gt;&gt;)</td></tr>
 <tr class="memitem:a426be0323ae2e3caf5b81d2d1aa913c0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a426be0323ae2e3caf5b81d2d1aa913c0">RegisterEnumChoicesTyped</a> (const std::vector&lt; std::pair&lt; std::string, E &gt; &gt; &amp;entries)</td></tr>
 <tr class="memdesc:a426be0323ae2e3caf5b81d2d1aa913c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides typed enum choices metadata registered by the enum type, to be reused across labels.  <a href="classippl_1_1CatalystAdaptor.html#a426be0323ae2e3caf5b81d2d1aa913c0">More...</a><br /></td></tr>
 <tr class="separator:a426be0323ae2e3caf5b81d2d1aa913c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab3ca09646068ab592eea6c57ae2287cf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ab3ca09646068ab592eea6c57ae2287cf">Initialize</a> (const std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">VisRegistryRuntime</a> &gt; &amp;visReg, const std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">VisRegistryRuntime</a> &gt; &amp;steerReg)</td></tr>
-<tr class="memdesc:ab3ca09646068ab592eea6c57ae2287cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes Catalyst using runtime registries (visualization and steering).  <a href="classippl_1_1CatalystAdaptor.html#ab3ca09646068ab592eea6c57ae2287cf">More...</a><br /></td></tr>
-<tr class="separator:ab3ca09646068ab592eea6c57ae2287cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a82c657533c424fec1569ba94fa6232d7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a82c657533c424fec1569ba94fa6232d7">Initialize</a> (const std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">VisRegistryRuntime</a> &gt; &amp;steerReg=nullptr)</td></tr>
+<tr class="memdesc:a82c657533c424fec1569ba94fa6232d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes Catalyst using the new channel-based API.  <a href="classippl_1_1CatalystAdaptor.html#a82c657533c424fec1569ba94fa6232d7">More...</a><br /></td></tr>
+<tr class="separator:a82c657533c424fec1569ba94fa6232d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a774d24d4892b2c7e200d5f5238a3f742"><td class="memTemplParams" colspan="2">template&lt;unsigned Dim&gt; </td></tr>
+<tr class="memitem:a774d24d4892b2c7e200d5f5238a3f742"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1MeshChannelHandle.html">MeshChannelHandle</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a774d24d4892b2c7e200d5f5238a3f742">addMeshChannel</a> (const std::string &amp;name, const <a class="el" href="classippl_1_1UniformCartesian.html">UniformCartesian</a>&lt; double, Dim &gt; &amp;mesh, const <a class="el" href="classippl_1_1FieldLayout.html">FieldLayout</a>&lt; Dim &gt; &amp;layout, int nghost=0, bool useGhostMasks=false)</td></tr>
+<tr class="memdesc:a774d24d4892b2c7e200d5f5238a3f742"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a mesh channel with multiple field arrays.  <a href="classippl_1_1CatalystAdaptor.html#a774d24d4892b2c7e200d5f5238a3f742">More...</a><br /></td></tr>
+<tr class="separator:a774d24d4892b2c7e200d5f5238a3f742"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a92e68674d4c332e7b3a3100552effc38"><td class="memTemplParams" colspan="2">template&lt;unsigned Dim&gt; </td></tr>
+<tr class="memitem:a92e68674d4c332e7b3a3100552effc38"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1MeshChannelHandle.html">MeshChannelHandle</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a92e68674d4c332e7b3a3100552effc38">addMeshBlock</a> (const std::string &amp;parentName, const std::string &amp;blockName, const <a class="el" href="classippl_1_1UniformCartesian.html">UniformCartesian</a>&lt; double, Dim &gt; &amp;mesh, const <a class="el" href="classippl_1_1FieldLayout.html">FieldLayout</a>&lt; Dim &gt; &amp;layout, int nghost=0, bool useGhostMasks=false, <a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264">GeometryPolicy</a> geometryPolicy=<a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264a971fd8cc345d8bd9f92e9f7d88fdf20c">GeometryPolicy::Dynamic</a>)</td></tr>
+<tr class="memdesc:a92e68674d4c332e7b3a3100552effc38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a mesh block inside an existing particle multimesh.  <a href="classippl_1_1CatalystAdaptor.html#a92e68674d4c332e7b3a3100552effc38">More...</a><br /></td></tr>
+<tr class="separator:a92e68674d4c332e7b3a3100552effc38"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7148aae3c662d74c700961ae8a86c100"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; <br />
+requires std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;</td></tr>
+<tr class="memitem:a7148aae3c662d74c700961ae8a86c100"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ParticleChannelHandle.html">ParticleChannelHandle</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a7148aae3c662d74c700961ae8a86c100">addParticleChannel</a> (const std::string &amp;name, const T &amp;pc)</td></tr>
+<tr class="memdesc:a7148aae3c662d74c700961ae8a86c100"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a particle channel (one per particle container).  <a href="classippl_1_1CatalystAdaptor.html#a7148aae3c662d74c700961ae8a86c100">More...</a><br /></td></tr>
+<tr class="separator:a7148aae3c662d74c700961ae8a86c100"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acdcea9b9cdbbcc8599e0b4239a56965c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#acdcea9b9cdbbcc8599e0b4239a56965c">setParticleAttributeSelection</a> (const std::string &amp;label, <a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a> selection=<a class="el" href="classippl_1_1ParticleAttributeSelection.html#af7c8fae21fa343bea609a90b2531df7b">ParticleAttributeSelection::all</a>())</td></tr>
+<tr class="memdesc:acdcea9b9cdbbcc8599e0b4239a56965c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure before <a class="el" href="classippl_1_1CatalystAdaptor.html#a82c657533c424fec1569ba94fa6232d7" title="Initializes Catalyst using the new channel-based API.">Initialize()</a>. Unconfigured particle channels use all().  <a href="classippl_1_1CatalystAdaptor.html#acdcea9b9cdbbcc8599e0b4239a56965c">More...</a><br /></td></tr>
+<tr class="separator:acdcea9b9cdbbcc8599e0b4239a56965c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a07872014b7f4fb05d5879f673ebb237b"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a07872014b7f4fb05d5879f673ebb237b">getParticleAttributeSelection</a> (const std::string &amp;label) const</td></tr>
+<tr class="separator:a07872014b7f4fb05d5879f673ebb237b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a979d0f670fea28cc90d5d7459e56cbe7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a979d0f670fea28cc90d5d7459e56cbe7">refresh</a> (const std::string &amp;label)</td></tr>
+<tr class="memdesc:a979d0f670fea28cc90d5d7459e56cbe7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forces a refresh of a specific array (replaces rememberNow).  <a href="classippl_1_1CatalystAdaptor.html#a979d0f670fea28cc90d5d7459e56cbe7">More...</a><br /></td></tr>
+<tr class="separator:a979d0f670fea28cc90d5d7459e56cbe7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afbe87dab9600dc536ef9f9f6a9a44704"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#afbe87dab9600dc536ef9f9f6a9a44704">rememberNow</a> (const std::string label)</td></tr>
-<tr class="memdesc:afbe87dab9600dc536ef9f9f6a9a44704"><td class="mdescLeft">&#160;</td><td class="mdescRight">Explicitly forces a host copy for a specifically labelled channel right now.  <a href="classippl_1_1CatalystAdaptor.html#afbe87dab9600dc536ef9f9f6a9a44704">More...</a><br /></td></tr>
+<tr class="memdesc:afbe87dab9600dc536ef9f9f6a9a44704"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deprecated. Use refresh(label) instead.  <a href="classippl_1_1CatalystAdaptor.html#afbe87dab9600dc536ef9f9f6a9a44704">More...</a><br /></td></tr>
 <tr class="separator:afbe87dab9600dc536ef9f9f6a9a44704"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4fed057f2ca458389f9d67140d414608"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a4fed057f2ca458389f9d67140d414608">Execute</a> (int cycle, double time, int rank=<a class="el" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">ippl::Comm</a>-&gt;rank())</td></tr>
-<tr class="memdesc:a4fed057f2ca458389f9d67140d414608"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes Catalyst for a given timestep using the runtime registry.  <a href="classippl_1_1CatalystAdaptor.html#a4fed057f2ca458389f9d67140d414608">More...</a><br /></td></tr>
+<tr class="memdesc:a4fed057f2ca458389f9d67140d414608"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes Catalyst for a given timestep.  <a href="classippl_1_1CatalystAdaptor.html#a4fed057f2ca458389f9d67140d414608">More...</a><br /></td></tr>
 <tr class="separator:a4fed057f2ca458389f9d67140d414608"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af07152a8b723614d349bb266d9bf03e0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#af07152a8b723614d349bb266d9bf03e0">Finalize</a> ()</td></tr>
 <tr class="memdesc:af07152a8b723614d349bb266d9bf03e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finalizes Catalyst and releases resources.  <a href="classippl_1_1CatalystAdaptor.html#af07152a8b723614d349bb266d9bf03e0">More...</a><br /></td></tr>
@@ -176,49 +189,11 @@ Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
+<tr class="memitem:ab8815f8f36f15c9b9a68331969258b4a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ab8815f8f36f15c9b9a68331969258b4a">validateParticleAttributeSelections</a> () const</td></tr>
+<tr class="separator:ab8815f8f36f15c9b9a68331969258b4a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:afc3fe6904431d39b07d11e8e0cfd501a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#afc3fe6904431d39b07d11e8e0cfd501a">setNodeScript</a> (conduit_cpp::Node nodePath, const std::string envVar, const std::filesystem::path defaultFilePath)</td></tr>
 <tr class="memdesc:afc3fe6904431d39b07d11e8e0cfd501a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets a file path to a node, using an environment variable if available, otherwise a default path.  <a href="classippl_1_1CatalystAdaptor.html#afc3fe6904431d39b07d11e8e0cfd501a">More...</a><br /></td></tr>
 <tr class="separator:afc3fe6904431d39b07d11e8e0cfd501a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aba05a7f9b2e35e8c24dc9e94b1fd74ec"><td class="memTemplParams" colspan="2">template&lt;typename T , unsigned Dim, class... ViewArgs&gt; </td></tr>
-<tr class="memitem:aba05a7f9b2e35e8c24dc9e94b1fd74ec"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#aba05a7f9b2e35e8c24dc9e94b1fd74ec">InitVizChannel</a> (const <a class="el" href="classippl_1_1Field.html">Field</a>&lt; T, Dim, ViewArgs... &gt; &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:aba05a7f9b2e35e8c24dc9e94b1fd74ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a Conduit <code>node_m</code> instance entry for a scalar field.  <a href="classippl_1_1CatalystAdaptor.html#aba05a7f9b2e35e8c24dc9e94b1fd74ec">More...</a><br /></td></tr>
-<tr class="separator:aba05a7f9b2e35e8c24dc9e94b1fd74ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9e2e2940ffe39be52c4e6bfbfa61e554"><td class="memTemplParams" colspan="2">template&lt;typename T , unsigned Dim, unsigned Dim_v, class... ViewArgs&gt; </td></tr>
-<tr class="memitem:a9e2e2940ffe39be52c4e6bfbfa61e554"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a9e2e2940ffe39be52c4e6bfbfa61e554">InitVizChannel</a> (const <a class="el" href="classippl_1_1Field.html">Field</a>&lt; <a class="el" href="classippl_1_1Vector.html">Vector</a>&lt; T, Dim_v &gt;, Dim, ViewArgs... &gt; &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:a9e2e2940ffe39be52c4e6bfbfa61e554"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a Conduit <code>node_m</code> instance entry for a vector field.  <a href="classippl_1_1CatalystAdaptor.html#a9e2e2940ffe39be52c4e6bfbfa61e554">More...</a><br /></td></tr>
-<tr class="separator:a9e2e2940ffe39be52c4e6bfbfa61e554"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2ff9078cb8271200d4abfddb05577b8c"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; <br />
-requires std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;</td></tr>
-<tr class="memitem:a2ff9078cb8271200d4abfddb05577b8c"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a2ff9078cb8271200d4abfddb05577b8c">InitVizChannel</a> (const T &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:a2ff9078cb8271200d4abfddb05577b8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a Conduit <code>node_m</code> instance entry for a particle container derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>.  <a href="classippl_1_1CatalystAdaptor.html#a2ff9078cb8271200d4abfddb05577b8c">More...</a><br /></td></tr>
-<tr class="separator:a2ff9078cb8271200d4abfddb05577b8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a05f545ab3be313cb05123970c31096f3"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
-<tr class="memitem:a05f545ab3be313cb05123970c31096f3"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a05f545ab3be313cb05123970c31096f3">InitVizChannel</a> (const std::shared_ptr&lt; T &gt; &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:a05f545ab3be313cb05123970c31096f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatcher for InitVizChannel: unwraps shared_ptr and dispatches to the appropriate overload.  <a href="classippl_1_1CatalystAdaptor.html#a05f545ab3be313cb05123970c31096f3">More...</a><br /></td></tr>
-<tr class="separator:a05f545ab3be313cb05123970c31096f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab6a4e089988a3f7c0050e356935b0c64"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; <br />
-requires (!std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;)</td></tr>
-<tr class="memitem:ab6a4e089988a3f7c0050e356935b0c64"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ab6a4e089988a3f7c0050e356935b0c64">InitVizChannel</a> (const T &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:ab6a4e089988a3f7c0050e356935b0c64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback for InitVizChannel: handles types not derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a> and not having specific overloads. Should never be called since these types are already filtered out inside a Visitor struct with AllowedVisType_v.  <a href="classippl_1_1CatalystAdaptor.html#ab6a4e089988a3f7c0050e356935b0c64">More...</a><br /></td></tr>
-<tr class="separator:ab6a4e089988a3f7c0050e356935b0c64"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad5d2c7ae86c787acd499f5c0a642e34d"><td class="memTemplParams" colspan="2">template&lt;typename T , unsigned Dim, class... ViewArgs&gt; </td></tr>
-<tr class="memitem:ad5d2c7ae86c787acd499f5c0a642e34d"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ad5d2c7ae86c787acd499f5c0a642e34d">ExecVizChannel</a> (const <a class="el" href="classippl_1_1Field.html">Field</a>&lt; T, Dim, ViewArgs... &gt; &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:ad5d2c7ae86c787acd499f5c0a642e34d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes a scalar/vector field entry, populating the Conduit <code>node_m</code> instance and updating the view registry.  <a href="classippl_1_1CatalystAdaptor.html#ad5d2c7ae86c787acd499f5c0a642e34d">More...</a><br /></td></tr>
-<tr class="separator:ad5d2c7ae86c787acd499f5c0a642e34d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a90663cfe61dfc794d4cd5aa8b72b09e9"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; <br />
-requires (std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;)</td></tr>
-<tr class="memitem:a90663cfe61dfc794d4cd5aa8b72b09e9"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a90663cfe61dfc794d4cd5aa8b72b09e9">ExecVizChannel</a> (const T &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:a90663cfe61dfc794d4cd5aa8b72b09e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes a particle container entry (derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>), populating the Conduit <code>node_m</code> instance and updating the view registry.  <a href="classippl_1_1CatalystAdaptor.html#a90663cfe61dfc794d4cd5aa8b72b09e9">More...</a><br /></td></tr>
-<tr class="separator:a90663cfe61dfc794d4cd5aa8b72b09e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5a29cc94e2c70e1d578216300ee9b86a"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; <br />
-requires (!std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;)</td></tr>
-<tr class="memitem:a5a29cc94e2c70e1d578216300ee9b86a"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a5a29cc94e2c70e1d578216300ee9b86a">ExecVizChannel</a> (T &amp;&amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:a5a29cc94e2c70e1d578216300ee9b86a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback for ExecVizChannel: handles types not derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>.  <a href="classippl_1_1CatalystAdaptor.html#a5a29cc94e2c70e1d578216300ee9b86a">More...</a><br /></td></tr>
-<tr class="separator:a5a29cc94e2c70e1d578216300ee9b86a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad600cc8bddc2235cc0604eee8042769d"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
-<tr class="memitem:ad600cc8bddc2235cc0604eee8042769d"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ad600cc8bddc2235cc0604eee8042769d">ExecVizChannel</a> (const std::shared_ptr&lt; T &gt; &amp;entry, const std::string label)</td></tr>
-<tr class="memdesc:ad600cc8bddc2235cc0604eee8042769d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatcher for ExecVizChannel: unwraps shared_ptr and dispatches to the appropriate overload.  <a href="classippl_1_1CatalystAdaptor.html#ad600cc8bddc2235cc0604eee8042769d">More...</a><br /></td></tr>
-<tr class="separator:ad600cc8bddc2235cc0604eee8042769d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a44394d52d2a15af62649fc85780f0bdb"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; <br />
 requires (!std::is_enum_v&lt;std::decay_t&lt;T&gt;&gt;)</td></tr>
 <tr class="memitem:a44394d52d2a15af62649fc85780f0bdb"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a44394d52d2a15af62649fc85780f0bdb">InitSteerChannel</a> (const T &amp;steerableScalarForwardpass, const std::string &amp;label)</td></tr>
@@ -299,10 +274,18 @@ Static Private Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:ac580341e0ec67cb78d0dd1e2459e6b26"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">ippl::VisRegistryRuntime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ac580341e0ec67cb78d0dd1e2459e6b26">visRegistry_m</a></td></tr>
-<tr class="separator:ac580341e0ec67cb78d0dd1e2459e6b26"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad934b95b681078c3b298ba84b05a0349"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">ippl::VisRegistryRuntime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ad934b95b681078c3b298ba84b05a0349">steerRegistry_m</a></td></tr>
 <tr class="separator:ad934b95b681078c3b298ba84b05a0349"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a70f20982a0c7432698bdcee98685d573"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::shared_ptr&lt; <a class="el" href="classippl_1_1Channel.html">Channel</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a70f20982a0c7432698bdcee98685d573">channels_m</a></td></tr>
+<tr class="separator:a70f20982a0c7432698bdcee98685d573"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a047a5d7552afd722c758b9b4559527dd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a047a5d7552afd722c758b9b4559527dd">channelsBuilt_m</a> = false</td></tr>
+<tr class="separator:a047a5d7552afd722c758b9b4559527dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5828ef04cc7a01315fb6aaa8835dcfdf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a5828ef04cc7a01315fb6aaa8835dcfdf">initialized_m</a> = false</td></tr>
+<tr class="separator:a5828ef04cc7a01315fb6aaa8835dcfdf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acef9b21e7173e4490729aff7fc42076a"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, <a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#acef9b21e7173e4490729aff7fc42076a">particleAttributeSelections_m</a></td></tr>
+<tr class="separator:acef9b21e7173e4490729aff7fc42076a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb7daaa22cc5af60696997a2dc85d913"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, std::function&lt; std::vector&lt; std::string &gt;()&gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#afb7daaa22cc5af60696997a2dc85d913">particleAttributeSources_m</a></td></tr>
+<tr class="separator:afb7daaa22cc5af60696997a2dc85d913"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a3c9c7cabc833d8011ff87e586afda363"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ViewRegistry.html">ViewRegistry</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a3c9c7cabc833d8011ff87e586afda363">viewRegistry_m</a></td></tr>
 <tr class="separator:a3c9c7cabc833d8011ff87e586afda363"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab650e40e9930b71427f6094e63ff40aa"><td class="memItemLeft" align="right" valign="top">conduit_cpp::Node&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#ab650e40e9930b71427f6094e63ff40aa">node_m</a></td></tr>
@@ -311,10 +294,10 @@ Private Attributes</h2></td></tr>
 <tr class="separator:abf83796725f7d341b71553b19ec496a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1de4c2d62d4b1d64c6f3d9cbe9df1209"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classippl_1_1ProxyWriter.html">ProxyWriter</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a1de4c2d62d4b1d64c6f3d9cbe9df1209">proxyWriter_m</a></td></tr>
 <tr class="separator:a1de4c2d62d4b1d64c6f3d9cbe9df1209"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a59f2701e429f058bd9b878a28dd11b1e"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; std::type_index, std::vector&lt; std::pair&lt; std::string, int &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a59f2701e429f058bd9b878a28dd11b1e">enumChoicesByType_m</a></td></tr>
-<tr class="separator:a59f2701e429f058bd9b878a28dd11b1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a24024cab9029333f77364d09063da10c"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; std::string, std::vector&lt; std::pair&lt; std::string, int &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a24024cab9029333f77364d09063da10c">enumChoices_m</a></td></tr>
-<tr class="separator:a24024cab9029333f77364d09063da10c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8f6ee51e6b6ad80ff702bcc968783f33"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; std::type_index, std::vector&lt; std::pair&lt; std::string, int &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a8f6ee51e6b6ad80ff702bcc968783f33">enumChoicesByType_m</a></td></tr>
+<tr class="separator:a8f6ee51e6b6ad80ff702bcc968783f33"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a44326e65419efecd78a22df4af326f14"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; std::string, std::vector&lt; std::pair&lt; std::string, int &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a44326e65419efecd78a22df4af326f14">enumChoices_m</a></td></tr>
+<tr class="separator:a44326e65419efecd78a22df4af326f14"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0022736c53adb54b9a267663331db3e5"><td class="memItemLeft" align="right" valign="top">const std::optional&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a0022736c53adb54b9a267663331db3e5">experimentName_m</a></td></tr>
 <tr class="separator:a0022736c53adb54b9a267663331db3e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1d8ba1922ed49ceeb8b0895a419cbd53"><td class="memItemLeft" align="right" valign="top">const std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a1d8ba1922ed49ceeb8b0895a419cbd53">catalystVis_m</a></td></tr>
@@ -339,10 +322,6 @@ Private Attributes</h2></td></tr>
 <tr class="separator:a1037bca286f3b749e41ef5398b627dd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa7b3cab622e49afe30df5dd22494149e"><td class="memItemLeft" align="right" valign="top">const bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#aa7b3cab622e49afe30df5dd22494149e">steerEnabled_m</a></td></tr>
 <tr class="separator:aa7b3cab622e49afe30df5dd22494149e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3c2bfa14646724c0b1e742f2e7bae6a3"><td class="memItemLeft" align="right" valign="top">const bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a3c2bfa14646724c0b1e742f2e7bae6a3">pngExtracts_m</a></td></tr>
-<tr class="separator:a3c2bfa14646724c0b1e742f2e7bae6a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1a50573fb57c324e00a8f7d20adc7f0e"><td class="memItemLeft" align="right" valign="top">const bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a1a50573fb57c324e00a8f7d20adc7f0e">vtkExtracts_m</a></td></tr>
-<tr class="separator:a1a50573fb57c324e00a8f7d20adc7f0e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a049ee321e6029bf978056ed61b26c418"><td class="memItemLeft" align="right" valign="top">const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a049ee321e6029bf978056ed61b26c418">outputLevel_m</a></td></tr>
 <tr class="separator:a049ee321e6029bf978056ed61b26c418"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1d0aef3335c9622e11d8b5056087a9fa"><td class="memItemLeft" align="right" valign="top">const bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a1d0aef3335c9622e11d8b5056087a9fa">useGhostMasks_m</a></td></tr>
@@ -351,14 +330,10 @@ Private Attributes</h2></td></tr>
 <tr class="separator:abed986a5d2f4e937f6d45fd5988d49be"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a787db3fc01b043d999a77a473754fb5f"><td class="memItemLeft" align="right" valign="top">const std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a787db3fc01b043d999a77a473754fb5f">outputDir_m</a></td></tr>
 <tr class="separator:a787db3fc01b043d999a77a473754fb5f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7a0368dd5960abfbf0fbe3dfec0eb364"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; std::string, bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a7a0368dd5960abfbf0fbe3dfec0eb364">forceHostCopy_m</a></td></tr>
-<tr class="separator:a7a0368dd5960abfbf0fbe3dfec0eb364"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9bca7b0b4359858b1fe0016145eff204"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; <a class="el" href="namespaceippl.html#a2c16b66b0ce0ac63ce49877173556237">GhostKey_t</a>, <a class="el" href="namespaceippl.html#a0a773b5c9b1922cd5f5b471d4c8e9212">HostMaskView1D_t</a>, <a class="el" href="structippl_1_1GhostKeyHash.html">GhostKeyHash</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CatalystAdaptor.html#a9bca7b0b4359858b1fe0016145eff204">ghostMaskCache_m</a></td></tr>
-<tr class="separator:a9bca7b0b4359858b1fe0016145eff204"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p >High-level orchestrator for Catalyst initialization, execution, and steering. </p>
-<p >The adaptor wires up registered fields/particles and steerables to Conduit <code>node_m</code> instances, invokes Catalyst scripts, and forwards/fetches steering values between the simulation and the GUI. Use the runtime registry API (Initialize/Execute) for flexible, non-templated integration. </p>
+<p >The adaptor builds Conduit channels for registered meshes, mesh blocks and particle containers (addMeshChannel/addMeshBlock/addParticleChannel), invokes Catalyst scripts, and forwards/fetches steering values between the simulation and the GUI. </p>
 </div><h2 class="groupheader">Member Typedef Documentation</h2>
 <a id="ada72c8eff07d3a371b0b73edee7a1852" name="ada72c8eff07d3a371b0b73edee7a1852"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ada72c8eff07d3a371b0b73edee7a1852">&#9670;&#160;</a></span>SteerVisitorVariant_t</h2>
@@ -368,20 +343,6 @@ Private Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">using <a class="el" href="classippl_1_1CatalystAdaptor.html#ada72c8eff07d3a371b0b73edee7a1852">ippl::CatalystAdaptor::SteerVisitorVariant_t</a> =  std::variant&lt;<a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerInitVisitor.html">SteerInitVisitor</a>*, <a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerForwardVisitor.html">SteerForwardVisitor</a>*, <a class="el" href="structippl_1_1CatalystAdaptor_1_1SteerFetchVisitor.html">SteerFetchVisitor</a>*&gt;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a3734368e67bad45f98d6cdbeaa01923c" name="a3734368e67bad45f98d6cdbeaa01923c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3734368e67bad45f98d6cdbeaa01923c">&#9670;&#160;</a></span>VisVisitorVariant_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="classippl_1_1CatalystAdaptor.html#a3734368e67bad45f98d6cdbeaa01923c">ippl::CatalystAdaptor::VisVisitorVariant_t</a> =  std::variant&lt;<a class="el" href="structippl_1_1CatalystAdaptor_1_1InitVisitor.html">InitVisitor</a>*, <a class="el" href="structippl_1_1CatalystAdaptor_1_1ExecVisitor.html">ExecVisitor</a>*&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -424,6 +385,204 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="a92e68674d4c332e7b3a3100552effc38" name="a92e68674d4c332e7b3a3100552effc38"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92e68674d4c332e7b3a3100552effc38">&#9670;&#160;</a></span>addMeshBlock()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned Dim&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1MeshChannelHandle.html">MeshChannelHandle</a> ippl::CatalystAdaptor::addMeshBlock </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>parentName</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>blockName</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classippl_1_1UniformCartesian.html">UniformCartesian</a>&lt; double, Dim &gt; &amp;&#160;</td>
+          <td class="paramname"><em>mesh</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classippl_1_1FieldLayout.html">FieldLayout</a>&lt; Dim &gt; &amp;&#160;</td>
+          <td class="paramname"><em>layout</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>nghost</em> = <code>0</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>useGhostMasks</em> = <code>false</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264">GeometryPolicy</a>&#160;</td>
+          <td class="paramname"><em>geometryPolicy</em> = <code><a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264a971fd8cc345d8bd9f92e9f7d88fdf20c">GeometryPolicy::Dynamic</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Registers a mesh block inside an existing particle multimesh. </p>
+<p >The mesh is written into catalyst/channels/&lt;parentName&gt;/data/&lt;blockName&gt; instead of a top-level channel. The caller is responsible for adding the corresponding assembly entry catalyst/channels/&lt;parentName&gt;/assembly/&lt;role&gt; = "&lt;blockName&gt;" (typically done in the particle channel's init function).</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Dim</td><td><a class="el" href="classippl_1_1Mesh.html">Mesh</a> dimension (1, 2, or 3). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">parentName</td><td>Name of the parent particle channel. </td></tr>
+    <tr><td class="paramname">blockName</td><td>Block name within the parent multimesh. </td></tr>
+    <tr><td class="paramname">mesh</td><td>The IPPL mesh (must outlive the adaptor). </td></tr>
+    <tr><td class="paramname">layout</td><td>The field layout (must outlive the adaptor). </td></tr>
+    <tr><td class="paramname">nghost</td><td>Number of ghost layers. </td></tr>
+    <tr><td class="paramname">useGhostMasks</td><td>Whether to publish ghost cells. </td></tr>
+    <tr><td class="paramname">geometryPolicy</td><td>Whether to re-read mesh origin/spacing per step. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Handle for chaining addArray() calls. </dd></dl>
+
+</div>
+</div>
+<a id="a774d24d4892b2c7e200d5f5238a3f742" name="a774d24d4892b2c7e200d5f5238a3f742"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a774d24d4892b2c7e200d5f5238a3f742">&#9670;&#160;</a></span>addMeshChannel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned Dim&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1MeshChannelHandle.html">MeshChannelHandle</a> ippl::CatalystAdaptor::addMeshChannel </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classippl_1_1UniformCartesian.html">UniformCartesian</a>&lt; double, Dim &gt; &amp;&#160;</td>
+          <td class="paramname"><em>mesh</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classippl_1_1FieldLayout.html">FieldLayout</a>&lt; Dim &gt; &amp;&#160;</td>
+          <td class="paramname"><em>layout</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>nghost</em> = <code>0</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>useGhostMasks</em> = <code>false</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Registers a mesh channel with multiple field arrays. </p>
+<p >One Conduit channel is created per mesh; call addArray() on the returned handle to attach fields.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Dim</td><td><a class="el" href="classippl_1_1Mesh.html">Mesh</a> dimension (1, 2, or 3). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td><a class="el" href="classippl_1_1Channel.html" title="Abstract base for a visualization export channel.">Channel</a> name (e.g. "bunch_mesh"). </td></tr>
+    <tr><td class="paramname">mesh</td><td>The IPPL mesh (must outlive the adaptor). </td></tr>
+    <tr><td class="paramname">layout</td><td>The field layout (must outlive the adaptor). </td></tr>
+    <tr><td class="paramname">nghost</td><td>Number of ghost layers (from the first field). </td></tr>
+    <tr><td class="paramname">useGhostMasks</td><td>Whether to publish ghost cells with vtkGhostType. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Handle for chaining addArray() calls. </dd></dl>
+
+</div>
+</div>
+<a id="a7148aae3c662d74c700961ae8a86c100" name="a7148aae3c662d74c700961ae8a86c100"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7148aae3c662d74c700961ae8a86c100">&#9670;&#160;</a></span>addParticleChannel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; <br />
+requires std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;</div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classippl_1_1ParticleChannelHandle.html">ParticleChannelHandle</a> ippl::CatalystAdaptor::addParticleChannel </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>name</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const T &amp;&#160;</td>
+          <td class="paramname"><em>pc</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Registers a particle channel (one per particle container). </p>
+<p >Supports multi-bunch: call once per container. Each channel is independent with its own multimesh and optional transform.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>Particle container type (deriving from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td><a class="el" href="classippl_1_1Channel.html" title="Abstract base for a visualization export channel.">Channel</a> name (e.g. "BEAM1", "BEAM2"). </td></tr>
+    <tr><td class="paramname">pc</td><td>The particle container (must outlive the adaptor). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Handle for chaining setTransform() calls. </dd></dl>
+
+</div>
+</div>
 <a id="a5ba446941d9b80a248e09cf880f89710" name="a5ba446941d9b80a248e09cf880f89710"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5ba446941d9b80a248e09cf880f89710">&#9670;&#160;</a></span>catalystOutputDirectory()</h2>
 
@@ -517,229 +676,13 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Executes Catalyst for a given timestep using the runtime registry. </p>
-<p >Populates forward steerable values and fetches back updated ones.</p>
+<p>Executes Catalyst for a given timestep. </p>
+<p >Iterates all registered channels, copies dynamic data into staging buffers, and calls catalyst_execute().</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cycle</td><td>The current simulation cycle or timestep index. </td></tr>
     <tr><td class="paramname">time</td><td>The current simulation time. </td></tr>
-    <tr><td class="paramname">rank</td><td>The MPI rank of the executing process (defaults to <a class="el" href="namespaceippl.html#abfab7f67f977ee069d97c58cef8bd486">ippl::Comm</a>-&gt;rank()). </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="ad5d2c7ae86c787acd499f5c0a642e34d" name="ad5d2c7ae86c787acd499f5c0a642e34d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad5d2c7ae86c787acd499f5c0a642e34d">&#9670;&#160;</a></span>ExecVizChannel() <span class="overload">[1/4]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T , unsigned Dim, class... ViewArgs&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::ExecVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classippl_1_1Field.html">Field</a>&lt; T, Dim, ViewArgs... &gt; &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Executes a scalar/vector field entry, populating the Conduit <code>node_m</code> instance and updating the view registry. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td><a class="el" href="classippl_1_1Field.html">Field</a> value type. </td></tr>
-    <tr><td class="paramname">Dim</td><td><a class="el" href="classippl_1_1Field.html">Field</a> dimension. </td></tr>
-    <tr><td class="paramname">ViewArgs</td><td>Additional template arguments for the field. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>The scalar/vector field to execute. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the field/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="ad600cc8bddc2235cc0604eee8042769d" name="ad600cc8bddc2235cc0604eee8042769d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad600cc8bddc2235cc0604eee8042769d">&#9670;&#160;</a></span>ExecVizChannel() <span class="overload">[2/4]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T &gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::ExecVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; T &gt; &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Dispatcher for ExecVizChannel: unwraps shared_ptr and dispatches to the appropriate overload. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>Entry type. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>Shared pointer to the entry. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the entry/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="a90663cfe61dfc794d4cd5aa8b72b09e9" name="a90663cfe61dfc794d4cd5aa8b72b09e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90663cfe61dfc794d4cd5aa8b72b09e9">&#9670;&#160;</a></span>ExecVizChannel() <span class="overload">[3/4]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T &gt; <br />
-requires (std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;)</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::ExecVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const T &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Executes a particle container entry (derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>), populating the Conduit <code>node_m</code> instance and updating the view registry. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>Particle container type (must derive from <a class="el" href="classippl_1_1ParticleBaseBase.html">ippl::ParticleBaseBase</a>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>The particle container to execute. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the container/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="a5a29cc94e2c70e1d578216300ee9b86a" name="a5a29cc94e2c70e1d578216300ee9b86a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5a29cc94e2c70e1d578216300ee9b86a">&#9670;&#160;</a></span>ExecVizChannel() <span class="overload">[4/4]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T &gt; <br />
-requires (!std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;)</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::ExecVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">T &amp;&amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Fallback for ExecVizChannel: handles types not derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>Entry type. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">label</td><td>The label for the entry/channel. </td></tr>
-    <tr><td class="paramname">entry</td><td>The entry to execute (not a particle container). </td></tr>
+    <tr><td class="paramname">rank</td><td>The MPI rank of the executing process. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1280,8 +1223,34 @@ requires (!std::is_enum_v&lt;std::decay_t&lt;T&gt;&gt;)</div>
 
 </div>
 </div>
-<a id="ab3ca09646068ab592eea6c57ae2287cf" name="ab3ca09646068ab592eea6c57ae2287cf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab3ca09646068ab592eea6c57ae2287cf">&#9670;&#160;</a></span>Initialize()</h2>
+<a id="a07872014b7f4fb05d5879f673ebb237b" name="a07872014b7f4fb05d5879f673ebb237b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07872014b7f4fb05d5879f673ebb237b">&#9670;&#160;</a></span>getParticleAttributeSelection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a> &amp; ippl::CatalystAdaptor::getParticleAttributeSelection </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>label</em></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a82c657533c424fec1569ba94fa6232d7" name="a82c657533c424fec1569ba94fa6232d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82c657533c424fec1569ba94fa6232d7">&#9670;&#160;</a></span>Initialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1290,27 +1259,17 @@ requires (!std::is_enum_v&lt;std::decay_t&lt;T&gt;&gt;)</div>
           <td class="memname">void ippl::CatalystAdaptor::Initialize </td>
           <td>(</td>
           <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">VisRegistryRuntime</a> &gt; &amp;&#160;</td>
-          <td class="paramname"><em>visReg</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramname"><em>steerReg</em> = <code>nullptr</code></td><td>)</td>
           <td></td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="classippl_1_1VisRegistryRuntime.html">VisRegistryRuntime</a> &gt; &amp;&#160;</td>
-          <td class="paramname"><em>steerReg</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Initializes Catalyst using runtime registries (visualization and steering). </p>
+<p>Initializes Catalyst using the new channel-based API. </p>
+<p >Visualization channels (registered via addMeshChannel/addParticleChannel) are initialized here. The steering registry is optional.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">visReg</td><td>Shared pointer to the visualization runtime registry. </td></tr>
-    <tr><td class="paramname">steerReg</td><td>Shared pointer to the steering runtime registry. </td></tr>
+    <tr><td class="paramname">steerReg</td><td>Shared pointer to the steering runtime registry (may be null). </td></tr>
   </table>
   </dd>
 </dl>
@@ -1597,278 +1556,6 @@ requires (!std::is_enum_v&lt;std::decay_t&lt;T&gt;&gt;)</div>
 
 </div>
 </div>
-<a id="aba05a7f9b2e35e8c24dc9e94b1fd74ec" name="aba05a7f9b2e35e8c24dc9e94b1fd74ec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aba05a7f9b2e35e8c24dc9e94b1fd74ec">&#9670;&#160;</a></span>InitVizChannel() <span class="overload">[1/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T , unsigned Dim, class... ViewArgs&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::InitVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classippl_1_1Field.html">Field</a>&lt; T, Dim, ViewArgs... &gt; &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Initializes a Conduit <code>node_m</code> instance entry for a scalar field. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td><a class="el" href="classippl_1_1Field.html">Field</a> value type. </td></tr>
-    <tr><td class="paramname">Dim</td><td><a class="el" href="classippl_1_1Field.html">Field</a> dimension. </td></tr>
-    <tr><td class="paramname">ViewArgs</td><td>Additional template arguments for the field. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>The scalar field to initialize. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the field/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="a9e2e2940ffe39be52c4e6bfbfa61e554" name="a9e2e2940ffe39be52c4e6bfbfa61e554"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e2e2940ffe39be52c4e6bfbfa61e554">&#9670;&#160;</a></span>InitVizChannel() <span class="overload">[2/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T , unsigned Dim, unsigned Dim_v, class... ViewArgs&gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::InitVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classippl_1_1Field.html">Field</a>&lt; <a class="el" href="classippl_1_1Vector.html">Vector</a>&lt; T, Dim_v &gt;, Dim, ViewArgs... &gt; &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Initializes a Conduit <code>node_m</code> instance entry for a vector field. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td><a class="el" href="classippl_1_1Vector.html">Vector</a> value type. </td></tr>
-    <tr><td class="paramname">Dim</td><td><a class="el" href="classippl_1_1Field.html">Field</a> dimension. </td></tr>
-    <tr><td class="paramname">Dim_v</td><td><a class="el" href="classippl_1_1Vector.html">Vector</a> dimension. </td></tr>
-    <tr><td class="paramname">ViewArgs</td><td>Additional template arguments for the field. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>The vector field to initialize. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the field/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="a05f545ab3be313cb05123970c31096f3" name="a05f545ab3be313cb05123970c31096f3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a05f545ab3be313cb05123970c31096f3">&#9670;&#160;</a></span>InitVizChannel() <span class="overload">[3/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T &gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::InitVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; T &gt; &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Dispatcher for InitVizChannel: unwraps shared_ptr and dispatches to the appropriate overload. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>Entry type. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>Shared pointer to the entry. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the entry/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="a2ff9078cb8271200d4abfddb05577b8c" name="a2ff9078cb8271200d4abfddb05577b8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2ff9078cb8271200d4abfddb05577b8c">&#9670;&#160;</a></span>InitVizChannel() <span class="overload">[4/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T &gt; <br />
-requires std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::InitVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const T &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Initializes a Conduit <code>node_m</code> instance entry for a particle container derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>Particle container type (must derive from <a class="el" href="classippl_1_1ParticleBaseBase.html">ippl::ParticleBaseBase</a>). </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>The particle container to initialize. </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the container/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a id="ab6a4e089988a3f7c0050e356935b0c64" name="ab6a4e089988a3f7c0050e356935b0c64"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab6a4e089988a3f7c0050e356935b0c64">&#9670;&#160;</a></span>InitVizChannel() <span class="overload">[5/5]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename T &gt; <br />
-requires (!std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>&gt;)</div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void ippl::CatalystAdaptor::InitVizChannel </td>
-          <td>(</td>
-          <td class="paramtype">const T &amp;&#160;</td>
-          <td class="paramname"><em>entry</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string&#160;</td>
-          <td class="paramname"><em>label</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Fallback for InitVizChannel: handles types not derived from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a> and not having specific overloads. Should never be called since these types are already filtered out inside a Visitor struct with AllowedVisType_v. </p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">T</td><td>Entry type. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">entry</td><td>The entry to initialize (not a particle container). </td></tr>
-    <tr><td class="paramname">label</td><td>The label for the entry/channel. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <a id="a7ef8a7268ef2300b4f9d5c96251f6850" name="a7ef8a7268ef2300b4f9d5c96251f6850"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7ef8a7268ef2300b4f9d5c96251f6850">&#9670;&#160;</a></span>normalizeExperimentName()</h2>
 
@@ -1892,6 +1579,33 @@ requires (!std::derived_from&lt;std::decay_t&lt;T&gt;, <a class="el" href="class
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a979d0f670fea28cc90d5d7459e56cbe7" name="a979d0f670fea28cc90d5d7459e56cbe7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a979d0f670fea28cc90d5d7459e56cbe7">&#9670;&#160;</a></span>refresh()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::CatalystAdaptor::refresh </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>label</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Forces a refresh of a specific array (replaces rememberNow). </p>
+<p >For Manual-policy arrays, copies device-&gt;host immediately. For Always/Static arrays, this is a no-op (Always copies on next Execute anyway; Static never copies).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>The array label to refresh. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1979,6 +1693,9 @@ template&lt;typename T , typename... Args&gt; </div>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">void ippl::CatalystAdaptor::rememberNow </td>
@@ -1988,15 +1705,14 @@ template&lt;typename T , typename... Args&gt; </div>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p>Explicitly forces a host copy for a specifically labelled channel right now. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">label</td><td>The label specifying which field or particle to remember currently. </td></tr>
-  </table>
-  </dd>
-</dl>
+<p>Deprecated. Use refresh(label) instead. </p>
 
 </div>
 </div>
@@ -2049,6 +1765,69 @@ template&lt;typename T , typename... Args&gt; </div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="acdcea9b9cdbbcc8599e0b4239a56965c" name="acdcea9b9cdbbcc8599e0b4239a56965c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdcea9b9cdbbcc8599e0b4239a56965c">&#9670;&#160;</a></span>setParticleAttributeSelection()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::CatalystAdaptor::setParticleAttributeSelection </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>label</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a>&#160;</td>
+          <td class="paramname"><em>selection</em> = <code><a class="el" href="classippl_1_1ParticleAttributeSelection.html#af7c8fae21fa343bea609a90b2531df7b">ParticleAttributeSelection::all</a>()</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Configure before <a class="el" href="classippl_1_1CatalystAdaptor.html#a82c657533c424fec1569ba94fa6232d7" title="Initializes Catalyst using the new channel-based API.">Initialize()</a>. Unconfigured particle channels use all(). </p>
+
+</div>
+</div>
+<a id="ab8815f8f36f15c9b9a68331969258b4a" name="ab8815f8f36f15c9b9a68331969258b4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab8815f8f36f15c9b9a68331969258b4a">&#9670;&#160;</a></span>validateParticleAttributeSelections()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ippl::CatalystAdaptor::validateParticleAttributeSelections </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -2235,8 +2014,8 @@ template&lt;typename T , typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a24024cab9029333f77364d09063da10c" name="a24024cab9029333f77364d09063da10c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a24024cab9029333f77364d09063da10c">&#9670;&#160;</a></span>enumChoices_m</h2>
+<a id="a70f20982a0c7432698bdcee98685d573" name="a70f20982a0c7432698bdcee98685d573"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70f20982a0c7432698bdcee98685d573">&#9670;&#160;</a></span>channels_m</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2245,7 +2024,7 @@ template&lt;typename T , typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::unordered_map&lt;std::string, std::vector&lt;std::pair&lt;std::string,int&gt; &gt; &gt; ippl::CatalystAdaptor::enumChoices_m</td>
+          <td class="memname">std::vector&lt;std::shared_ptr&lt;<a class="el" href="classippl_1_1Channel.html">Channel</a>&gt; &gt; ippl::CatalystAdaptor::channels_m</td>
         </tr>
       </table>
   </td>
@@ -2257,8 +2036,8 @@ template&lt;typename T , typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a59f2701e429f058bd9b878a28dd11b1e" name="a59f2701e429f058bd9b878a28dd11b1e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a59f2701e429f058bd9b878a28dd11b1e">&#9670;&#160;</a></span>enumChoicesByType_m</h2>
+<a id="a047a5d7552afd722c758b9b4559527dd" name="a047a5d7552afd722c758b9b4559527dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a047a5d7552afd722c758b9b4559527dd">&#9670;&#160;</a></span>channelsBuilt_m</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2267,7 +2046,51 @@ template&lt;typename T , typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::unordered_map&lt;std::type_index, std::vector&lt;std::pair&lt;std::string,int&gt; &gt; &gt; ippl::CatalystAdaptor::enumChoicesByType_m</td>
+          <td class="memname">bool ippl::CatalystAdaptor::channelsBuilt_m = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a44326e65419efecd78a22df4af326f14" name="a44326e65419efecd78a22df4af326f14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44326e65419efecd78a22df4af326f14">&#9670;&#160;</a></span>enumChoices_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt;std::string, std::vector&lt;std::pair&lt;std::string, int&gt; &gt; &gt; ippl::CatalystAdaptor::enumChoices_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8f6ee51e6b6ad80ff702bcc968783f33" name="a8f6ee51e6b6ad80ff702bcc968783f33"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f6ee51e6b6ad80ff702bcc968783f33">&#9670;&#160;</a></span>enumChoicesByType_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt;std::type_index, std::vector&lt;std::pair&lt;std::string, int&gt; &gt; &gt; ippl::CatalystAdaptor::enumChoicesByType_m</td>
         </tr>
       </table>
   </td>
@@ -2301,8 +2124,8 @@ template&lt;typename T , typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a7a0368dd5960abfbf0fbe3dfec0eb364" name="a7a0368dd5960abfbf0fbe3dfec0eb364"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a0368dd5960abfbf0fbe3dfec0eb364">&#9670;&#160;</a></span>forceHostCopy_m</h2>
+<a id="a5828ef04cc7a01315fb6aaa8835dcfdf" name="a5828ef04cc7a01315fb6aaa8835dcfdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5828ef04cc7a01315fb6aaa8835dcfdf">&#9670;&#160;</a></span>initialized_m</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2311,29 +2134,7 @@ template&lt;typename T , typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::unordered_map&lt;std::string, bool&gt; ippl::CatalystAdaptor::forceHostCopy_m</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a9bca7b0b4359858b1fe0016145eff204" name="a9bca7b0b4359858b1fe0016145eff204"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9bca7b0b4359858b1fe0016145eff204">&#9670;&#160;</a></span>ghostMaskCache_m</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::unordered_map&lt;<a class="el" href="namespaceippl.html#a2c16b66b0ce0ac63ce49877173556237">GhostKey_t</a>, <a class="el" href="namespaceippl.html#a0a773b5c9b1922cd5f5b471d4c8e9212">HostMaskView1D_t</a>, <a class="el" href="structippl_1_1GhostKeyHash.html">GhostKeyHash</a>&gt; ippl::CatalystAdaptor::ghostMaskCache_m</td>
+          <td class="memname">bool ippl::CatalystAdaptor::initialized_m = false</td>
         </tr>
       </table>
   </td>
@@ -2433,8 +2234,8 @@ template&lt;typename T , typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a3c2bfa14646724c0b1e742f2e7bae6a3" name="a3c2bfa14646724c0b1e742f2e7bae6a3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c2bfa14646724c0b1e742f2e7bae6a3">&#9670;&#160;</a></span>pngExtracts_m</h2>
+<a id="acef9b21e7173e4490729aff7fc42076a" name="acef9b21e7173e4490729aff7fc42076a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acef9b21e7173e4490729aff7fc42076a">&#9670;&#160;</a></span>particleAttributeSelections_m</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2443,7 +2244,29 @@ template&lt;typename T , typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const bool ippl::CatalystAdaptor::pngExtracts_m</td>
+          <td class="memname">std::map&lt;std::string, <a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a>&gt; ippl::CatalystAdaptor::particleAttributeSelections_m</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afb7daaa22cc5af60696997a2dc85d913" name="afb7daaa22cc5af60696997a2dc85d913"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb7daaa22cc5af60696997a2dc85d913">&#9670;&#160;</a></span>particleAttributeSources_m</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::map&lt;std::string, std::function&lt;std::vector&lt;std::string&gt;()&gt; &gt; ippl::CatalystAdaptor::particleAttributeSources_m</td>
         </tr>
       </table>
   </td>
@@ -2642,50 +2465,6 @@ template&lt;typename T , typename... Args&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">const bool ippl::CatalystAdaptor::visEnabled_m</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac580341e0ec67cb78d0dd1e2459e6b26" name="ac580341e0ec67cb78d0dd1e2459e6b26"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac580341e0ec67cb78d0dd1e2459e6b26">&#9670;&#160;</a></span>visRegistry_m</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::shared_ptr&lt;<a class="el" href="classippl_1_1VisRegistryRuntime.html">ippl::VisRegistryRuntime</a>&gt; ippl::CatalystAdaptor::visRegistry_m</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a1a50573fb57c324e00a8f7d20adc7f0e" name="a1a50573fb57c324e00a8f7d20adc7f0e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a50573fb57c324e00a8f7d20adc7f0e">&#9670;&#160;</a></span>vtkExtracts_m</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const bool ippl::CatalystAdaptor::vtkExtracts_m</td>
         </tr>
       </table>
   </td>

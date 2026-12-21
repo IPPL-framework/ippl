@@ -1,0 +1,3 @@
+<map id="ippl::MeshChannelHandle" name="ippl::MeshChannelHandle">
+<area shape="rect" id="node1" title="Lightweight handle returned by addMeshChannel(). Allows chaining addArray() calls." alt="" coords="5,5,177,133"/>
+</map>

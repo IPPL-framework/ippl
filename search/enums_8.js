@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['outputtype_0',['OutputType',['../classippl_1_1Poisson.html#a46f42979d7cf8518784fd655229ef1ee',1,'ippl::Poisson']]]
+  ['mode_0',['Mode',['../classippl_1_1ParticleAttributeSelection.html#a26efc9100b789f4d104c0a72bd1584ad',1,'ippl::ParticleAttributeSelection']]]
 ];

@@ -154,6 +154,9 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1CG_3_01OperatorRet_00_01LowerRet_00_01UpperRet_00_01UpperLowerRet_00_01InverseDiagR1aeb04630d191cc1c271d88db5e47b23.html">CG&lt; OperatorRet, LowerRet, UpperRet, UpperLowerRet, InverseDiagRet, FEMVector&lt; T &gt;, FEMVector&lt; T &gt; &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1Channel.html">Channel</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Abstract base for a visualization export channel.  <a href="classippl_1_1Channel.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ConstantFace.html">ConstantFace</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1Cos1Transform.html">Cos1Transform</a></td></tr>
@@ -245,9 +248,6 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1GaussLobattoQuadrature.html">GaussLobattoQuadrature</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gauss-Lobatto-Legendre quadrature on a reference element.  <a href="classippl_1_1GaussLobattoQuadrature.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1GhostKeyHash.html">GhostKeyHash</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hash functor for GhostKey_t used in unordered caches.  <a href="structippl_1_1GhostKeyHash.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1GridPathSegmenter.html">GridPathSegmenter</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1gs__preconditioner.html">gs_preconditioner</a></td></tr>
@@ -312,6 +312,15 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1Mesh.html">Mesh</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1MeshChannelHandle.html">MeshChannelHandle</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lightweight handle returned by addMeshChannel(). Allows chaining <a class="el" href="classippl_1_1MeshChannelHandle.html#a14dba38476dae87462cf0c1f851b024c">addArray()</a> calls.  <a href="classippl_1_1MeshChannelHandle.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1MeshChannelT.html">MeshChannelT</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A visualization channel that publishes one mesh with multiple field arrays.  <a href="classippl_1_1MeshChannelT.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1MeshFieldArrayBase.html">MeshFieldArrayBase</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Base class for a field array attached to a MeshChannel.  <a href="classippl_1_1MeshFieldArrayBase.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1MidpointQuadrature.html">MidpointQuadrature</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This is a class representing the midpoint quadrature rule.  <a href="classippl_1_1MidpointQuadrature.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -344,9 +353,17 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleAttrib.html">ParticleAttrib</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleAttributeSelection.html">ParticleAttributeSelection</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBase.html">ParticleBase</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleChannel.html">ParticleChannel</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A visualization channel that publishes a particle container as a Conduit multimesh with optional bunch-frame transform.  <a href="classippl_1_1ParticleChannel.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleChannelHandle.html">ParticleChannelHandle</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lightweight handle returned by addParticleChannel().  <a href="classippl_1_1ParticleChannelHandle.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ParticleInteractionBase.html">ParticleInteractionBase</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -432,6 +449,8 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1TileSizeTuner.html">TileSizeTuner</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1TransformData.html">TransformData</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1TruncatedGreenParticleInteraction.html">TruncatedGreenParticleInteraction</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structippl_1_1Tuple.html">Tuple</a></td></tr>
@@ -457,7 +476,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A dynamic registry for storing and retrieving named objects using type erasure.  <a href="classippl_1_1ViewRegistry.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1VisRegistryRuntime.html">VisRegistryRuntime</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-templated heterogeneous registry for visualization &amp; steering.  <a href="classippl_1_1VisRegistryRuntime.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-templated heterogeneous registry for steering parameters.  <a href="classippl_1_1VisRegistryRuntime.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classippl_1_1ZeroFace.html">ZeroFace</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -476,12 +495,6 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a7454992a1440270f026098baa40bb548"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl.html#a7454992a1440270f026098baa40bb548">Element3D</a> = <a class="el" href="classippl_1_1Element.html">Element</a>&lt; T, 3, NumVertices &gt;</td></tr>
 <tr class="memdesc:a7454992a1440270f026098baa40bb548"><td class="mdescLeft">&#160;</td><td class="mdescRight">Base class for all 3D elements.  <a href="namespaceippl.html#a7454992a1440270f026098baa40bb548">More...</a><br /></td></tr>
 <tr class="separator:a7454992a1440270f026098baa40bb548"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0a773b5c9b1922cd5f5b471d4c8e9212"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl.html#a0a773b5c9b1922cd5f5b471d4c8e9212">HostMaskView1D_t</a> = Kokkos::View&lt; unsigned char *, Kokkos::LayoutLeft, Kokkos::HostSpace &gt;</td></tr>
-<tr class="memdesc:a0a773b5c9b1922cd5f5b471d4c8e9212"><td class="mdescLeft">&#160;</td><td class="mdescRight">Host-side 1D mask view (0/1) used for ghost/halo flags.  <a href="namespaceippl.html#a0a773b5c9b1922cd5f5b471d4c8e9212">More...</a><br /></td></tr>
-<tr class="separator:a0a773b5c9b1922cd5f5b471d4c8e9212"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2c16b66b0ce0ac63ce49877173556237"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl.html#a2c16b66b0ce0ac63ce49877173556237">GhostKey_t</a> = std::tuple&lt; const void *, const void *, size_t &gt;</td></tr>
-<tr class="memdesc:a2c16b66b0ce0ac63ce49877173556237"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cache key for ghosted data.  <a href="namespaceippl.html#a2c16b66b0ce0ac63ce49877173556237">More...</a><br /></td></tr>
-<tr class="separator:a2c16b66b0ce0ac63ce49877173556237"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa49cb14e4708f04be50c78972ef8893c"><td class="memTemplParams" colspan="2">template&lt;typename ParticleLikeT &gt; </td></tr>
 <tr class="memitem:aa49cb14e4708f04be50c78972ef8893c"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl.html#aa49cb14e4708f04be50c78972ef8893c">particle_value_t</a> = typename <a class="el" href="structippl_1_1ParticleTraits.html">ParticleTraits</a>&lt; std::decay_t&lt; ParticleLikeT &gt; &gt;<a class="el" href="AutoTune_8cpp.html#aeecb440b1be5cf5c7d0164a566f2d704">::value_type</a></td></tr>
 <tr class="separator:aa49cb14e4708f04be50c78972ef8893c"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -533,6 +546,15 @@ Enumerations</h2></td></tr>
 , <a class="el" href="namespaceippl.html#a7e30277fc3356d1099abe0c22276eceaa402ccf01e04af0af2cd98e72d6f483fd">Alltoall</a>
  }</td></tr>
 <tr class="separator:a7e30277fc3356d1099abe0c22276ecea"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0a69819fafbd3955517ae9ee1c2ffcf7"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl.html#a0a69819fafbd3955517ae9ee1c2ffcf7">UpdatePolicy</a> { <a class="el" href="namespaceippl.html#a0a69819fafbd3955517ae9ee1c2ffcf7a68eec46437c384d8dad18d5464ebc35c">Always</a>
+, <a class="el" href="namespaceippl.html#a0a69819fafbd3955517ae9ee1c2ffcf7a84a8921b25f505d0d2077aeb5db4bc16">Static</a>
+, <a class="el" href="namespaceippl.html#a0a69819fafbd3955517ae9ee1c2ffcf7ae1ba155a9f2e8c3be94020eef32a0301">Manual</a>
+ }</td></tr>
+<tr class="separator:a0a69819fafbd3955517ae9ee1c2ffcf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a19d545fcb4c79a383e9d17d3f821b264"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264">GeometryPolicy</a> { <a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264a971fd8cc345d8bd9f92e9f7d88fdf20c">Dynamic</a>
+, <a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264a84a8921b25f505d0d2077aeb5db4bc16">Static</a>
+ }</td></tr>
+<tr class="separator:a19d545fcb4c79a383e9d17d3f821b264"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -851,7 +873,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a1c23081ab92decaede63ec51e273ff96"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; <a class="el" href="classInform.html">Inform</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceippl.html#a1c23081ab92decaede63ec51e273ff96">Error</a> = 0</td></tr>
 <tr class="separator:a1c23081ab92decaede63ec51e273ff96"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad146fb59b02c1d81280b66e2243c73fb"><td class="memTemplParams" colspan="2">template&lt;class T &gt; </td></tr>
-<tr class="memitem:ad146fb59b02c1d81280b66e2243c73fb"><td class="memTemplItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl.html#ad146fb59b02c1d81280b66e2243c73fb">is_particle_v</a> = std::is_base_of&lt;<a class="el" href="classippl_1_1ParticleBaseBase.html">ippl::ParticleBaseBase</a>, typename std::decay&lt;T&gt;::type&gt;::value</td></tr>
+<tr class="memitem:ad146fb59b02c1d81280b66e2243c73fb"><td class="memTemplItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl.html#ad146fb59b02c1d81280b66e2243c73fb">is_particle_v</a></td></tr>
 <tr class="separator:ad146fb59b02c1d81280b66e2243c73fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:add9e62dee39cc3f43794d8357fdeff58"><td class="memTemplParams" colspan="2">template&lt;class T &gt; </td></tr>
 <tr class="memitem:add9e62dee39cc3f43794d8357fdeff58"><td class="memTemplItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceippl.html#add9e62dee39cc3f43794d8357fdeff58">is_field_v</a> = <a class="el" href="structippl_1_1is__field.html">is_field</a>&lt;std::decay_t&lt;T&gt;&gt;::value</td></tr>
@@ -960,43 +982,6 @@ template&lt;typename T , unsigned NumVertices&gt; </div>
   </table>
   </dd>
 </dl>
-
-</div>
-</div>
-<a id="a2c16b66b0ce0ac63ce49877173556237" name="a2c16b66b0ce0ac63ce49877173556237"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2c16b66b0ce0ac63ce49877173556237">&#9670;&#160;</a></span>GhostKey_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="namespaceippl.html#a2c16b66b0ce0ac63ce49877173556237">ippl::GhostKey_t</a> = typedef std::tuple&lt;const void*, const void*, size_t&gt;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Cache key for ghosted data. </p>
-<p ><a class="el" href="structippl_1_1Tuple.html" title="Generic tuple class with various operations.">Tuple</a> components:</p><ul>
-<li>pointer identifying the mesh/topology</li>
-<li>pointer identifying the owning view/container</li>
-<li>size/extent of the ghost region </li>
-</ul>
-
-</div>
-</div>
-<a id="a0a773b5c9b1922cd5f5b471d4c8e9212" name="a0a773b5c9b1922cd5f5b471d4c8e9212"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a773b5c9b1922cd5f5b471d4c8e9212">&#9670;&#160;</a></span>HostMaskView1D_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="namespaceippl.html#a0a773b5c9b1922cd5f5b471d4c8e9212">ippl::HostMaskView1D_t</a> = typedef Kokkos::View&lt;unsigned char*, Kokkos::LayoutLeft, Kokkos::HostSpace&gt;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Host-side 1D mask view (0/1) used for ghost/halo flags. </p>
 
 </div>
 </div>
@@ -1164,6 +1149,34 @@ template&lt;std::size_t Idx, typename... Ts&gt; </div>
 
 </div>
 </div>
+<a id="a19d545fcb4c79a383e9d17d3f821b264" name="a19d545fcb4c79a383e9d17d3f821b264"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19d545fcb4c79a383e9d17d3f821b264">&#9670;&#160;</a></span>GeometryPolicy</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="namespaceippl.html#a19d545fcb4c79a383e9d17d3f821b264">ippl::GeometryPolicy</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a19d545fcb4c79a383e9d17d3f821b264a971fd8cc345d8bd9f92e9f7d88fdf20c" name="a19d545fcb4c79a383e9d17d3f821b264a971fd8cc345d8bd9f92e9f7d88fdf20c"></a>Dynamic&#160;</td><td class="fielddoc"><p >Re-read mesh origin/spacing every Execute (default; bunch may have moved) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a19d545fcb4c79a383e9d17d3f821b264a84a8921b25f505d0d2077aeb5db4bc16" name="a19d545fcb4c79a383e9d17d3f821b264a84a8921b25f505d0d2077aeb5db4bc16"></a>Static&#160;</td><td class="fielddoc"><p ><a class="el" href="classippl_1_1Mesh.html">Mesh</a> origin/spacing set once at init, never re-read. Zero per-step geometry cost. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a12b1fb701e417c82f2d2249c31e30b02" name="a12b1fb701e417c82f2d2249c31e30b02"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a12b1fb701e417c82f2d2249c31e30b02">&#9670;&#160;</a></span>TransformDirection</h2>
 
@@ -1180,6 +1193,36 @@ template&lt;std::size_t Idx, typename... Ts&gt; </div>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a12b1fb701e417c82f2d2249c31e30b02a94a1c1d486fcecd6f86646b8ace721eb" name="a12b1fb701e417c82f2d2249c31e30b02a94a1c1d486fcecd6f86646b8ace721eb"></a>FORWARD&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a12b1fb701e417c82f2d2249c31e30b02ab4d57d0e5e5de2de6a68b7d324356e62" name="a12b1fb701e417c82f2d2249c31e30b02ab4d57d0e5e5de2de6a68b7d324356e62"></a>BACKWARD&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a id="a0a69819fafbd3955517ae9ee1c2ffcf7" name="a0a69819fafbd3955517ae9ee1c2ffcf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a69819fafbd3955517ae9ee1c2ffcf7">&#9670;&#160;</a></span>UpdatePolicy</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="namespaceippl.html#a0a69819fafbd3955517ae9ee1c2ffcf7">ippl::UpdatePolicy</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0a69819fafbd3955517ae9ee1c2ffcf7a68eec46437c384d8dad18d5464ebc35c" name="a0a69819fafbd3955517ae9ee1c2ffcf7a68eec46437c384d8dad18d5464ebc35c"></a>Always&#160;</td><td class="fielddoc"><p >Copy device-&gt;host every Execute (default for dynamic data) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0a69819fafbd3955517ae9ee1c2ffcf7a84a8921b25f505d0d2077aeb5db4bc16" name="a0a69819fafbd3955517ae9ee1c2ffcf7a84a8921b25f505d0d2077aeb5db4bc16"></a>Static&#160;</td><td class="fielddoc"><p >Copy once at registration; never refreshed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0a69819fafbd3955517ae9ee1c2ffcf7ae1ba155a9f2e8c3be94020eef32a0301" name="a0a69819fafbd3955517ae9ee1c2ffcf7ae1ba155a9f2e8c3be94020eef32a0301"></a>Manual&#160;</td><td class="fielddoc"><p >Copy only when refresh(label) is called. </p>
+</td></tr>
 </table>
 
 </div>
@@ -4846,9 +4889,8 @@ template&lt;class T &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">=      AllowedVisType_v&lt;T&gt; </div>
-<div class="line">                                                || AllowedSteerType_v&lt;T&gt; </div>
-<div class="line">                                                || is_std_vector_any&lt;std::decay_t&lt;T&gt;&gt;::value</div>
+<b>Initial value:</b><div class="fragment"><div class="line">=</div>
+<div class="line">        AllowedVisType_v&lt;T&gt; || AllowedSteerType_v&lt;T&gt; || is_std_vector_any&lt;std::decay_t&lt;T&gt;&gt;::value</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -4874,7 +4916,7 @@ template&lt;class T &gt; </div>
 </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
-<div class="line">    AllowedRegistryType_v&lt;T&gt; || is_allowed_shared_ptr&lt;std::decay_t&lt;T&gt;&gt;::value</div>
+<div class="line">        AllowedRegistryType_v&lt;T&gt; || is_allowed_shared_ptr&lt;std::decay_t&lt;T&gt;&gt;::value</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -4900,12 +4942,10 @@ template&lt;class T &gt; </div>
 </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
-<div class="line">    std::is_arithmetic_v&lt;std::decay_t&lt;T&gt;&gt;</div>
-<div class="line">    || std::is_enum_v&lt;std::decay_t&lt;T&gt;&gt;</div>
-<div class="line">    || std::is_same_v&lt;std::decay_t&lt;T&gt;, Button&gt;</div>
-<div class="line">    || is_ippl_vector_v&lt;T&gt; </div>
-<div class="line">    || is_std_vector_of_allowed_scalar&lt;std::decay_t&lt;T&gt;&gt;::value</div>
-<div class="line">    || is_std_vector_of_ippl_vector&lt;std::decay_t&lt;T&gt;&gt;::value</div>
+<div class="line">        std::is_arithmetic_v&lt;std::decay_t&lt;T&gt;&gt; || std::is_enum_v&lt;std::decay_t&lt;T&gt;&gt;</div>
+<div class="line">        || std::is_same_v&lt;std::decay_t&lt;T&gt;, Button&gt; || is_ippl_vector_v&lt;T&gt;  </div>
+<div class="line">        || is_std_vector_of_allowed_scalar&lt;std::decay_t&lt;T&gt;&gt;::value</div>
+<div class="line">        || is_std_vector_of_ippl_vector&lt;std::decay_t&lt;T&gt;&gt;::value</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -5129,7 +5169,7 @@ template&lt;class T &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">constexpr bool ippl::is_particle_v = std::is_base_of&lt;<a class="el" href="classippl_1_1ParticleBaseBase.html">ippl::ParticleBaseBase</a>, typename std::decay&lt;T&gt;::type&gt;::value</td>
+          <td class="memname">constexpr bool ippl::is_particle_v</td>
         </tr>
       </table>
   </td>
@@ -5138,7 +5178,9 @@ template&lt;class T &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-
+<b>Initial value:</b><div class="fragment"><div class="line">=</div>
+<div class="line">        std::is_base_of&lt;ippl::ParticleBaseBase, typename std::decay&lt;T&gt;::type&gt;::value</div>
+</div><!-- fragment -->
 </div>
 </div>
 <a id="a14ee9af1fe3b6bd49e2cf678e8182f1a" name="a14ee9af1fe3b6bd49e2cf678e8182f1a"></a>

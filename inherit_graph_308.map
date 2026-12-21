@@ -1,3 +1,4 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" href="$classippl_1_1Mesh.html" title=" " alt="" coords="5,5,163,31"/>
+<area shape="rect" id="node1" href="$classippl_1_1MeshFieldArrayBase.html" title="Base class for a field array attached to a MeshChannel." alt="" coords="5,13,173,38"/>
+<area shape="rect" id="node2" href="$classippl_1_1detail_1_1MeshFieldArrayImpl.html" title=" " alt="" coords="221,5,396,45"/>
 </map>

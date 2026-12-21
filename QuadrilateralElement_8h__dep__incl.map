@@ -1,52 +1,52 @@
 <map id="QuadrilateralElement.h" name="QuadrilateralElement.h">
-<area shape="rect" id="node1" title=" " alt="" coords="1937,5,2089,31"/>
-<area shape="rect" id="node2" href="$IpplCore_8h.html" title=" " alt="" coords="1973,79,2053,104"/>
-<area shape="rect" id="node3" href="$Ippl_8h.html" title=" " alt="" coords="915,152,968,177"/>
-<area shape="rect" id="node4" href="$AutoTune_8cpp.html" title="Width&#45;2 (CIC) scatter / gather auto&#45;tuner implementation." alt="" coords="1238,592,1341,617"/>
-<area shape="rect" id="node5" href="$BaseManager_8h.html" title=" " alt="" coords="1837,1047,1949,1072"/>
-<area shape="rect" id="node8" href="$Buffers_8cpp.html" title=" " alt="" coords="1549,225,1635,251"/>
-<area shape="rect" id="node9" href="$CG_8h.html" title=" " alt="" coords="528,665,579,691"/>
-<area shape="rect" id="node10" href="$Multigrid_8h.html" title=" " alt="" coords="434,739,515,764"/>
-<area shape="rect" id="node14" href="$datatypes_8h.html" title=" " alt="" coords="749,1047,837,1072"/>
-<area shape="rect" id="node18" href="$CatalystAdaptor_8h.html" title="Declarations and lightweight types for ParaView Catalyst in&#45;situ integration." alt="" coords="282,225,406,251"/>
-<area shape="rect" id="node19" href="$CatalystAdaptor_8hpp.html" title=" " alt="" coords="385,445,524,471"/>
-<area shape="rect" id="node21" href="$VisRegistryRuntime_8h.html" title="Non&#45;templated heterogeneous registry for visualization and steering." alt="" coords="97,445,244,471"/>
-<area shape="rect" id="node24" href="$Environment_8cpp.html" title=" " alt="" coords="606,225,725,251"/>
-<area shape="rect" id="node25" href="$Inform_8cpp.html" title=" " alt="" coords="749,225,832,251"/>
-<area shape="rect" id="node26" href="$Ippl_8cpp.html" title=" " alt="" coords="856,225,923,251"/>
-<area shape="rect" id="node27" href="$IpplInfo_8cpp.html" title=" " alt="" coords="947,225,1037,251"/>
-<area shape="rect" id="node28" href="$IpplTimings_8cpp.html" title=" " alt="" coords="1061,225,1174,251"/>
-<area shape="rect" id="node29" href="$ParticleAttrib_8hpp.html" title=" " alt="" coords="1198,225,1319,251"/>
-<area shape="rect" id="node49" href="$ParticleSpatialLayout_8hpp.html" title=" " alt="" coords="1653,299,1822,324"/>
-<area shape="rect" id="node50" href="$TileSizeCache_8cpp.html" title="CSV parsing and file IO for the singleton tile&#45;size cache." alt="" coords="1395,225,1525,251"/>
-<area shape="rect" id="node6" href="$FieldSolverBase_8h.html" title=" " alt="" coords="1750,1120,1877,1145"/>
-<area shape="rect" id="node7" href="$PicManager_8h.html" title=" " alt="" coords="1864,1193,1965,1219"/>
-<area shape="rect" id="node11" href="$PCG_8h.html" title=" " alt="" coords="494,812,554,837"/>
-<area shape="rect" id="node12" href="$FEMMaxwellDiffusionSolver_8h.html" title=" " alt="" coords="126,885,319,911"/>
-<area shape="rect" id="node13" href="$FEMPoissonSolver_8h.html" title=" " alt="" coords="343,885,486,911"/>
-<area shape="rect" id="node15" href="$PoissonCG_8h.html" title=" " alt="" coords="660,966,759,991"/>
-<area shape="rect" id="node16" href="$PreconditionedFEMPoissonSolver_8h.html" title=" " alt="" coords="453,959,635,999"/>
-<area shape="rect" id="node17" href="$PreconditionerValidation_8h.html" title=" " alt="" coords="562,885,734,911"/>
-<area shape="rect" id="node20" href="$CatalystAdaptorSteering_8hpp.html" title=" " alt="" coords="219,372,405,397"/>
-<area shape="rect" id="node23" href="$CatalystVisitors_8h.html" title="Visitor functors used by CatalystAdaptor for initialization, execution, and steering." alt="" coords="283,299,405,324"/>
-<area shape="rect" id="node22" href="$VisRegistryRuntime_8hpp.html" title=" " alt="" coords="93,519,253,544"/>
-<area shape="rect" id="node30" href="$ParticleAttrib_8h.html" title=" " alt="" coords="1205,299,1312,324"/>
-<area shape="rect" id="node31" href="$Gather_8h.html" title="Public Gather facade dispatching to AtomicGather (sorted/unsorted)." alt="" coords="1155,519,1226,544"/>
-<area shape="rect" id="node32" href="$NativeNUFFT_8h.html" title=" " alt="" coords="1036,592,1151,617"/>
-<area shape="rect" id="node39" href="$OrthogonalRecursiveBisection_8h.html" title=" " alt="" coords="1883,592,2090,617"/>
-<area shape="rect" id="node40" href="$ParticleLayout_8h.html" title=" " alt="" coords="1395,372,1509,397"/>
-<area shape="rect" id="node42" href="$Scatter_8h.html" title="Public Scatter facade dispatching to atomic / tiled / output&#45;tile&#45;parallel backends based on the runt..." alt="" coords="1056,519,1131,544"/>
-<area shape="rect" id="node33" href="$NUFFT_8h.html" title="Non&#45;uniform FFT specialization (NUFFTransform tag)." alt="" coords="1071,665,1147,691"/>
-<area shape="rect" id="node34" href="$Transform_8h.html" title="Aggregate include of all IPPL FFT transform specializations." alt="" coords="1067,739,1157,764"/>
-<area shape="rect" id="node35" href="$FFT_8h.html" title=" " alt="" coords="1059,812,1115,837"/>
-<area shape="rect" id="node36" href="$FFTOpenPoissonSolver_8h.html" title=" " alt="" coords="1124,885,1295,911"/>
-<area shape="rect" id="node37" href="$FFTTruncatedGreenPeriodicPoissonSolver_8h.html" title=" " alt="" coords="993,959,1180,999"/>
-<area shape="rect" id="node38" href="$FFTPeriodicPoissonSolver_8h.html" title=" " alt="" coords="783,966,969,991"/>
-<area shape="rect" id="node41" href="$Binning_8h.html" title="Particle&#45;to&#45;tile binning for tiled scatter / gather." alt="" coords="1104,445,1179,471"/>
-<area shape="rect" id="node43" href="$ParticleBase_8h.html" title=" " alt="" coords="1632,445,1739,471"/>
-<area shape="rect" id="node47" href="$ParticleSpatialLayout_8h.html" title=" " alt="" coords="1885,519,2040,544"/>
-<area shape="rect" id="node48" href="$ParticleSpatialOverlapLayout_8h.html" title=" " alt="" coords="1352,519,1552,544"/>
-<area shape="rect" id="node44" href="$FDTDSolverBase_8h.html" title=" " alt="" coords="1677,519,1811,544"/>
-<area shape="rect" id="node45" href="$NonStandardFDTDSolver_8h.html" title="Defines the NonStandardFDTDSolver class for solving Maxwell&#39;s equations using a non&#45;standard Finite&#45;D..." alt="" coords="1501,592,1680,617"/>
-<area shape="rect" id="node46" href="$StandardFDTDSolver_8h.html" title="Defines the StandardFDTDSolver class for solving Maxwell&#39;s equations using the FDTD method." alt="" coords="1704,592,1859,617"/>
+<area shape="rect" id="node1" title=" " alt="" coords="2220,5,2372,31"/>
+<area shape="rect" id="node2" href="$IpplCore_8h.html" title=" " alt="" coords="2256,79,2336,104"/>
+<area shape="rect" id="node3" href="$Ippl_8h.html" title=" " alt="" coords="932,152,985,177"/>
+<area shape="rect" id="node4" href="$AutoTune_8cpp.html" title="Width&#45;2 (CIC) scatter / gather auto&#45;tuner implementation." alt="" coords="1347,592,1450,617"/>
+<area shape="rect" id="node5" href="$BaseManager_8h.html" title=" " alt="" coords="1256,973,1368,999"/>
+<area shape="rect" id="node8" href="$Buffers_8cpp.html" title=" " alt="" coords="997,225,1083,251"/>
+<area shape="rect" id="node9" href="$CG_8h.html" title=" " alt="" coords="1209,592,1260,617"/>
+<area shape="rect" id="node10" href="$Multigrid_8h.html" title=" " alt="" coords="1131,665,1213,691"/>
+<area shape="rect" id="node14" href="$datatypes_8h.html" title=" " alt="" coords="1392,973,1480,999"/>
+<area shape="rect" id="node18" href="$CatalystAdaptor_8h.html" title="Declarations and lightweight types for ParaView Catalyst in&#45;situ integration." alt="" coords="791,299,915,324"/>
+<area shape="rect" id="node19" href="$CatalystAdaptor_8hpp.html" title=" " alt="" coords="684,592,823,617"/>
+<area shape="rect" id="node21" href="$VisRegistryRuntime_8h.html" title="Non&#45;templated heterogeneous registry for steering parameters." alt="" coords="981,519,1128,544"/>
+<area shape="rect" id="node24" href="$Channel_8h.html" title="Mesh&#45;centric visualization channel types for Catalyst in&#45;situ export." alt="" coords="637,225,715,251"/>
+<area shape="rect" id="node26" href="$Environment_8cpp.html" title=" " alt="" coords="45,225,163,251"/>
+<area shape="rect" id="node27" href="$Inform_8cpp.html" title=" " alt="" coords="188,225,271,251"/>
+<area shape="rect" id="node28" href="$Ippl_8cpp.html" title=" " alt="" coords="295,225,361,251"/>
+<area shape="rect" id="node29" href="$IpplInfo_8cpp.html" title=" " alt="" coords="386,225,475,251"/>
+<area shape="rect" id="node30" href="$IpplTimings_8cpp.html" title=" " alt="" coords="499,225,613,251"/>
+<area shape="rect" id="node31" href="$ParticleAttrib_8hpp.html" title=" " alt="" coords="1423,225,1545,251"/>
+<area shape="rect" id="node49" href="$ParticleSpatialLayout_8hpp.html" title=" " alt="" coords="2074,372,2243,397"/>
+<area shape="rect" id="node50" href="$TileSizeCache_8cpp.html" title="CSV parsing and file IO for the singleton tile&#45;size cache." alt="" coords="791,225,921,251"/>
+<area shape="rect" id="node6" href="$FieldSolverBase_8h.html" title=" " alt="" coords="1362,1047,1489,1072"/>
+<area shape="rect" id="node7" href="$PicManager_8h.html" title=" " alt="" coords="1375,1120,1476,1145"/>
+<area shape="rect" id="node11" href="$PCG_8h.html" title=" " alt="" coords="1219,739,1279,764"/>
+<area shape="rect" id="node12" href="$FEMMaxwellDiffusionSolver_8h.html" title=" " alt="" coords="1287,812,1481,837"/>
+<area shape="rect" id="node13" href="$FEMPoissonSolver_8h.html" title=" " alt="" coords="1365,893,1507,918"/>
+<area shape="rect" id="node15" href="$PoissonCG_8h.html" title=" " alt="" coords="1035,893,1133,918"/>
+<area shape="rect" id="node16" href="$PreconditionedFEMPoissonSolver_8h.html" title=" " alt="" coords="1158,885,1341,925"/>
+<area shape="rect" id="node17" href="$PreconditionerValidation_8h.html" title=" " alt="" coords="1039,812,1211,837"/>
+<area shape="rect" id="node20" href="$CatalystAdaptorSteering_8hpp.html" title=" " alt="" coords="823,445,1009,471"/>
+<area shape="rect" id="node23" href="$CatalystVisitors_8h.html" title="Visitor functors used by CatalystAdaptor for initialization, execution, and steering." alt="" coords="781,372,904,397"/>
+<area shape="rect" id="node22" href="$VisRegistryRuntime_8hpp.html" title=" " alt="" coords="975,592,1135,617"/>
+<area shape="rect" id="node25" href="$Channel_8hpp.html" title=" " alt="" coords="623,299,716,324"/>
+<area shape="rect" id="node32" href="$ParticleAttrib_8h.html" title=" " alt="" coords="1471,299,1577,324"/>
+<area shape="rect" id="node33" href="$Gather_8h.html" title="Public Gather facade dispatching to AtomicGather (sorted/unsorted)." alt="" coords="1461,519,1531,544"/>
+<area shape="rect" id="node34" href="$NativeNUFFT_8h.html" title=" " alt="" coords="1476,592,1591,617"/>
+<area shape="rect" id="node39" href="$OrthogonalRecursiveBisection_8h.html" title=" " alt="" coords="2138,592,2345,617"/>
+<area shape="rect" id="node40" href="$ParticleLayout_8h.html" title=" " alt="" coords="1649,372,1764,397"/>
+<area shape="rect" id="node42" href="$Scatter_8h.html" title="Public Scatter facade dispatching to atomic / tiled / output&#45;tile&#45;parallel backends based on the runt..." alt="" coords="1361,519,1436,544"/>
+<area shape="rect" id="node35" href="$NUFFT_8h.html" title="Non&#45;uniform FFT specialization (NUFFTransform tag)." alt="" coords="1495,665,1571,691"/>
+<area shape="rect" id="node36" href="$Transform_8h.html" title="Aggregate include of all IPPL FFT transform specializations." alt="" coords="1488,739,1579,764"/>
+<area shape="rect" id="node37" href="$FFT_8h.html" title=" " alt="" coords="1588,812,1644,837"/>
+<area shape="rect" id="node38" href="$FFTOpenPoissonSolver_8h.html" title=" " alt="" coords="1532,893,1703,918"/>
+<area shape="rect" id="node41" href="$Binning_8h.html" title="Particle&#45;to&#45;tile binning for tiled scatter / gather." alt="" coords="1412,445,1487,471"/>
+<area shape="rect" id="node43" href="$ParticleBase_8h.html" title=" " alt="" coords="1893,445,2000,471"/>
+<area shape="rect" id="node47" href="$ParticleSpatialLayout_8h.html" title=" " alt="" coords="2140,519,2295,544"/>
+<area shape="rect" id="node48" href="$ParticleSpatialOverlapLayout_8h.html" title=" " alt="" coords="1607,519,1807,544"/>
+<area shape="rect" id="node44" href="$FDTDSolverBase_8h.html" title=" " alt="" coords="1932,519,2065,544"/>
+<area shape="rect" id="node45" href="$NonStandardFDTDSolver_8h.html" title="Defines the NonStandardFDTDSolver class for solving Maxwell&#39;s equations using a non&#45;standard Finite&#45;D..." alt="" coords="1935,592,2113,617"/>
+<area shape="rect" id="node46" href="$StandardFDTDSolver_8h.html" title="Defines the StandardFDTDSolver class for solving Maxwell&#39;s equations using the FDTD method." alt="" coords="1756,592,1911,617"/>
 </map>

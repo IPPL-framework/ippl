@@ -90,7 +90,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Non-templated heterogeneous registry for visualization &amp; steering.  
+<p>Non-templated heterogeneous registry for steering parameters.  
  <a href="classippl_1_1VisRegistryRuntime.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="VisRegistryRuntime_8h_source.html">VisRegistryRuntime.h</a>&gt;</code></p>
@@ -99,7 +99,7 @@ Collaboration diagram for ippl::VisRegistryRuntime:</div>
 <div class="dyncontent">
 <div class="center"><img src="classippl_1_1VisRegistryRuntime__coll__graph.png" border="0" usemap="#aippl_1_1VisRegistryRuntime_coll__map" alt="Collaboration graph"/></div>
 <map name="aippl_1_1VisRegistryRuntime_coll__map" id="aippl_1_1VisRegistryRuntime_coll__map">
-<area shape="rect" title="Non&#45;templated heterogeneous registry for visualization &amp; steering." alt="" coords="5,5,172,236"/>
+<area shape="rect" title="Non&#45;templated heterogeneous registry for steering parameters." alt="" coords="5,5,172,236"/>
 </map>
 </div>
 <table class="memberdecls">
@@ -159,11 +159,10 @@ Private Attributes</h2></td></tr>
 <tr class="separator:a97eb100dca67ca112e0097e65a772810"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p >Non-templated heterogeneous registry for visualization &amp; steering. </p>
-<p >Stores three allowed categories:</p><ul>
-<li>Scalars (arithmetic types) – for steerable parameters or simple values</li>
-<li>Particles (deriving from <a class="el" href="classippl_1_1ParticleBaseBase.html">ParticleBaseBase</a>)</li>
-<li>Fields (ippl::Field&lt;V,Dim,...&gt;)</li>
+<div class="textblock"><p >Non-templated heterogeneous registry for steering parameters. </p>
+<p >Stores steerable parameters:</p><ul>
+<li>Scalars (arithmetic types, bools, Buttons, <a class="el" href="classippl_1_1Vector.html">ippl::Vector</a>, enums)</li>
+<li>Registered struct types (via StructMeta) and vectors thereof</li>
 </ul>
 <p >Provides visitor-based forEach with overload resolution on real concrete type. NOTE: To allow mutation of scalars through steering, store reference_wrapper&lt;T&gt;. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -280,7 +279,7 @@ template&lt;class U &gt; </div>
 </div><div class="memdoc">
 
 <p>Add an entry by shared pointer (shared_ptr overload). </p>
-<p >Registers a scalar, particle, or field by shared pointer. The registry keeps a copy of the shared_ptr to ensure the object remains alive. Overload: add shared_ptr<u> by binding to referenced object and keeping lifetime</u></p>
+<p >Registers a steerable parameter by shared pointer. The registry keeps a copy of the shared_ptr to ensure the object remains alive. Overload: add shared_ptr<u> by binding to referenced object and keeping lifetime</u></p>
 <p ><u></p><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">U</td><td>The type of the object to register. </td></tr>
@@ -328,7 +327,7 @@ requires (!<a class="el" href="structippl_1_1is__allowed__shared__ptr.html">is_a
 </div><div class="memdoc">
 
 <p>Add an entry by reference (lvalue overload). </p>
-<p >Registers a scalar, particle, or field by reference. The object must outlive the registry. LVALUE overload: bind callbacks to referenced object</p>
+<p >Registers a steerable parameter by reference. The object must outlive the registry. LVALUE overload: bind callbacks to referenced object</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>The type of the object to register. </td></tr>

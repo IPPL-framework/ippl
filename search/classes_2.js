@@ -38,7 +38,7 @@ var searchData=
   ['cg_3c_20lhs_5ftype_2c_20lhs_5ftype_2c_20lhs_5ftype_2c_20lhs_5ftype_2c_20lhs_5ftype_2c_20fieldlhs_2c_20fieldlhs_2c_20fieldlhs_20_3e_35',['CG&lt; lhs_type, lhs_type, lhs_type, lhs_type, lhs_type, FieldLHS, FieldLHS, FieldLHS &gt;',['../classippl_1_1CG.html',1,'ippl']]],
   ['cg_3c_20operatorret_2c_20lowerret_2c_20upperret_2c_20upperlowerret_2c_20inversediagret_2c_20diagret_2c_20fieldlhs_2c_20fieldlhs_20_3e_36',['CG&lt; OperatorRet, LowerRet, UpperRet, UpperLowerRet, InverseDiagRet, DiagRet, FieldLHS, FieldLHS &gt;',['../classippl_1_1CG.html',1,'ippl']]],
   ['cg_3c_20operatorret_2c_20lowerret_2c_20upperret_2c_20upperlowerret_2c_20inversediagret_2c_20femvector_3c_20t_20_3e_2c_20femvector_3c_20t_20_3e_20_3e_37',['CG&lt; OperatorRet, LowerRet, UpperRet, UpperLowerRet, InverseDiagRet, FEMVector&lt; T &gt;, FEMVector&lt; T &gt; &gt;',['../classippl_1_1CG_3_01OperatorRet_00_01LowerRet_00_01UpperRet_00_01UpperLowerRet_00_01InverseDiagR1aeb04630d191cc1c271d88db5e47b23.html',1,'ippl']]],
-  ['channel_38',['Channel',['../structippl_1_1ProxyWriter_1_1Channel.html',1,'ippl::ProxyWriter']]],
+  ['channel_38',['Channel',['../classippl_1_1Channel.html',1,'ippl::Channel'],['../structippl_1_1ProxyWriter_1_1Channel.html',1,'ippl::ProxyWriter::Channel']]],
   ['commoncartesiancenterings_39',['CommonCartesianCenterings',['../structCommonCartesianCenterings.html',1,'']]],
   ['commoncartesiancenterings_3c_201u_2c_201u_2c_200u_20_3e_40',['CommonCartesianCenterings&lt; 1U, 1U, 0U &gt;',['../structCommonCartesianCenterings_3_011U_00_011U_00_010U_01_4.html',1,'']]],
   ['commoncartesiancenterings_3c_202u_2c_201u_2c_200u_20_3e_41',['CommonCartesianCenterings&lt; 2U, 1U, 0U &gt;',['../structCommonCartesianCenterings_3_012U_00_011U_00_010U_01_4.html',1,'']]],

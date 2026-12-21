@@ -1,52 +1,52 @@
 <map id="CatalystVisitors.h" name="CatalystVisitors.h">
-<area shape="rect" id="node1" title="Visitor functors used by CatalystAdaptor for initialization, execution, and steering." alt="" coords="2868,5,2991,31"/>
-<area shape="rect" id="node2" title=" " alt="" coords="3659,328,3739,353"/>
-<area shape="rect" id="node3" title=" " alt="" coords="2422,475,2477,500"/>
-<area shape="rect" id="node4" title=" " alt="" coords="1356,328,1439,353"/>
-<area shape="rect" id="node5" title=" " alt="" coords="2909,328,2968,353"/>
-<area shape="rect" id="node6" title=" " alt="" coords="2798,401,2866,427"/>
-<area shape="rect" id="node7" href="$CatalystAdaptor_8h.html" title="Declarations and lightweight types for ParaView Catalyst in&#45;situ integration." alt="" coords="2825,79,3033,104"/>
-<area shape="rect" id="node22" title=" " alt="" coords="3511,159,3601,185"/>
-<area shape="rect" id="node8" href="$Ippl_8h.html" title=" " alt="" coords="831,247,884,273"/>
-<area shape="rect" id="node9" title=" " alt="" coords="307,401,379,427"/>
-<area shape="rect" id="node16" title=" " alt="" coords="2351,401,2411,427"/>
-<area shape="rect" id="node20" href="$IpplException_8h.html" title=" " alt="" coords="2180,401,2327,427"/>
-<area shape="rect" id="node23" title=" " alt="" coords="3494,328,3634,353"/>
-<area shape="rect" id="node24" title=" " alt="" coords="3093,328,3160,353"/>
-<area shape="rect" id="node25" title=" " alt="" coords="2735,247,2796,273"/>
-<area shape="rect" id="node26" title=" " alt="" coords="2833,328,2885,353"/>
-<area shape="rect" id="node27" title=" " alt="" coords="3094,159,3133,185"/>
-<area shape="rect" id="node28" title=" " alt="" coords="3157,159,3233,185"/>
-<area shape="rect" id="node29" href="$ViewRegistry_8h.html" title="Dynamic registry for storing and retrieving named visualization&#45;related views." alt="" coords="3864,247,4069,273"/>
-<area shape="rect" id="node33" href="$ProxyWriter_8h.html" title="Declarations for generating ParaView Catalyst proxy XML for steerable parameters. This header contain..." alt="" coords="3158,247,3341,273"/>
-<area shape="rect" id="node37" href="$RegistryHelper_8h.html" title="Compile&#45;time utilities and traits visualization registries." alt="" coords="2303,240,2470,280"/>
-<area shape="rect" id="node46" href="$VisRegistryRuntime_8h.html" title="Non&#45;templated heterogeneous registry for visualization and steering." alt="" coords="1734,152,1919,192"/>
-<area shape="rect" id="node49" href="$CatalystAdaptor_8hpp.html" title=" " alt="" coords="747,159,885,185"/>
-<area shape="rect" id="node10" href="$IpplTypes_8h.html" title=" " alt="" coords="377,328,503,353"/>
-<area shape="rect" id="node12" href="$Inform_8h.html" title=" " alt="" coords="144,328,251,353"/>
-<area shape="rect" id="node15" href="$Communicator_8h.html" title=" " alt="" coords="1132,328,1332,353"/>
-<area shape="rect" id="node17" href="$Environment_8h.html" title=" " alt="" coords="527,328,715,353"/>
-<area shape="rect" id="node18" href="$ParallelDispatch_8h.html" title=" " alt="" coords="945,328,1108,353"/>
-<area shape="rect" id="node21" href="$IpplCore_8h.html" title=" " alt="" coords="740,328,820,353"/>
-<area shape="rect" id="node11" title=" " alt="" coords="407,401,473,427"/>
-<area shape="rect" id="node13" title=" " alt="" coords="111,401,177,427"/>
-<area shape="rect" id="node14" title=" " alt="" coords="201,401,271,427"/>
-<area shape="rect" id="node19" title=" " alt="" coords="1001,401,1052,427"/>
-<area shape="rect" id="node30" title=" " alt="" coords="4104,401,4147,427"/>
-<area shape="rect" id="node31" title=" " alt="" coords="3030,401,3141,427"/>
-<area shape="rect" id="node32" href="$ViewRegistry_8hpp.html" title=" " alt="" coords="4016,328,4235,353"/>
-<area shape="rect" id="node34" title=" " alt="" coords="2361,328,2412,353"/>
-<area shape="rect" id="node35" title=" " alt="" coords="3235,328,3282,353"/>
-<area shape="rect" id="node36" href="$ProxyWriter_8hpp.html" title=" " alt="" coords="3307,328,3419,353"/>
-<area shape="rect" id="node38" title=" " alt="" coords="1810,328,1875,353"/>
-<area shape="rect" id="node39" title=" " alt="" coords="1463,328,1542,353"/>
-<area shape="rect" id="node40" title=" " alt="" coords="2487,328,2553,353"/>
-<area shape="rect" id="node41" title=" " alt="" coords="2577,328,2655,353"/>
-<area shape="rect" id="node42" title=" " alt="" coords="1900,328,1988,353"/>
-<area shape="rect" id="node43" title=" " alt="" coords="1719,328,1785,353"/>
-<area shape="rect" id="node44" title=" " alt="" coords="2113,328,2217,353"/>
-<area shape="rect" id="node45" title=" " alt="" coords="2241,328,2337,353"/>
-<area shape="rect" id="node47" href="$CatalystAdaptorSteering_8hpp.html" title=" " alt="" coords="1293,240,1491,280"/>
-<area shape="rect" id="node48" href="$VisRegistryRuntime_8hpp.html" title=" " alt="" coords="1669,240,1854,280"/>
-<area shape="rect" id="node50" title=" " alt="" coords="740,247,807,273"/>
+<area shape="rect" id="node1" title="Visitor functors used by CatalystAdaptor for initialization, execution, and steering." alt="" coords="2372,5,2495,31"/>
+<area shape="rect" id="node2" href="$CatalystAdaptor_8h.html" title="Declarations and lightweight types for ParaView Catalyst in&#45;situ integration." alt="" coords="2329,79,2537,104"/>
+<area shape="rect" id="node8" title=" " alt="" coords="807,460,875,485"/>
+<area shape="rect" id="node14" title=" " alt="" coords="2113,533,2167,559"/>
+<area shape="rect" id="node17" title=" " alt="" coords="3568,313,3659,339"/>
+<area shape="rect" id="node19" title=" " alt="" coords="3464,313,3544,339"/>
+<area shape="rect" id="node24" title=" " alt="" coords="484,313,567,339"/>
+<area shape="rect" id="node28" title=" " alt="" coords="2463,313,2521,339"/>
+<area shape="rect" id="node3" href="$Ippl_8h.html" title=" " alt="" coords="2156,313,2209,339"/>
+<area shape="rect" id="node4" title=" " alt="" coords="1489,460,1561,485"/>
+<area shape="rect" id="node9" title=" " alt="" coords="2735,460,2795,485"/>
+<area shape="rect" id="node13" href="$IpplException_8h.html" title=" " alt="" coords="2067,460,2213,485"/>
+<area shape="rect" id="node16" title=" " alt="" coords="2911,313,2961,339"/>
+<area shape="rect" id="node18" title=" " alt="" coords="3178,313,3318,339"/>
+<area shape="rect" id="node20" title=" " alt="" coords="2255,152,2308,177"/>
+<area shape="rect" id="node21" title=" " alt="" coords="2333,152,2371,177"/>
+<area shape="rect" id="node22" title=" " alt="" coords="3342,313,3389,339"/>
+<area shape="rect" id="node23" title=" " alt="" coords="2985,313,3052,339"/>
+<area shape="rect" id="node25" title=" " alt="" coords="2395,152,2471,177"/>
+<area shape="rect" id="node26" title=" " alt="" coords="2285,313,2337,339"/>
+<area shape="rect" id="node27" title=" " alt="" coords="1405,313,1467,339"/>
+<area shape="rect" id="node29" href="$Channel_8h.html" title="Mesh&#45;centric visualization channel types for Catalyst in&#45;situ export." alt="" coords="2703,233,2865,258"/>
+<area shape="rect" id="node34" href="$ParticleAttributeSelection_8h.html" title=" " alt="" coords="2411,225,2573,265"/>
+<area shape="rect" id="node35" href="$RegistryHelper_8h.html" title="Compile&#45;time utilities and traits visualization registries." alt="" coords="1441,225,1607,265"/>
+<area shape="rect" id="node45" href="$ViewRegistry_8h.html" title="Dynamic registry for storing and retrieving named visualization&#45;related views." alt="" coords="309,152,515,177"/>
+<area shape="rect" id="node47" href="$Button_8h.html" title=" " alt="" coords="2012,152,2180,177"/>
+<area shape="rect" id="node48" href="$ProxyWriter_8h.html" title="Declarations for generating ParaView Catalyst proxy XML for steerable parameters. This header contain..." alt="" coords="3042,233,3238,258"/>
+<area shape="rect" id="node49" href="$CatalystAdaptor_8hpp.html" title=" " alt="" coords="1572,152,1711,177"/>
+<area shape="rect" id="node50" href="$VisRegistryRuntime_8h.html" title="Non&#45;templated heterogeneous registry for steering parameters." alt="" coords="1127,225,1313,265"/>
+<area shape="rect" id="node5" href="$IpplTypes_8h.html" title=" " alt="" coords="2001,387,2127,412"/>
+<area shape="rect" id="node6" href="$Inform_8h.html" title=" " alt="" coords="1765,387,1872,412"/>
+<area shape="rect" id="node7" href="$Communicator_8h.html" title=" " alt="" coords="2364,387,2564,412"/>
+<area shape="rect" id="node10" href="$Environment_8h.html" title=" " alt="" coords="2151,387,2339,412"/>
+<area shape="rect" id="node11" href="$ParallelDispatch_8h.html" title=" " alt="" coords="2588,387,2751,412"/>
+<area shape="rect" id="node15" href="$IpplCore_8h.html" title=" " alt="" coords="1896,387,1976,412"/>
+<area shape="rect" id="node12" title=" " alt="" coords="2649,460,2700,485"/>
+<area shape="rect" id="node30" title=" " alt="" coords="2748,313,2836,339"/>
+<area shape="rect" id="node31" title=" " alt="" coords="642,313,753,339"/>
+<area shape="rect" id="node32" href="$Channel_8hpp.html" title=" " alt="" coords="2546,313,2723,339"/>
+<area shape="rect" id="node33" title=" " alt="" coords="2876,387,2951,412"/>
+<area shape="rect" id="node36" title=" " alt="" coords="316,313,359,339"/>
+<area shape="rect" id="node37" title=" " alt="" coords="879,313,945,339"/>
+<area shape="rect" id="node38" title=" " alt="" coords="969,313,1047,339"/>
+<area shape="rect" id="node39" title=" " alt="" coords="1491,313,1557,339"/>
+<area shape="rect" id="node40" title=" " alt="" coords="1581,313,1659,339"/>
+<area shape="rect" id="node41" title=" " alt="" coords="1072,313,1160,339"/>
+<area shape="rect" id="node42" title=" " alt="" coords="1684,313,1751,339"/>
+<area shape="rect" id="node43" title=" " alt="" coords="1775,313,1879,339"/>
+<area shape="rect" id="node44" title=" " alt="" coords="1285,313,1381,339"/>
+<area shape="rect" id="node46" href="$ViewRegistry_8hpp.html" title=" " alt="" coords="144,233,363,258"/>
 </map>
