@@ -9,8 +9,12 @@ message(STATUS "🔧 Adding Particle integration tests from: ${_relPath}")
 
 add_ippl_integration_test(TestScatter LABELS integration particle)
 add_ippl_integration_test(TestGather LABELS integration particle)
-add_ippl_integration_test(TestTruncatedGreenParticleInteraction LABELS integration interaction particle)
+add_ippl_integration_test(TestTruncatedGreenParticleInteraction LABELS integration interaction
+                          particle)
 add_ippl_integration_test(TestP3MPairKernels LABELS integration interaction particle)
+if(IPPL_ENABLE_OPENPMD)
+  add_ippl_integration_test(TestScatterOpenPMD LABELS integration io particle openpmd)
+endif()
 
 add_ippl_integration_test(
   PICnd
