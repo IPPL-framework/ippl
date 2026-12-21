@@ -175,8 +175,9 @@ namespace ippl::detail::io {
                         return;
                     std::ofstream descriptor(options_m.directory / "ippl-series.txt");
                     descriptor << (options_m.openPMD.backend == OpenPMDBackend::HDF5
-                                       ? "IPPL_OPENPMD 1 data_%T.h5\n"
-                                       : "IPPL_OPENPMD 2 BP5 data_%T.bp5\n");
+                                       ? OPENPMD_HDF5_DESCRIPTOR
+                                       : OPENPMD_BP5_DESCRIPTOR)
+                               << '\n';
                     descriptor.close();
                     require(!descriptor.fail(), "Cannot write series descriptor");
                     std::ofstream config(options_m.directory / "ippl-backend.json");

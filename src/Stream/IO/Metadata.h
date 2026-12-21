@@ -42,7 +42,8 @@ namespace ippl {
         bool collectiveMetadata = true;
     };
     struct IOOptions {
-        std::filesystem::path directory;
+        /// Empty selects the fixed path returned by defaultDirectory().
+        std::filesystem::path directory{};
 #ifdef IPPL_ENABLE_OPENPMD
         IOBackend backend = IOBackend::OpenPMD;
 #else
@@ -50,8 +51,15 @@ namespace ippl {
 #endif
         double timeUnitSI        = 1.0;
         std::size_t stagingBytes = 64 * 1024 * 1024;
-        OpenPMDSettings openPMD;
-        H5hutSettings h5hut;
+        OpenPMDSettings openPMD{};
+        H5hutSettings h5hut{};
+        /// Allow open() to delete and recreate an existing IPPL series directory, including
+        /// all of its contents. Only use this for a dedicated directory with exclusive access.
+        bool overwrite = false;
+
+        std::filesystem::path defaultDirectory() const {
+            return backend == IOBackend::H5hut ? "data/h5hut" : "data/pmd";
+        }
     };
     struct StepInfo {
         std::uint64_t step;

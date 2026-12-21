@@ -59,7 +59,7 @@ namespace {
     }
 
     // Check exact per-step particle output and source nonmutation, unique IDs across migration
-    // and repartitioning, metadata, I/O timers and the output-disabled path.
+    // and repartitioning, metadata, I/O timers, the demo overwrite default and disabled output.
     TEST(LandauDampingStream, OutputPreservesParticleStateAndIdsAcrossMigration) {
         IpplTimings::resetAllTimers();
         if (ippl::Comm->rank() == 0) {
@@ -71,6 +71,7 @@ namespace {
         Vector_t<int, 3> grid(8);
         std::string solver = "FFT", method = "LeapFrog";
         alpine_stream::OutputOptions options;
+        EXPECT_TRUE(options.writer.overwrite);
         if (std::getenv("IPPL_TEST_BP5")) {
             options.writer.openPMD.backend       = ippl::OpenPMDBackend::BP5;
             options.writer.openPMD.backendConfig = "{}";

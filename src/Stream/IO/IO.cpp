@@ -19,6 +19,38 @@ namespace ippl::detail::io {
 
 namespace ippl {
     using namespace detail::io;
+    namespace {
+        namespace fs = std::filesystem;
+
+        // Rank zero verifies both default and user-supplied paths before recursive removal.
+        void verifySeriesDirectory(const fs::path& path) {
+            require(fs::is_directory(fs::symlink_status(path)),
+                    "Refusing to replace a non-directory or symbolic link: " + path.string());
+            for (auto dir = fs::current_path();; dir = dir.parent_path()) {
+                require(
+                    !fs::equivalent(path, dir),
+                    "Cannot overwrite the working directory or its ancestors: " + path.string());
+                if (dir == dir.root_path())
+                    break;
+            }
+
+            const auto marker = path / "ippl-series.txt";
+            const auto config = path / "ippl-backend.json";
+            require(fs::is_regular_file(fs::symlink_status(marker))
+                        && fs::is_regular_file(fs::symlink_status(config))
+                        && fs::file_size(marker) < 4096 && fs::file_size(config) > 0,
+                    "Refusing to overwrite an unverified IPPL series: " + path.string());
+            std::ifstream file(marker);
+            std::string descriptor;
+            std::getline(file, descriptor);
+            require(
+                file.good() && file.peek() == std::char_traits<char>::eof()
+                    && (descriptor == OPENPMD_HDF5_DESCRIPTOR
+                        || descriptor == OPENPMD_BP5_DESCRIPTOR || descriptor == H5HUT_DESCRIPTOR),
+                "Invalid IPPL series descriptor: " + marker.string());
+        }
+    }  // namespace
+
     struct IOWriter::Impl {
         IOOptions options_m;
         MPI_Comm requested_m;
@@ -39,13 +71,12 @@ namespace ippl {
         }
         std::string validate() const {
             auto out = stream();
-            out << std::quoted(options_m.directory.string()) << ' '
+            out << std::quoted(options_m.directory.string()) << ' ' << options_m.overwrite << ' '
                 << static_cast<int>(options_m.openPMD.backend) << ' '
                 << static_cast<int>(options_m.h5hut.transferMode) << ' '
                 << static_cast<int>(options_m.backend) << ' ' << options_m.timeUnitSI << ' '
                 << std::quoted(options_m.openPMD.backendConfig) << ' ' << options_m.stagingBytes
                 << ' ';
-            require(!options_m.directory.empty(), "An output directory is required");
             require(std::isfinite(options_m.timeUnitSI) && options_m.timeUnitSI > 0,
                     "Invalid timeUnitSI");
             require(options_m.stagingBytes >= 3 * sizeof(double),
@@ -127,6 +158,24 @@ namespace ippl {
             }
             return out.str();
         }
+        void createDirectory() const {
+            if (session_m.rank_m)
+                return;
+            const auto& path = options_m.directory;
+            require(path.has_filename() && path.filename() != "." && path.filename() != ".."
+                        && path.string().find('\0') == std::string::npos,
+                    "Invalid output directory: " + path.string());
+            if (path.has_parent_path())
+                fs::create_directories(path.parent_path());
+            if (fs::create_directory(path))
+                return;
+
+            require(options_m.overwrite, "Output directory already exists: " + path.string());
+            verifySeriesDirectory(path);
+            fs::remove_all(path);
+            require(fs::create_directory(path),
+                    "Cannot recreate output directory: " + path.string());
+        }
         void configuring() const {
             require(!backend_m && !closed_m, "Registration is only allowed before open()");
         }
@@ -140,8 +189,16 @@ namespace ippl {
     }
     IOWriter::IOWriter(IOOptions options, MPI_Comm communicator)
         : impl_m(std::make_unique<Impl>()) {
+        if (options.directory.empty())
+            options.directory = options.defaultDirectory();
+        // Strip a trailing separator before checking the directory itself for symlinks.
+        if (!options.directory.has_filename())
+            options.directory = options.directory.parent_path();
         impl_m->options_m   = std::move(options);
         impl_m->requested_m = communicator;
+    }
+    const std::filesystem::path& IOWriter::directory() const {
+        return impl_m->options_m.directory;
     }
     IOWriter::~IOWriter() {
         try {
@@ -211,13 +268,7 @@ namespace ippl {
             agree(self.session_m, self.schema_m, "Output schema/options");
             creatingOutput = true;
             collective(self.session_m, [&] {
-                if (self.session_m.rank_m)
-                    return;
-                const auto parent = self.options_m.directory.parent_path();
-                if (!parent.empty())
-                    std::filesystem::create_directories(parent);
-                require(std::filesystem::create_directory(self.options_m.directory),
-                        "Output directory already exists");
+                self.createDirectory();
             });
             self.backend_m->open();
             for (auto& [name, binding] : self.particles_m)
@@ -372,7 +423,7 @@ namespace ippl {
                     self.backend_m = openPMDReader(self.directory_m, self.session_m);
 #endif
 #ifdef IPPL_ENABLE_H5HUT
-                if (descriptor == "IPPL_IO 1 H5HUT")
+                if (descriptor == H5HUT_DESCRIPTOR)
                     self.backend_m = h5hutReader(self.directory_m, self.session_m);
 #endif
                 require(bool(self.backend_m), "Invalid series descriptor or unavailable backend");

@@ -11,11 +11,13 @@ const char* TestName = "LandauDampingStream";
 
 namespace {
     void usage() {
+        const ippl::IOOptions defaults;
         std::cout
             << "LandauDampingStream nx ny nz totalParticles steps solver lbThreshold LeapFrog\n"
                "  [preconditioner arguments] [--output-dir PATH] [--io-backend "
                "openpmd-hdf5|openpmd-bp5|h5hut] [--collective all|data|metadata|none]\n"
-               "  [--no-output] [--no-solve] [--output-kind particles|fields] [--staging-mib 64] "
+               "  [--no-output] [--no-overwrite] [--no-solve] [--output-kind particles|fields] "
+               "[--staging-mib 64] "
                "[--length-unit-si 1] [--time-unit-si 1] [IPPL options]\n"
                "Writes particles (positions, velocities, IDs) or fields after every timestep.\n"
                "--no-solve skips the field solve and particle push in every step (IO-only\n"
@@ -29,9 +31,11 @@ namespace {
                "  The same selection can be made at run time with the env var\n"
                "  IPPL_STREAM_COLLECTIVE (default: all); --collective takes precedence.\n"
                "For PCG, supply a preconditioner such as jacobi after LeapFrog.\n"
-               "Output path: CLI > IPPL_IO_OUTPUT_DIR > IPPL_OPENPMD_OUTPUT_DIR > openpmd.\n"
-               "openPMD/HDF5 is the default; H5hut must be enabled at build time. PATH must not "
-               "already exist.\n";
+               "Output path: --output-dir > IPPL_IO_OUTPUT_DIR > IPPL_OPENPMD_OUTPUT_DIR.\n"
+               "Default directory: "
+            << defaults.defaultDirectory().string()
+            << ". Existing IPPL series directories are deleted with all their contents.\n"
+               "Use --no-overwrite to reject an existing directory.\n";
     }
 
     template <class Integer>
@@ -98,9 +102,11 @@ int main(int argc, char* argv[]) {
                     throw IpplException(TestName, "Missing value for " + token);
                 return argv[arg++];
             };
-            if (token == "--output-dir")
+            if (token == "--output-dir") {
                 options.writer.directory = next();
-            else if (token == "--io-backend") {
+                if (options.writer.directory.empty())
+                    throw IpplException(TestName, "Expected a nonempty output directory");
+            } else if (token == "--io-backend") {
                 const auto backend = next();
                 if (backend == "hdf5" || backend == "openpmd-hdf5") {
                     options.writer.backend         = ippl::IOBackend::OpenPMD;
@@ -123,6 +129,8 @@ int main(int argc, char* argv[]) {
                     throw IpplException(TestName, "output-kind must be particles or fields");
             } else if (token == "--no-output")
                 options.enabled = false;
+            else if (token == "--no-overwrite")
+                options.writer.overwrite = false;
             else if (token == "--no-solve")
                 options.solve = false;
             else if (token == "--collective") {
@@ -217,6 +225,11 @@ int main(int argc, char* argv[]) {
         IpplTimings::print();
         IpplTimings::print("timing.dat");
         IpplTimings::dumpToCSV("timings.csv");
+    } catch (const alpine_stream::OutputOpenError& error) {
+        if (ippl::Comm->rank() == 0)
+            std::cerr << TestName << ": " << error.where() << ": " << error.what() << '\n';
+        ippl::finalize();
+        return 1;
     } catch (const IpplException& error) {
         if (ippl::Comm->rank() == 0)
             std::cerr << TestName << ": " << error.where() << ": " << error.what() << '\n';

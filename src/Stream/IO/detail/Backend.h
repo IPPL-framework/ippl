@@ -4,6 +4,11 @@
 
 #include "Stream/IO/detail/Common.h"
 namespace ippl::detail::io {
+    // The same descriptors identify the on-disk series when replacing existing output.
+    inline constexpr char OPENPMD_HDF5_DESCRIPTOR[] = "IPPL_OPENPMD 1 data_%T.h5";
+    inline constexpr char OPENPMD_BP5_DESCRIPTOR[]  = "IPPL_OPENPMD 2 BP5 data_%T.bp5";
+    inline constexpr char H5HUT_DESCRIPTOR[]        = "IPPL_IO 1 H5HUT";
+
     struct ParticleData {
         ParticleInfo info_m;
         std::uint64_t local_m, offset_m;

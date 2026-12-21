@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
+#include <iostream>
 #include <limits>
 #include <memory>
 #include <numeric>
@@ -24,6 +25,11 @@ namespace alpine_stream {
         Particles,
         Fields
     };
+    // A failed collective open is reported on every rank, so the demo can finalize normally.
+    struct OutputOpenError : IpplException {
+        using IpplException::IpplException;
+    };
+
     struct OutputOptions {
         bool enabled = true;
         // Physics switch: false skips the field solve and particle push in
@@ -37,7 +43,8 @@ namespace alpine_stream {
         // each backend's default.  Values: all|data|metadata|none, choosing
         // whether dataset data and/or HDF5 metadata are written collectively.
         std::string collective;
-        ippl::IOOptions writer{.directory = "openpmd", .openPMD = {}, .h5hut = {}};
+        // Repeated demo runs replace the previous series in the selected directory.
+        ippl::IOOptions writer{.overwrite = true};
     };
 
     // The existing ID allocator and migration paths keep IDs attached to particles.
@@ -172,8 +179,16 @@ namespace alpine_stream {
                 writer_m->addField("electric_field", this->fcontainer_m->getE(), electricMetadata);
                 writer_m->addField("charge_density", this->fcontainer_m->getRho(), densityMetadata);
             }
-            writer_m->open();
+            try {
+                writer_m->open();
+            } catch (const IpplException& error) {
+                IpplTimings::stopTimer(openTimer_m);
+                throw OutputOpenError(error.where(), error.what());
+            }
             IpplTimings::stopTimer(openTimer_m);
+            if (ippl::Comm->rank() == 0)
+                std::cout << "LandauDampingStream output: " << writer_m->directory().string()
+                          << '\n';
         }
 
         void pre_step() override {

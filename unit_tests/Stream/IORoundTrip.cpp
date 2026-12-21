@@ -1,6 +1,7 @@
 // Unit test: the shared file-I/O API across openPMD/HDF5, openPMD/BP5 and H5hut.
 // Checks exact native scalar/vector values, multiple species, changing/empty ranks,
-// field ordering/geometry, source preservation, selection and collective error handling.
+// field ordering/geometry, source preservation, selection, overwrite protection and
+// collective error handling.
 // Native H5hut reads independently verify the physical files. Tests run on one/two MPI ranks;
 // IPPL_TEST_IO_BACKEND chooses the backend. Kernel helpers are outside GoogleTest classes.
 #include "Ippl.h"
@@ -106,6 +107,146 @@ namespace {
             return result;
         }
     };
+
+    // A writer with no options selects a compiled backend and creates a fixed directory.
+    // Reopening it must preserve the first series and fail on every rank without adding a suffix.
+    TEST_F(IOTest, DefaultDirectoryAndBackend) {
+        namespace fs = std::filesystem;
+        struct RestoreDirectory {
+            fs::path original_m = fs::current_path();
+            ~RestoreDirectory() { fs::current_path(original_m); }
+        } restore;
+        if (!ippl::Comm->rank())
+            fs::create_directory(path_m);
+        ippl::Comm->barrier();
+        fs::current_path(path_m);
+
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        particles.create(2, true);
+        particles.R = ippl::Vector<double, 3>(1.0);
+        const ippl::IOOptions defaults;
+#ifdef IPPL_ENABLE_OPENPMD
+        EXPECT_EQ(defaults.backend, ippl::IOBackend::OpenPMD);
+        const std::string base = "data/pmd";
+#if IPPL_OPENPMD_HAVE_HDF5
+        EXPECT_EQ(defaults.openPMD.backend, ippl::OpenPMDBackend::HDF5);
+#else
+        EXPECT_EQ(defaults.openPMD.backend, ippl::OpenPMDBackend::BP5);
+#endif
+#else
+        EXPECT_EQ(defaults.backend, ippl::IOBackend::H5hut);
+        const std::string base = "data/h5hut";
+#endif
+        EXPECT_EQ(defaults.defaultDirectory(), base);
+        EXPECT_FALSE(fs::exists("data"));
+        EXPECT_FALSE(defaults.overwrite);
+        ippl::IOWriter writer(comm());
+        writer.addParticles("p", particles, {1.0});
+        writer.open();
+        writer.write({0, 0.0, 1.0});
+        writer.close();
+        EXPECT_EQ(writer.directory(), base);
+
+        ippl::IOWriter duplicate(comm());
+        duplicate.addParticles("p", particles, {1.0});
+        EXPECT_THROW(duplicate.open(), IpplException);
+        EXPECT_FALSE(fs::exists(base + "_1"));
+        ippl::IOReader first(base, comm());
+        first.open();
+        EXPECT_EQ(first.info().backend, defaults.backend);
+        EXPECT_EQ(first.info().iterations, (std::vector<std::uint64_t>{0}));
+        first.close();
+    }
+
+    // With each backend, a shorter run must remove the previous tail. Invalid settings or a
+    // disagreement between MPI ranks must leave the original series readable.
+    TEST_F(IOTest, ReplaceSeriesAfterPreflight) {
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        particles.create(1, true);
+        particles.R   = ippl::Vector<double, 3>(1.0);
+        auto settings = options();
+        settings.directory /= "series/";
+        auto write = [&](int steps) {
+            ippl::IOWriter writer(settings, comm());
+            writer.addParticles("p", particles, {1.0});
+            writer.open();
+            for (int i = 1; i <= steps; ++i)
+                writer.write({static_cast<std::uint64_t>(i), double(i), 1.0});
+            writer.close();
+        };
+        auto iterations = [&] {
+            ippl::IOReader reader(settings.directory, comm());
+            reader.open();
+            auto steps = reader.info().iterations;
+            reader.close();
+            return steps;
+        };
+
+        write(2);
+        EXPECT_THROW(write(1), IpplException);
+        if (ippl::Comm->size() > 1) {
+            settings.overwrite = ippl::Comm->rank() == 0;
+            EXPECT_THROW(write(1), IpplException);
+        }
+        settings.overwrite  = true;
+        settings.timeUnitSI = -1;
+        EXPECT_THROW(write(1), IpplException);
+        settings.timeUnitSI = 7;
+        EXPECT_EQ(iterations(), (std::vector<std::uint64_t>{1, 2}));
+        write(1);
+        EXPECT_EQ(iterations(), (std::vector<std::uint64_t>{1}));
+    }
+
+    // Overwrite is limited to actual series directories. Reject unrelated data, invalid
+    // descriptors and symbolic links without touching the original files on any rank.
+    TEST_F(IOTest, RejectUnverifiedOverwrite) {
+        namespace fs = std::filesystem;
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        auto settings      = options();
+        settings.overwrite = true;
+        auto reject        = [&](const fs::path& path) {
+            settings.directory = path;
+            ippl::IOWriter writer(settings, comm());
+            writer.addParticles("p", particles, {1.0});
+            EXPECT_THROW(writer.open(), IpplException);
+        };
+        const auto dir    = path_m / "unrelated";
+        const auto link   = path_m / "link";
+        const auto marker = dir / "ippl-series.txt";
+        if (!ippl::Comm->rank()) {
+            fs::create_directories(dir);
+            std::ofstream(dir / "keep.txt") << "keep";
+        }
+        ippl::Comm->barrier();
+        reject(dir);
+        if (!ippl::Comm->rank()) {
+            std::ofstream(dir / "ippl-backend.json") << "{}";
+            std::ofstream(marker) << "IPPL_IO 1 H5HUT\nunexpected data\n";
+        }
+        ippl::Comm->barrier();
+        reject(dir);
+        if (!ippl::Comm->rank()) {
+            std::ofstream(path_m / "descriptor") << "IPPL_IO 1 H5HUT\n";
+            fs::remove(marker);
+            fs::create_symlink("../descriptor", marker);
+        }
+        ippl::Comm->barrier();
+        reject(dir);
+        EXPECT_TRUE(fs::is_symlink(marker));
+        ippl::Comm->barrier();
+        if (!ippl::Comm->rank()) {
+            fs::remove(marker);
+            fs::copy_file(path_m / "descriptor", marker);
+            fs::create_directory_symlink(dir.filename(), link);
+        }
+        ippl::Comm->barrier();
+        reject(link / "");
+        EXPECT_TRUE(fs::is_symlink(link));
+        EXPECT_TRUE(fs::exists(dir / "keep.txt"));
+    }
 
     // Preserve exact values and units through chunked writes, empty species/ranks and source
     // reuse; two species have different counts and independent all-except/minimal selection.
@@ -444,6 +585,13 @@ namespace {
         EXPECT_FALSE(std::filesystem::exists(path_m));
         if (ippl::Comm->size() > 1) {
             auto settings = options();
+            if (ippl::Comm->rank())
+                settings.directory.clear();
+            ippl::IOWriter mismatchedPath(settings, comm());
+            mismatchedPath.addParticles("p", particles, {1});
+            EXPECT_THROW(mismatchedPath.open(), IpplException);
+            EXPECT_FALSE(std::filesystem::exists(path_m));
+            settings = options();
             if (ippl::Comm->rank())
                 settings.timeUnitSI = 8;
             ippl::IOWriter other(settings, comm());

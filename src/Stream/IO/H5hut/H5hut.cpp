@@ -306,7 +306,8 @@ namespace ippl::detail::io {
                 collective(session_m, [&] {
                     if (session_m.rank_m)
                         return;
-                    writeText(options_m.directory / "ippl-series.txt", "IPPL_IO 1 H5HUT\n");
+                    writeText(options_m.directory / "ippl-series.txt",
+                              std::string(H5HUT_DESCRIPTOR) + "\n");
                     writeText(options_m.directory / "ippl-backend.json",
                               std::string("{\"backend\":\"h5hut\",\"transferMode\":")
                                   + (options_m.h5hut.transferMode == H5hutTransferMode::Collective
@@ -434,7 +435,8 @@ namespace ippl::detail::io {
             void open() override {
                 std::map<std::uint64_t, std::string> completed;
                 collective(session_m, [&] {
-                    require(readText(directory_m / "ippl-series.txt") == "IPPL_IO 1 H5HUT\n",
+                    require(readText(directory_m / "ippl-series.txt")
+                                == std::string(H5HUT_DESCRIPTOR) + "\n",
                             "Invalid H5hut series descriptor");
                     for (const auto& entry : std::filesystem::directory_iterator(directory_m)) {
                         const auto name = entry.path().filename().string();

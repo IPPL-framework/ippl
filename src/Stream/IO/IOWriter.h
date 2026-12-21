@@ -49,7 +49,11 @@ namespace ippl {
      */
     class IOWriter {
     public:
+        explicit IOWriter(MPI_Comm communicator)
+            : IOWriter(IOOptions{}, communicator) {}
         IOWriter(IOOptions options, MPI_Comm communicator);
+        /// The resolved series path, including the default when no path was supplied.
+        const std::filesystem::path& directory() const;
         ~IOWriter();
         IOWriter(const IOWriter&)            = delete;
         IOWriter& operator=(const IOWriter&) = delete;
@@ -93,7 +97,9 @@ namespace ippl {
         void setParticleAttributeSelection(
             std::string_view speciesName,
             ParticleAttributeSelection selection = ParticleAttributeSelection::all());
-        void open();  // Freeze registration and create a new directory; never overwrite.
+        /// Freeze registration and create the series directory. Existing output requires
+        /// IOOptions::overwrite and a recognized IPPL series.
+        void open();
         void write(const StepInfo& step);  // Source memory can be reused when this returns.
         void flush();
         void close();
