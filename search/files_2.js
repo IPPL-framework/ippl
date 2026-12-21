@@ -16,13 +16,12 @@ var searchData=
   ['cic_2eh_13',['CIC.h',['../CIC_8h.html',1,'']]],
   ['cic_2ehpp_14',['CIC.hpp',['../CIC_8hpp.html',1,'']]],
   ['collectives_2ehpp_15',['Collectives.hpp',['../Collectives_8hpp.html',1,'']]],
-  ['common_2eh_16',['Common.h',['../Common_8h.html',1,'']]],
-  ['communicator_2ecpp_17',['Communicator.cpp',['../Communicator_8cpp.html',1,'']]],
-  ['communicator_2eh_18',['Communicator.h',['../Communicator_8h.html',1,'']]],
-  ['communicatorlogging_2ecpp_19',['CommunicatorLogging.cpp',['../CommunicatorLogging_8cpp.html',1,'']]],
-  ['communicatorlogging_2ehpp_20',['CommunicatorLogging.hpp',['../CommunicatorLogging_8hpp.html',1,'']]],
-  ['coordinatetransform_2eh_21',['CoordinateTransform.h',['../CoordinateTransform_8h.html',1,'']]],
-  ['correction_2eh_22',['Correction.h',['../Correction_8h.html',1,'']]],
-  ['cufftmp_2eh_23',['CuFFTMp.h',['../CuFFTMp_8h.html',1,'']]],
-  ['currentdeposition_2ehpp_24',['CurrentDeposition.hpp',['../CurrentDeposition_8hpp.html',1,'']]]
+  ['communicator_2ecpp_16',['Communicator.cpp',['../Communicator_8cpp.html',1,'']]],
+  ['communicator_2eh_17',['Communicator.h',['../Communicator_8h.html',1,'']]],
+  ['communicatorlogging_2ecpp_18',['CommunicatorLogging.cpp',['../CommunicatorLogging_8cpp.html',1,'']]],
+  ['communicatorlogging_2ehpp_19',['CommunicatorLogging.hpp',['../CommunicatorLogging_8hpp.html',1,'']]],
+  ['coordinatetransform_2eh_20',['CoordinateTransform.h',['../CoordinateTransform_8h.html',1,'']]],
+  ['correction_2eh_21',['Correction.h',['../Correction_8h.html',1,'']]],
+  ['cufftmp_2eh_22',['CuFFTMp.h',['../CuFFTMp_8h.html',1,'']]],
+  ['currentdeposition_2ehpp_23',['CurrentDeposition.hpp',['../CurrentDeposition_8hpp.html',1,'']]]
 ];

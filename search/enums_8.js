@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['mode_0',['Mode',['../classippl_1_1ParticleAttributeSelection.html#a26efc9100b789f4d104c0a72bd1584ad',1,'ippl::ParticleAttributeSelection']]]
+  ['initialguesstype_0',['InitialGuessType',['../namespaceippl_1_1nodes1d.html#a1e96861fc28b05d5cdd9a68fe279f6a1',1,'ippl::nodes1d']]],
+  ['iobackend_1',['IOBackend',['../namespaceippl.html#ac20f3a8b3bf1630274e9f6ff08c0bec4',1,'ippl']]]
 ];
