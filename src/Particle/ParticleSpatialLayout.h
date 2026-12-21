@@ -139,9 +139,8 @@ namespace ippl {
         /*!
          * For each local particle, determine its destination rank, write the
          * indices of leaving particles into `sendIds_d_`, populate the
-         * per-rank send-count and offset buffers, build a compacted list of
-         * destination ranks, and mark each particle's "is leaving" status in
-         * `leaving_d_` so the destroy pass doesn't have to recompute it.
+         * per-rank send-count and offset buffers, and build a compacted list of
+         * destination ranks.
          * @return number of leaving particles on this rank
          */
         template <typename ParticleContainer>
@@ -154,7 +153,6 @@ namespace ippl {
         hash_type sendIds_d_;          // [capacity >= max nInvalid seen]
         locate_type cursor_d_;         // [nRanks] per-rank insertion cursor
         locate_type destRanks_d_;      // [nRanks] (compacted list)
-        bool_type leaving_d_;          // [capacity >= max nLocal seen] mask
 
         // Note: A rank-1 view avoids Kokkos' deprecated legacy conversion
         // for rank-0 View deep copies.
@@ -182,12 +180,10 @@ namespace ippl {
 
         // capacities
         size_t sendIds_capacity_ = 0;
-        size_t leaving_capacity_ = 0;
         int nRanks_              = 0;
 
         void initScratch(int nRanks);
         void ensureSendCapacity(size_t nInvalid);
-        void ensureLeavingCapacity(size_t nLocal);
         void ensureNeighborsCached();
 
         void countExchangeRMA();

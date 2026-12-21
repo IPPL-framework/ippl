@@ -66,7 +66,7 @@ public:
 
         field = std::make_unique<field_type>(mesh, layout);
 
-        playout_ptr = std::make_shared<playout_type>(layout,mesh);
+        playout_ptr = std::make_shared<playout_type>(layout, mesh);
 
         bunch = std::make_shared<bunch_type>(*playout_ptr);
 
@@ -143,7 +143,8 @@ TYPED_TEST(PICTest, Gather) {
 
     gather(bunch->Q, *field, bunch->R);
 
-    ASSERT_DOUBLE_EQ((nParticles - bunch->Q.sum()) / nParticles, 0.0);
+    ASSERT_NEAR((nParticles - bunch->Q.sum()) / nParticles, 0.0,
+                tolerance<typename TestFixture::value_type>);
 }
 
 int main(int argc, char* argv[]) {

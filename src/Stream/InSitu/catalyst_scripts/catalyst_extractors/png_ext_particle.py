@@ -200,7 +200,7 @@ ippl_producer = PVTrivialProducer(registrationName=parsed.channel_name)
 
 # subset_extractor
 # subset_extractor = ExtractBlock(registrationName='Selected_Parts', Input=ippl_producer)
-# subset_extractor.Selectors = ['//particles'] 
+# subset_extractor.Selectors = ['//particles']
 # ippl_particle = MergeBlocks(registrationName='Merged_Subset', Input=subset_extractor)
 # ippl_particle.MergePartitionsOnly = 0
 
