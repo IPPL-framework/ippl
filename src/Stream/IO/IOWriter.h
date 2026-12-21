@@ -14,11 +14,39 @@
 namespace ippl {
     class IOWriter;
 
+    namespace detail::io {
+        template <unsigned Dim>
+        std::vector<std::string> cartesianLabels() {
+            static_assert(Dim >= 1 && Dim <= 3);
+            const std::array<std::string, 3> axes{"x", "y", "z"};
+            return {axes.begin(), axes.begin() + Dim};
+        }
+
+        template <class Value>
+        RecordMetadata cartesianRecord(Units units) {
+            RecordMetadata record{units, {}};
+            if constexpr (Components<Value>::VECTOR)
+                record.components = cartesianLabels<Components<Value>::COUNT>();
+            return record;
+        }
+    }  // namespace detail::io
+
     /** Typed, borrowed attributes. The owning writer fixes registration at open(). */
     class ParticleOutputBinding {
     public:
         ParticleOutputBinding(const ParticleOutputBinding&)            = delete;
         ParticleOutputBinding& operator=(const ParticleOutputBinding&) = delete;
+
+        /// Use Cartesian component labels for vectors and no labels for scalars.
+        template <class Attribute>
+        void bind(const Attribute& attribute, Units units) {
+            bind(attribute, detail::io::cartesianRecord<typename Attribute::value_type>(units));
+        }
+        template <class Attribute>
+        void bind(std::string_view name, const Attribute& attribute, Units units) {
+            bind(name, attribute,
+                 detail::io::cartesianRecord<typename Attribute::value_type>(units));
+        }
         template <class Attribute>
         void bind(const Attribute& attribute, RecordMetadata metadata) {
             addAttribute(attribute.get_name(),
@@ -78,10 +106,9 @@ namespace ippl {
                 });
                 return result;
             };
-            RecordMetadata metadata{
-                {positions.lengthUnitSI, {1, 0, 0, 0, 0, 0, 0}}, {}, positions.timeOffset};
-            const std::array<std::string, 3> axes{"x", "y", "z"};
-            metadata.components.assign(axes.begin(), axes.begin() + Vector::dim);
+            RecordMetadata metadata{{positions.lengthUnitSI, {1, 0, 0, 0, 0, 0, 0}},
+                                    detail::io::cartesianLabels<Vector::dim>(),
+                                    positions.timeOffset};
             binding->records_m.emplace("position",
                                        detail::io::attributeSource(particles.R, metadata));
             if constexpr (ParticleContainer::EnableIDs)
@@ -89,6 +116,16 @@ namespace ippl {
                     "id", detail::io::attributeSource(particles.ID, RecordMetadata{{1.0, {}}, {}}));
             return addParticleSource(std::move(speciesName), std::move(binding));
         }
+        /// Register a cell-centred Cartesian field. The grid scale is in metres per mesh unit.
+        template <class Field>
+        void addCellCenteredField(std::string recordName, const Field& field, Units units,
+                                  double gridUnitSI) {
+            addField(
+                std::move(recordName), field,
+                {detail::io::cartesianRecord<typename Field::value_type>(units), gridUnitSI,
+                 detail::io::cartesianLabels<Field::dim>(), std::vector<double>(Field::dim, 0.5)});
+        }
+
         template <class Field>
         void addField(std::string recordName, const Field& field, FieldMetadata metadata) {
             auto source = detail::io::fieldSource(recordName, field, std::move(metadata));

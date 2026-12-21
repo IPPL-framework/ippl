@@ -162,22 +162,19 @@ namespace alpine_stream {
                 // not depend on the container's Catalyst-facing attribute names.
                 species.bind(
                     "velocity", this->pcontainer_m->P,
-                    {{options_m.lengthUnitSI / options_m.writer.timeUnitSI, {1, 0, -1, 0, 0, 0, 0}},
-                     {"x", "y", "z"}});
+                    ippl::Units::velocity(options_m.lengthUnitSI / options_m.writer.timeUnitSI));
                 writer_m->setParticleAttributeSelection(
                     "electrons", ippl::ParticleAttributeSelection::minimal({"velocity"})
                                      .withParticleIds()
                                      .withRankIds(false));
             } else {
                 // Landau's E and rho are normalized quantities, not SI-valued records.
-                const ippl::FieldMetadata electricMetadata{{{1.0, {}}, {"x", "y", "z"}},
-                                                           options_m.lengthUnitSI,
-                                                           {"x", "y", "z"},
-                                                           {0.5, 0.5, 0.5}};
-                auto densityMetadata = electricMetadata;
-                densityMetadata.record.components.clear();
-                writer_m->addField("electric_field", this->fcontainer_m->getE(), electricMetadata);
-                writer_m->addField("charge_density", this->fcontainer_m->getRho(), densityMetadata);
+                writer_m->addCellCenteredField("electric_field", this->fcontainer_m->getE(),
+                                               ippl::Units::dimensionless(),
+                                               options_m.lengthUnitSI);
+                writer_m->addCellCenteredField("charge_density", this->fcontainer_m->getRho(),
+                                               ippl::Units::dimensionless(),
+                                               options_m.lengthUnitSI);
             }
             try {
                 writer_m->open();

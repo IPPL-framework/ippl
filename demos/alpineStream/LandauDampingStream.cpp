@@ -12,6 +12,10 @@ const char* TestName = "LandauDampingStream";
 namespace {
     void usage() {
         const ippl::IOOptions defaults;
+        const char* backend = defaults.backend == ippl::IOBackend::H5hut ? "h5hut"
+                              : defaults.openPMD.backend == ippl::OpenPMDBackend::BP5
+                                  ? "openpmd-bp5"
+                                  : "openpmd-hdf5";
         std::cout
             << "LandauDampingStream nx ny nz totalParticles steps solver lbThreshold LeapFrog\n"
                "  [preconditioner arguments] [--output-dir PATH] [--io-backend "
@@ -31,6 +35,9 @@ namespace {
                "  The same selection can be made at run time with the env var\n"
                "  IPPL_STREAM_COLLECTIVE (default: all); --collective takes precedence.\n"
                "For PCG, supply a preconditioner such as jacobi after LeapFrog.\n"
+               "Defaults: particles, 64 MiB staging, length and time scales 1, backend "
+            << backend
+            << ".\n"
                "Output path: --output-dir > IPPL_IO_OUTPUT_DIR > IPPL_OPENPMD_OUTPUT_DIR.\n"
                "Default directory: "
             << defaults.defaultDirectory().string()

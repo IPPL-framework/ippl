@@ -70,6 +70,18 @@ namespace ippl {
         double unitSI;
         // SI exponents: length, mass, time, current, temperature, amount, luminosity.
         std::array<double, 7> dimension;
+
+        static constexpr Units dimensionless() { return {1.0, {}}; }
+        /// The scale converts one stored velocity unit to metres per second.
+        static constexpr Units velocity(double unitSI) { return {unitSI, {1, 0, -1, 0, 0, 0, 0}}; }
+        /// The scale converts one stored electric field unit to volts per metre.
+        static constexpr Units electricField(double unitSI) {
+            return {unitSI, {1, 1, -3, -1, 0, 0, 0}};
+        }
+        /// The scale converts one stored charge density unit to coulombs per cubic metre.
+        static constexpr Units chargeDensity(double unitSI) {
+            return {unitSI, {-3, 0, 1, 1, 0, 0, 0}};
+        }
     };
     struct TimeOffset {
         double constant         = 0.0;

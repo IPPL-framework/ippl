@@ -248,6 +248,57 @@ namespace {
         EXPECT_TRUE(fs::exists(dir / "keep.txt"));
     }
 
+    // Component labels follow the value type, even for a 3-vector on a 2D mesh. Preserve
+    // explicit unit scales, cell centres and the distinction between attribute and file names.
+    // A new nested output directory must work with a trailing separator.
+    TEST_F(IOTest, CartesianMetadata) {
+        using Mesh  = ippl::UniformCartesian<double, 2>;
+        using Field = ippl::Field<ippl::Vector<double, 3>, 2, Mesh, Mesh::DefaultCentering>;
+        ippl::NDIndex<2> domain{ippl::Index(8), ippl::Index(9)};
+        ippl::FieldLayout<2> fieldLayout(comm(), domain, {true, true});
+        Mesh mesh(domain, {1, 1}, {0, 0});
+        Field field(mesh, fieldLayout);
+        field = ippl::Vector<double, 3>(1.0);
+        Layout layout;
+        Particles particles(layout);
+        particles.create(2, true);
+        particles.P = ippl::Vector<float, 3>(2.0f);
+        particles.q = 3.0;
+
+        auto settings = options();
+        settings.directory /= "fields/";
+        settings.stagingBytes = 4096;
+        ippl::IOWriter writer(settings, comm());
+        auto& species = writer.addParticles("electrons", particles, {1.0});
+        species.bind("v", particles.P, ippl::Units::velocity(0.25));
+        species.bind(particles.q, ippl::Units::dimensionless());
+        writer.setParticleAttributeSelection(
+            "electrons", ippl::ParticleAttributeSelection::minimal({"velocity", "charge"}));
+        writer.addCellCenteredField("E", field, ippl::Units::electricField(3.0), 0.125);
+        writer.open();
+        writer.write({1, 1.0, 1.0});
+        writer.close();
+
+        ippl::IOReader reader(writer.directory(), comm());
+        reader.open();
+        const auto iteration = reader.inspect(1);
+        const auto& records  = iteration.particles.at(0).records;
+        const auto& velocity = records.at("v").metadata;
+        const std::vector<std::string> xyz{"x", "y", "z"};
+        EXPECT_EQ(velocity.components, xyz);
+        EXPECT_DOUBLE_EQ(velocity.units.unitSI, 0.25);
+        EXPECT_EQ(velocity.units.dimension, (std::array<double, 7>{1, 0, -1, 0, 0, 0, 0}));
+        EXPECT_TRUE(records.at("charge").metadata.components.empty());
+        const auto& electric = iteration.fields.at(0).metadata;
+        EXPECT_EQ(electric.record.components, xyz);
+        EXPECT_DOUBLE_EQ(electric.record.units.unitSI, 3.0);
+        EXPECT_EQ(electric.record.units.dimension, (std::array<double, 7>{1, 1, -3, -1, 0, 0, 0}));
+        EXPECT_DOUBLE_EQ(electric.gridUnitSI, 0.125);
+        EXPECT_EQ(electric.axisLabels, (std::vector<std::string>{"x", "y"}));
+        EXPECT_EQ(electric.samplePosition, (std::vector<double>{0.5, 0.5}));
+        reader.close();
+    }
+
     // Preserve exact values and units through chunked writes, empty species/ranks and source
     // reuse; two species have different counts and independent all-except/minimal selection.
     TEST_F(IOTest, ParticlesChangingCountsAndSelection) {
