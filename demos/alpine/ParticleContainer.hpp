@@ -7,9 +7,9 @@
 
 // Define the ParticlesContainer class
 template <typename T, unsigned Dim = 3, typename... IDProperties>
-class ParticleContainer : public ippl::ParticleBase<
-                              ippl::ParticleSpatialLayout<T, Dim, ippl::UniformCartesian<T, Dim>>,
-                              IDProperties...> {
+class ParticleContainer
+    : public ippl::ParticleBase<ippl::ParticleSpatialLayout<T, Dim, ippl::UniformCartesian<T, Dim>>,
+                                IDProperties...> {
     using Base =
         ippl::ParticleBase<ippl::ParticleSpatialLayout<T, Dim, ippl::UniformCartesian<T, Dim>>,
                            IDProperties...>;

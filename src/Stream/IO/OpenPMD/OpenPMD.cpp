@@ -362,7 +362,7 @@ namespace ippl::detail::io {
                                 field.metadata.gridUnitSI = mesh.gridUnitSI();
                                 field.metadata.axisLabels = mesh.axisLabels();
                                 field.indexBegin          = mesh.getAttribute("ippl_indexBegin")
-                                                                .get<std::vector<std::int64_t>>();
+                                                       .get<std::vector<std::int64_t>>();
                                 field.meshOrigin =
                                     mesh.getAttribute("ippl_meshOrigin").get<std::vector<double>>();
                                 field.spacing          = mesh.gridSpacing<double>();

@@ -45,7 +45,7 @@ template <typename T, unsigned Dim, typename... IDProperties>
 class LandauDampingManager : public AlpineManager<T, Dim, IDProperties...> {
 public:
     using ParticleContainer_t = ParticleContainer<T, Dim, IDProperties...>;
-    using view_type = typename ParticleContainer_t::particle_position_type::view_type;
+    using view_type           = typename ParticleContainer_t::particle_position_type::view_type;
     using FieldContainer_t    = FieldContainer<T, Dim>;
     using FieldSolver_t       = FieldSolver<T, Dim>;
     using LoadBalancer_t      = LoadBalancer<T, Dim, IDProperties...>;
@@ -58,7 +58,7 @@ public:
                          std::string& solver_, std::string& stepMethod_,
                          std::vector<std::string> preconditioner_params_)
         : AlpineManager<T, Dim, IDProperties...>(totalP_, nt_, nr_, lbt_, solver_, stepMethod_,
-                                preconditioner_params_) {}
+                                                 preconditioner_params_) {}
 
     ~LandauDampingManager() {}
 

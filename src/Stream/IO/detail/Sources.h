@@ -160,7 +160,7 @@ namespace ippl::detail::io {
                 info.meshOrigin.push_back(mesh.getOrigin()[d]);
                 info.spacing.push_back(mesh.getMeshSpacing(d));
                 info.gridGlobalOffset.push_back(mesh.getOrigin()[d]
-                                                + domain[d].first() * mesh.getMeshSpacing(d));
+                                                               + domain[d].first() * mesh.getMeshSpacing(d));
             }
             return info;
         };
