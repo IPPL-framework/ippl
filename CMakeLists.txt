@@ -17,7 +17,7 @@ endif()
 # ------------------------------------------------------------------------------
 # Project declaration and version
 # ------------------------------------------------------------------------------
-project(IPPL VERSION 3.5.0 LANGUAGES CXX)
+project(IPPL VERSION 3.6.0 LANGUAGES CXX)
 
 # ------------------------------------------------------------------------------
 # Hermetic runtime resolution for locally built (FetchContent) libraries

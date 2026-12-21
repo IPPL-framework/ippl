@@ -45,15 +45,4 @@ jobs:
           echo "Checking files:"
           echo "${{ steps.files.outputs.files }}"
 
-          FAIL=0
-          echo "${{ steps.files.outputs.files }}" | tr ' ' '\n' | xargs -n1 -I{} sh -c '
-            clang-format --dry-run "{}"
-            if [ $? -ne 0 ]; then
-              echo "Formatting issue: {}"
-              FAIL=1
-            fi
-          '
-          if [ $FAIL -ne 0 ]; then
-            echo "Some files need clang-format fixes."
-            exit 1
-          fi
+          echo "${{ steps.files.outputs.files }}" | xargs clang-format --dry-run --Werror

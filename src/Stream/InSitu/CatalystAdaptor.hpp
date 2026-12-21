@@ -85,11 +85,13 @@ namespace ippl {
     inline void CatalystAdaptor::setParticleAttributeSelection(
         const std::string& label, ParticleAttributeSelection selection) {
         if (initialized_m) {
-            throw IpplException("CatalystAdaptor::setParticleAttributeSelection",
-                                "Configure particle attributes before Initialize(), or after Finalize().");
+            throw IpplException(
+                "CatalystAdaptor::setParticleAttributeSelection",
+                "Configure particle attributes before Initialize(), or after Finalize().");
         }
         if (label.empty()) {
-            throw IpplException("CatalystAdaptor::setParticleAttributeSelection", "Empty channel label.");
+            throw IpplException("CatalystAdaptor::setParticleAttributeSelection",
+                                "Empty channel label.");
         }
         particleAttributeSelections_m.insert_or_assign(label, std::move(selection));
     }
@@ -97,7 +99,7 @@ namespace ippl {
     inline const ParticleAttributeSelection& CatalystAdaptor::getParticleAttributeSelection(
         const std::string& label) const {
         static const auto DEFAULT_SELECTION = ParticleAttributeSelection::all();
-        const auto it = particleAttributeSelections_m.find(label);
+        const auto it                       = particleAttributeSelections_m.find(label);
         return it == particleAttributeSelections_m.end() ? DEFAULT_SELECTION : it->second;
     }
 
@@ -121,7 +123,7 @@ namespace ippl {
         };
         for (const auto& [label, names] : particleAttributeNames) {
             const auto& selection = getParticleAttributeSelection(label);
-            const auto reason = selection.validationError(names);
+            const auto reason     = selection.validationError(names);
             if (!reason.empty() && error.empty()) {
                 error = "Particle channel '" + label + "': " + reason;
             }
@@ -130,9 +132,11 @@ namespace ippl {
             append(selection.includesParticleIds() ? "ids" : "no ids");
             append(selection.includesRankIds() ? "ranks" : "no ranks");
             append(std::to_string(selection.names().size()));
-            for (const auto& name : selection.names()) append(name);
+            for (const auto& name : selection.names())
+                append(name);
             append(std::to_string(names.size()));
-            for (const auto& name : names) append(name);
+            for (const auto& name : names)
+                append(name);
         }
         if (signature.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
             error = "Particle attribute configuration is too large for MPI validation.";
@@ -143,8 +147,9 @@ namespace ippl {
         MPI_Allreduce(MPI_IN_PLACE, &invalid, 1, MPI_INT, MPI_MAX, MPI_COMM_WORLD);
         if (invalid) {
             throw IpplException("CatalystAdaptor::Initialize",
-                                error.empty() ? "Invalid particle attribute selection on another MPI rank."
-                                              : error);
+                                error.empty()
+                                    ? "Invalid particle attribute selection on another MPI rank."
+                                    : error);
         }
         int length = static_cast<int>(signature.size());
         MPI_Bcast(&length, 1, MPI_INT, 0, MPI_COMM_WORLD);
@@ -164,7 +169,8 @@ namespace ippl {
             return;
 
         if (initialized_m) {
-            throw IpplException("CatalystAdaptor::Initialize", "Finalize before reinitializing Catalyst.");
+            throw IpplException("CatalystAdaptor::Initialize",
+                                "Finalize before reinitializing Catalyst.");
         }
         validateParticleAttributeSelections();
         node_m.reset();
@@ -336,7 +342,7 @@ namespace ippl {
         // Channel tree will be built on first Execute() and reused thereafter.
         node_m.reset();
         channelsBuilt_m = false;
-        initialized_m = true;
+        initialized_m   = true;
 
         catalystInfo_m
             << level4
@@ -442,7 +448,7 @@ namespace ippl {
         if (err != catalyst_status_ok) {
             std::cerr << "Failed to finalize Catalyst: " << err << std::endl;
         }
-        initialized_m = false;
+        initialized_m   = false;
         channelsBuilt_m = false;
         node_m.reset();
         viewRegistry_m.clear();
@@ -578,11 +584,11 @@ namespace ippl {
             }
 
             if (localNum == 0) {
-                using Component = typename RAttrib_t::value_type::value_type;
+                using Component    = typename RAttrib_t::value_type::value_type;
                 const char* axes[] = {"x", "y", "z"};
                 for (unsigned d = 0; d < ParticleDim && d < 3; ++d) {
-                    data[std::string("coordsets/p_explicit_coords/values/") + axes[d]]
-                        .set_external(static_cast<Component*>(nullptr), 0);
+                    data[std::string("coordsets/p_explicit_coords/values/") + axes[d]].set_external(
+                        static_cast<Component*>(nullptr), 0);
                 }
             }
 
@@ -646,18 +652,19 @@ namespace ippl {
             }
 
             if (localNum == 0) {
-                using Component = typename RAttrib_t::value_type::value_type;
+                using Component    = typename RAttrib_t::value_type::value_type;
                 const char* axes[] = {"x", "y", "z"};
                 for (unsigned d = 0; d < ParticleDim && d < 3; ++d) {
-                    R_field[std::string("values/") + axes[d]]
-                        .set_external(static_cast<Component*>(nullptr), 0);
+                    R_field[std::string("values/") + axes[d]].set_external(
+                        static_cast<Component*>(nullptr), 0);
                 }
             }
 
             // User-defined attributes (persistent mirrors via prepareConduitNode)
             pc.forAllAttributes([&]<typename Attributes>(const Attributes& atts) {
                 for (auto* attribute : atts) {
-                    if (!pc.isBuiltinAttribute(attribute) && selection.selects(attribute->get_name())) {
+                    if (!pc.isBuiltinAttribute(attribute)
+                        && selection.selects(attribute->get_name())) {
                         attribute->prepareConduitNode(localNum, fields, info);
                     }
                 }
@@ -772,7 +779,8 @@ namespace ippl {
                 // Deep-copy selected user-defined attributes
                 pc.forAllAttributes([&]<typename Attributes>(const Attributes& atts) {
                     for (auto* attribute : atts) {
-                        if (!pc.isBuiltinAttribute(attribute) && selection.selects(attribute->get_name())) {
+                        if (!pc.isBuiltinAttribute(attribute)
+                            && selection.selects(attribute->get_name())) {
                             attribute->updateConduitData();
                         }
                     }
