@@ -89,7 +89,7 @@ namespace ippl {
         std::vector<std::shared_ptr<Channel>> channels_m;
         // True after the channel Conduit tree has been built (first Execute)
         bool channelsBuilt_m = false;
-        bool initialized_m = false;
+        bool initialized_m   = false;
         std::map<std::string, ParticleAttributeSelection> particleAttributeSelections_m;
         std::map<std::string, std::function<std::vector<std::string>()>> particleAttributeSources_m;
 
@@ -498,7 +498,8 @@ namespace ippl {
             const std::string& label,
             ParticleAttributeSelection selection = ParticleAttributeSelection::all());
 
-        const ParticleAttributeSelection& getParticleAttributeSelection(const std::string& label) const;
+        const ParticleAttributeSelection& getParticleAttributeSelection(
+            const std::string& label) const;
 
         /**
          * @brief Forces a refresh of a specific array (replaces rememberNow).
