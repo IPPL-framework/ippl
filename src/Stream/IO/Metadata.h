@@ -24,7 +24,11 @@ namespace ippl {
         Independent
     };
     struct OpenPMDSettings {
-        OpenPMDBackend backend    = OpenPMDBackend::HDF5;
+#if defined(IPPL_ENABLE_OPENPMD) && !IPPL_OPENPMD_HAVE_HDF5 && IPPL_OPENPMD_HAVE_ADIOS2
+        OpenPMDBackend backend = OpenPMDBackend::BP5;
+#else
+        OpenPMDBackend backend = OpenPMDBackend::HDF5;
+#endif
         std::string backendConfig = "{}";
     };
     struct H5hutSettings {
@@ -39,7 +43,11 @@ namespace ippl {
     };
     struct IOOptions {
         std::filesystem::path directory;
-        IOBackend backend        = IOBackend::OpenPMD;
+#ifdef IPPL_ENABLE_OPENPMD
+        IOBackend backend = IOBackend::OpenPMD;
+#else
+        IOBackend backend = IOBackend::H5hut;
+#endif
         double timeUnitSI        = 1.0;
         std::size_t stagingBytes = 64 * 1024 * 1024;
         OpenPMDSettings openPMD;
