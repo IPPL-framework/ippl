@@ -280,6 +280,7 @@ namespace ippl {
         void signConduitBlueprintNode(const size_type Np_local, conduit_cpp::Node& node_fields,
                                       ViewRegistry& viewRegistry, Inform& ca_m, Inform& ca_warn,
                                       const bool forceHostCopy) const override;
+
         void prepareConduitNode(const size_type Np_local, conduit_cpp::Node& node_fields,
                                 Inform& ca_m) const override;
 

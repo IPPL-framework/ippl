@@ -109,6 +109,7 @@ namespace ippl {
                                                   ViewRegistry& viewRegistry, Inform& ca_m,
                                                   Inform& ca_warn,
                                                   const bool forceHostCopy) const = 0;
+
             /// Allocate a persistent host mirror and set Conduit external
             /// pointers.  Called once during channel init.
             virtual void prepareConduitNode(const size_type Np_local,
