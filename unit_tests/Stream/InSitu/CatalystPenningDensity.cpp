@@ -1,4 +1,4 @@
-// Unit test: PenningTrapInSitu exports deposited density before FFT workspace reuse.
+// Unit test: PenningTrapInSitu preserves deposited density and its global L2 norm.
 // Runs three real FFT/LeapFrog steps with two MPI ranks by default. An observer
 // saves owned source cells immediately after deposition in the default Kokkos
 // space, then compares them with the exact capture-backend payload after solve.
@@ -21,16 +21,25 @@ namespace {
         using Manager = alpine_stream::PenningTrapInSituManager;
         using Manager::Manager;
         std::vector<double> density_m;
+        double expectedNorm_m = 0.0;
 
         void par2grid() override {
             Manager::par2grid();
-            density_m = snapshot_test::interior(this->getFieldContainer()->getRho());
+            const auto& rho = this->getFieldContainer()->getRho();
+            density_m       = snapshot_test::interior(rho);
+            expectedNorm_m  = std::sqrt(ippl::innerProduct(rho, rho));
+        }
+
+        void dump() override {
+            Manager::dump();
+            EXPECT_NEAR(this->rhoNorm_m, expectedNorm_m, 1e-12 * expectedNorm_m);
         }
     };
 }  // namespace
 
-// Initialization must not export a frame. From cycle zero, density must match the deposited field,
-// even though FFT GRAD output replaces rho with E_z and diagnostics later reuse it.
+// The initial and subsequent dumps must retain the global norm of the deposited field.
+// Initialization exports no frame. From cycle zero, exported density must match the same
+// field even though FFT GRAD output replaces rho with E_z and diagnostics later reuse it.
 TEST(CatalystPenningDensity, DepositedValuesSurviveFFTAndDiagnostics) {
     Vector_t<int, 3> cells(8);
     std::string solver = "FFT";

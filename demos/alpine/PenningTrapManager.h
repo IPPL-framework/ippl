@@ -220,6 +220,12 @@ public:
         m << "particles created and initial conditions assigned " << endl;
     }
 
+    void par2grid() override {
+        AlpineManager<T, Dim>::par2grid();
+        // Save the norm of the solver input before the solve and diagnostics reuse rho.
+        this->rhoNorm_m = ippl::norm(this->fcontainer_m->getRho());
+    }
+
     void advance() override {
         if (this->stepMethod_m == "LeapFrog") {
             LeapFrogStep();
