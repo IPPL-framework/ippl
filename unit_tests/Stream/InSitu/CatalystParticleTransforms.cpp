@@ -105,10 +105,12 @@ TEST(CatalystParticleTransforms, MovingDomainWithoutParticles) {
             auto coords        = channel["data/" + name + "/coordsets/bound_helper_coords"];
             const char* axes[] = {"x", "y", "z"};
             for (int d = 0; d < 3; ++d) {
+                // Note: explicit std::vector construction; a braced-init-list here is
+                // mangled by nvcc's cudafe when lowering generic lambdas (CUDA 13.4).
                 snapshot_test::expectValues(coords[std::string("origin/") + axes[d]],
-                                                    {region[d].min()});
+                                                    std::vector<double>{region[d].min()});
                 snapshot_test::expectValues(coords[std::string("spacing/d") + axes[d]],
-                                                    {region[d].max() - region[d].min()});
+                                                    std::vector<double>{region[d].max() - region[d].min()});
             }
         };
         check("boundingbox", layout.getDomain());
