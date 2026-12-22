@@ -11,6 +11,7 @@
 #include <limits>
 #include <memory>
 #include <numeric>
+#include <optional>
 #include <type_traits>
 
 #include "Manager/datatypes.h"
@@ -172,7 +173,9 @@ namespace alpine_stream {
                 writer_m->addCellCenteredField("electric_field", this->fcontainer_m->getE(),
                                                ippl::Units::dimensionless(),
                                                options_m.lengthUnitSI);
-                writer_m->addCellCenteredField("charge_density", this->fcontainer_m->getRho(),
+                // The "none" benchmark skips deposition and uses the initial field directly.
+                const auto& density = density_m ? *density_m : this->fcontainer_m->getRho();
+                writer_m->addCellCenteredField("charge_density", density,
                                                ippl::Units::dimensionless(),
                                                options_m.lengthUnitSI);
             }
@@ -190,6 +193,23 @@ namespace alpine_stream {
         void pre_step() override {
             IpplTimings::startTimer(stepTimer_m);
             LandauWithIds::pre_step();
+        }
+
+        void par2grid() override {
+            LandauWithIds::par2grid();
+            if (!options_m.enabled || options_m.kind != OutputKind::Fields)
+                return;
+
+            // FFT reuses rho for the electric field components. Keep the same snapshot
+            // bound to the writer even when load balancing changes the local domain.
+            const auto& rho = this->fcontainer_m->getRho();
+            if (!density_m) {
+                density_m.emplace(rho.get_mesh(), rho.getLayout(), rho.getNghost());
+            } else if (density_m->getOwned() != rho.getOwned()
+                       || density_m->getNghost() != rho.getNghost()) {
+                density_m->updateLayout(rho.getLayout(), rho.getNghost());
+            }
+            Kokkos::deep_copy(density_m->getView(), rho.getView());
         }
 
         void advance() override {
@@ -375,6 +395,7 @@ namespace alpine_stream {
             }
         }
         OutputOptions options_m;
+        std::optional<Field_t<DIM>> density_m;
         std::unique_ptr<ippl::IOWriter> writer_m;
         IpplTimings::TimerRef openTimer_m    = IpplTimings::getTimer("ioOpen");
         IpplTimings::TimerRef syncTimer_m    = IpplTimings::getTimer("ioSync");
