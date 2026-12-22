@@ -19,11 +19,103 @@
 //     Example:
 //     srun ./PenningTrap 128 128 128 10000 300 FFT 0.01 LeapFrog --overallocate 1.0 --info 10
 
-#include "PenningTrapDriver.h"
+constexpr unsigned Dim = 3;
+using T                = double;
+const char* TestName   = "PenningTrap";
+
+#include "Ippl.h"
+
+#include <Kokkos_MathematicalConstants.hpp>
+#include <Kokkos_MathematicalFunctions.hpp>
+#include <Kokkos_Random.hpp>
+#include <chrono>
+#include <cstdlib>
+#include <iostream>
+#include <random>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "Manager/datatypes.h"
+
+#include "Utility/IpplTimings.h"
+
+#include "Manager/PicManager.h"
 #include "PenningTrapManager.h"
 
-const char* TestName = "PenningTrap";
-
 int main(int argc, char* argv[]) {
-    return runPenningTrap<PenningTrapManager<double, 3>>(argc, argv);
+    ippl::initialize(argc, argv);
+    int exit_code = 0;
+    {
+        try {
+            Inform msg(TestName);
+
+            static IpplTimings::TimerRef mainTimer = IpplTimings::getTimer("total");
+            IpplTimings::startTimer(mainTimer);
+
+            if (argc < 9) {
+                throw IpplException(
+                    TestName,
+                    "Expected nx ny nz totalParticles steps solver lbThreshold LeapFrog "
+                    "[preconditioner arguments] [IPPL options]");
+            }
+            int arg = 1;
+            Vector_t<int, Dim> nr;
+
+            for (unsigned d = 0; d < Dim; d++) {
+                nr[d] = std::atoi(argv[arg++]);
+            }
+            size_type totalP        = std::atoll(argv[arg++]);
+            int nt                  = std::atoi(argv[arg++]);
+            std::string solver      = argv[arg++];
+            double lbt              = std::atof(argv[arg++]);
+            std::string step_method = argv[arg++];
+
+            std::vector<std::string> preconditioner_params;
+
+            if (solver == "PCG" || solver == "FEM_PRECON") {
+                while (arg < argc) {
+                    const std::string token = argv[arg];
+                    if (token.starts_with("--") || token == "-b" || token == "-i") {
+                        break;
+                    }
+                    preconditioner_params.push_back(token);
+                    ++arg;
+                }
+            }
+
+            PenningTrapManager<T, Dim> manager(totalP, nt, nr, lbt, solver, step_method,
+                                               preconditioner_params);
+
+            // Perform pre-run operations, including creating mesh, particles,...
+            manager.pre_run();
+
+            manager.setTime(0.0);
+
+            msg << "Starting iterations ..." << endl;
+
+            manager.run(manager.getNt());
+
+            msg << "End." << endl;
+
+            IpplTimings::stopTimer(mainTimer);
+            IpplTimings::print();
+            IpplTimings::print(std::string("timing.dat"));
+        } catch (const IpplException& ex) {
+            Inform err(TestName);
+            err << "IPPL exception: " << ex.what() << endl;
+            exit_code = 1;
+        } catch (const std::exception& ex) {
+            Inform err(TestName);
+            err << "Unhandled std::exception: " << ex.what() << endl;
+            exit_code = 1;
+        } catch (...) {
+            Inform err(TestName);
+            err << "Unhandled unknown exception" << endl;
+            exit_code = 1;
+        }
+    }
+    ippl::finalize();
+
+    return exit_code;
 }
