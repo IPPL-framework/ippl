@@ -1,5 +1,5 @@
-#ifndef IPPL_LANDAU_DAMPING_STREAM_MANAGER_H
-#define IPPL_LANDAU_DAMPING_STREAM_MANAGER_H
+#ifndef IPPL_LANDAU_DAMPING_IO_MANAGER_H
+#define IPPL_LANDAU_DAMPING_IO_MANAGER_H
 
 #include <algorithm>
 #include <array>
@@ -51,7 +51,7 @@ namespace alpine_stream {
     using LandauWithIds =
         LandauDampingManager<double, 3, Kokkos::DefaultExecutionSpace::memory_space>;
 
-    class LandauDampingStreamManager : public LandauWithIds {
+    class LandauDampingIOManager : public LandauWithIds {
     public:
         static constexpr unsigned DIM = 3;
         static constexpr std::uint64_t BYTES_PER_PARTICLE =
@@ -59,17 +59,17 @@ namespace alpine_stream {
         static_assert(sizeof(double) == 8);
         static_assert(std::is_same_v<ParticleContainer_t::index_type, std::int64_t>);
 
-        LandauDampingStreamManager(size_type particles, int steps, Vector_t<int, DIM>& grid,
-                                   double loadBalanceThreshold, std::string& solver,
-                                   std::string& stepMethod, std::vector<std::string> preconditioner,
-                                   OutputOptions output = {})
+        LandauDampingIOManager(size_type particles, int steps, Vector_t<int, DIM>& grid,
+                               double loadBalanceThreshold, std::string& solver,
+                               std::string& stepMethod, std::vector<std::string> preconditioner,
+                               OutputOptions output = {})
             : LandauWithIds(particles, steps, grid, loadBalanceThreshold, solver, stepMethod,
                             std::move(preconditioner))
             , options_m(std::move(output)) {
             if (!std::isfinite(options_m.lengthUnitSI) || options_m.lengthUnitSI <= 0
                 || !std::isfinite(options_m.writer.timeUnitSI) || options_m.writer.timeUnitSI <= 0
                 || particles > std::numeric_limits<std::uint64_t>::max() / BYTES_PER_PARTICLE)
-                throw IpplException("LandauDampingStream", "Invalid units or particle count");
+                throw IpplException("LandauDampingIO", "Invalid units or particle count");
         }
 
         // Minimal initialization for solver "none" (IO benchmark mode):
@@ -184,8 +184,7 @@ namespace alpine_stream {
             }
             IpplTimings::stopTimer(openTimer_m);
             if (ippl::Comm->rank() == 0)
-                std::cout << "LandauDampingStream output: " << writer_m->directory().string()
-                          << '\n';
+                std::cout << "LandauDampingIO output: " << writer_m->directory().string() << '\n';
         }
 
         void pre_step() override {
@@ -279,7 +278,7 @@ namespace alpine_stream {
                 const auto extent = this->fcontainer_m->getE().getDomain()[d].length();
                 if (cells
                     > std::numeric_limits<std::uint64_t>::max() / extent / (4 * sizeof(double)))
-                    throw IpplException("LandauDampingStream", "Field payload overflows uint64_t");
+                    throw IpplException("LandauDampingIO", "Field payload overflows uint64_t");
                 cells *= extent;
             }
             return cells * 4 * sizeof(double);
@@ -297,7 +296,7 @@ namespace alpine_stream {
             }
             MPI_Bcast(&failed, 1, MPI_INT, 0, ippl::Comm->getCommunicator());
             if (failed)
-                throw IpplException("LandauDampingStream", "Cannot open timing summary " + path);
+                throw IpplException("LandauDampingIO", "Cannot open timing summary " + path);
             if (rank == 0)
                 output << summaryHeader() << std::setprecision(17);
             const auto& step = IpplTimings::getMeasurements(stepTimer_m);
@@ -309,7 +308,7 @@ namespace alpine_stream {
             }
             MPI_Bcast(&failed, 1, MPI_INT, 0, ippl::Comm->getCommunicator());
             if (failed)
-                throw IpplException("LandauDampingStream", "Cannot write timing summary " + path);
+                throw IpplException("LandauDampingIO", "Cannot write timing summary " + path);
         }
 
         // Append the row for the most recently completed step to the summary

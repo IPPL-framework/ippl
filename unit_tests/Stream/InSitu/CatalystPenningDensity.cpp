@@ -1,10 +1,9 @@
-// Unit test: PenningTrap exports deposited density before FFT workspace reuse.
+// Unit test: PenningTrapInSitu exports deposited density before FFT workspace reuse.
 // Runs three real FFT/LeapFrog steps with two MPI ranks by default. An observer
 // saves owned source cells immediately after deposition in the default Kokkos
 // space, then compares them with the exact capture-backend payload after solve.
 
-constexpr unsigned Dim = 3;
-const char* TestName   = "CatalystPenningDensity";
+const char* TestName = "CatalystPenningDensity";
 
 #include "Ippl.h"
 
@@ -13,13 +12,13 @@ const char* TestName   = "CatalystPenningDensity";
 
 #include "Manager/datatypes.h"
 
-#include "PenningTrapManager.h"
+#include "PenningTrapInSituManager.h"
 #include "SnapshotTestUtils.h"
 
 namespace {
-    class ObservedPenning : public PenningTrapManager<double, 3> {
+    class ObservedPenning : public alpine_stream::PenningTrapInSituManager {
     public:
-        using Manager = PenningTrapManager<double, 3>;
+        using Manager = alpine_stream::PenningTrapInSituManager;
         using Manager::Manager;
         std::vector<double> density_m;
 
@@ -30,7 +29,7 @@ namespace {
     };
 }  // namespace
 
-// On first and subsequent steps, density must exactly match the deposited field,
+// Initialization must not export a frame. From cycle zero, density must match the deposited field,
 // even though FFT GRAD output replaces rho with E_z and diagnostics later reuse it.
 TEST(CatalystPenningDensity, DepositedValuesSurviveFFTAndDiagnostics) {
     Vector_t<int, 3> cells(8);
@@ -38,9 +37,14 @@ TEST(CatalystPenningDensity, DepositedValuesSurviveFFTAndDiagnostics) {
     std::string step   = "LeapFrog";
     ObservedPenning manager(256, 3, cells, 1., solver, step);
     manager.pre_run();
+    EXPECT_FALSE(snapshot_test::captured().has_path("catalyst/channels"));
     for (int it = 0; it < 3; ++it) {
         manager.advance();
         const auto root = snapshot_test::captured();
+        EXPECT_EQ(root["catalyst/state/cycle"].as_int32(), it);
+        EXPECT_DOUBLE_EQ(root["catalyst/state/time"].as_float64(), manager.getTime());
+        EXPECT_TRUE(root.has_path("catalyst/channels/ions/data/particles"));
+        EXPECT_TRUE(root.has_path("catalyst/channels/penning_mesh/data/fields/electrostatic"));
         snapshot_test::expectValues(
             root["catalyst/channels/penning_mesh/data/fields/density/values"], manager.density_m);
         EXPECT_TRUE(
@@ -52,7 +56,6 @@ TEST(CatalystPenningDensity, DepositedValuesSurviveFFTAndDiagnostics) {
         EXPECT_NE(manager.density_m, scalarAfterSolve);
         manager.post_step();
     }
-    manager.cat_viz.Finalize();
 }
 
 int main(int argc, char* argv[]) {

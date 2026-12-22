@@ -5,9 +5,9 @@
 #include <limits>
 #include <string_view>
 
-#include "LandauDampingStreamManager.h"
+#include "LandauDampingIOManager.h"
 
-const char* TestName = "LandauDampingStream";
+const char* TestName = "LandauDampingIO";
 
 namespace {
     void usage() {
@@ -17,7 +17,7 @@ namespace {
                                   ? "openpmd-bp5"
                                   : "openpmd-hdf5";
         std::cout
-            << "LandauDampingStream nx ny nz totalParticles steps solver lbThreshold LeapFrog\n"
+            << "LandauDampingIO nx ny nz totalParticles steps solver lbThreshold LeapFrog\n"
                "  [preconditioner arguments] [--output-dir PATH] [--io-backend "
                "openpmd-hdf5|openpmd-bp5|h5hut] [--collective all|data|metadata|none]\n"
                "  [--no-output] [--no-overwrite] [--no-solve] [--output-kind particles|fields] "
@@ -217,8 +217,8 @@ int main(int argc, char* argv[]) {
         const auto timestepping = IpplTimings::getTimer("timestepping");
         IpplTimings::startTimer(total);
         IpplTimings::startTimer(initialize);
-        alpine_stream::LandauDampingStreamManager manager(particles, steps, grid, threshold, solver,
-                                                          method, preconditioner, options);
+        alpine_stream::LandauDampingIOManager manager(particles, steps, grid, threshold, solver,
+                                                      method, preconditioner, options);
         manager.pre_run();
         Kokkos::fence("Landau initialization end");
         IpplTimings::stopTimer(initialize);

@@ -32,7 +32,7 @@ endif()
 
 if(IPPL_ENABLE_SOLVERS AND IPPL_ENABLE_FFT)
   add_ippl_test(CatalystPenningDensity
-               INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/../../../demos/alpine")
+               INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/demos/alpineStream")
   add_dependencies(CatalystPenningDensity ippl_snapshot_capture)
   list(APPEND _snapshot_tests CatalystPenningDensity)
 endif()

@@ -4,6 +4,8 @@
 #include <filesystem>
 #include <memory>
 
+#include "Manager/datatypes.h"
+
 #include "AlpineManager.h"
 #include "FieldContainer.hpp"
 #include "FieldSolver.hpp"
@@ -14,12 +16,6 @@
 #include "Random/InverseTransformSampling.h"
 #include "Random/NormalDistribution.h"
 #include "Random/Randn.h"
-
-#ifdef IPPL_ENABLE_CATALYST
-#include "Stream/InSitu/CatalystAdaptor.h"
-#endif
-
-using view_type = typename ippl::detail::ViewType<ippl::Vector<double, Dim>, 1>::view_type;
 
 template <typename T, unsigned Dim>
 class PenningTrapManager : public AlpineManager<T, Dim> {
@@ -48,11 +44,6 @@ private:
     double dxFinest_m;
     double alpha_m;
     double DrInv_m;
-
-#ifdef IPPL_ENABLE_CATALYST
-public:
-    ippl::CatalystAdaptor cat_viz{std::string{TestName}};
-#endif
 
 public:
     void pre_run() override {
@@ -133,27 +124,6 @@ public:
 
         this->grid2par();
 
-#ifdef IPPL_ENABLE_CATALYST
-        m << "Catalyst is enabled" << endl;
-
-        // New channel-based API: one mesh channel for fields, one
-        // particle channel for ions. Capture density before the FFT solver
-        // reuses rho as workspace; electrostatic updates at every export.
-        auto meshCh = cat_viz.addMeshChannel<3>("penning_mesh", this->fcontainer_m->getMesh(),
-                                                this->fcontainer_m->getFL());
-        meshCh.addArray("density", this->fcontainer_m->getRho(), ippl::UpdatePolicy::Manual);
-        meshCh.addArray("electrostatic", this->fcontainer_m->getE());
-
-        auto steerReg = ippl::MakeVisRegistryRuntimePtr();
-        cat_viz.addParticleChannel("ions", *this->pcontainer_m);
-
-        static IpplTimings::TimerRef CAinit = IpplTimings::getTimer("CAinit");
-        IpplTimings::startTimer(CAinit);
-        cat_viz.Initialize(steerReg);
-        IpplTimings::stopTimer(CAinit);
-
-#endif
-
         this->dump();
 
         m << "Done";
@@ -232,10 +202,10 @@ public:
 
         this->pcontainer_m->create(nlocal);
 
-        view_type R = this->pcontainer_m->R.getView();
+        auto R = this->pcontainer_m->R.getView();
         samplingR.generate(R, rand_pool64);
 
-        view_type P = this->pcontainer_m->P.getView();
+        auto P = this->pcontainer_m->P.getView();
 
         double muP[Dim] = {0.0, 0.0, 0.0};
         double sdP[Dim] = {1.0, 1.0, 1.0};
@@ -268,11 +238,6 @@ public:
         static IpplTimings::TimerRef updateTimer         = IpplTimings::getTimer("update");
         static IpplTimings::TimerRef domainDecomposition = IpplTimings::getTimer("loadBalance");
         static IpplTimings::TimerRef SolveTimer          = IpplTimings::getTimer("solve");
-
-#ifdef IPPL_ENABLE_CATALYST
-        static IpplTimings::TimerRef TMR_CAremember = IpplTimings::getTimer("CAremember");
-        static IpplTimings::TimerRef TMR_CAexecute  = IpplTimings::getTimer("CAexecute");
-#endif
 
         double alpha                            = this->alpha_m;
         double Bext                             = this->Bext_m;
@@ -333,13 +298,6 @@ public:
         // scatter the charge onto the underlying grid
         this->par2grid();
 
-        // Capture deposited density before the solver overwrites rho.
-#ifdef IPPL_ENABLE_CATALYST
-        IpplTimings::startTimer(TMR_CAremember);
-        cat_viz.refresh("density");
-        IpplTimings::stopTimer(TMR_CAremember);
-#endif
-
         // Field solve
         IpplTimings::startTimer(SolveTimer);
         this->fsolver_m->runSolver();
@@ -347,13 +305,6 @@ public:
 
         // gather E field
         this->grid2par();
-
-// trigger In Situ pipeline
-#ifdef IPPL_ENABLE_CATALYST
-        IpplTimings::startTimer(TMR_CAexecute);
-        cat_viz.Execute(it, this->time_m);
-        IpplTimings::stopTimer(TMR_CAexecute);
-#endif
 
         IpplTimings::startTimer(PTimer);
         auto R2view = pc->R.getView();

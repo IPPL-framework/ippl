@@ -12,13 +12,13 @@
 #include <filesystem>
 #include <gtest/gtest.h>
 
-#include "LandauDampingStreamManager.h"
+#include "LandauDampingIOManager.h"
 #include "Stream/IO/IOReader.h"
 
-const char* TestName = "LandauDampingStreamTest";
+const char* TestName = "LandauDampingIOTest";
 
 namespace {
-    using Manager   = alpine_stream::LandauDampingStreamManager;
+    using Manager   = alpine_stream::LandauDampingIOManager;
     using Particles = Manager::ParticleContainer_t;
     static_assert(!ParticleContainer<double, 3>::EnableIDs);
     static_assert(Particles::EnableIDs);
@@ -60,7 +60,7 @@ namespace {
 
     // Check exact per-step particle output and source nonmutation, unique IDs across migration
     // and repartitioning, metadata, I/O timers, the demo overwrite default and disabled output.
-    TEST(LandauDampingStream, OutputPreservesParticleStateAndIdsAcrossMigration) {
+    TEST(LandauDampingIO, OutputPreservesParticleStateAndIdsAcrossMigration) {
         IpplTimings::resetAllTimers();
         if (ippl::Comm->rank() == 0) {
             std::filesystem::remove_all("particles");
