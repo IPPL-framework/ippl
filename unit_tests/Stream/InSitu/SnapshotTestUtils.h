@@ -56,8 +56,10 @@ namespace snapshot_test {
                 const std::string axis(1, "xyz"[d]);
                 SCOPED_TRACE(axis);
                 EXPECT_EQ(coords[std::string("dims/") + "ijk"[d]].to_int32(), 2);
-                expectValues(coords["origin/" + axis], {region[d].min()});
-                expectValues(coords["spacing/d" + axis], {region[d].max() - region[d].min()});
+                // CUDA 13.4 can drop bare initializer lists when compiling lambdas.
+                expectValues(coords["origin/" + axis], std::vector<double>{region[d].min()});
+                expectValues(coords["spacing/d" + axis],
+                                 std::vector<double>{region[d].max() - region[d].min()});
             }
         };
         check("boundingbox", layout.getDomain());
