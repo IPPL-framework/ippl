@@ -31,10 +31,10 @@ if((CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
 endif()
 
 if(IPPL_ENABLE_SOLVERS AND IPPL_ENABLE_FFT)
-  add_ippl_test(CatalystPenningDensity
+  add_ippl_test(CatalystPenningTrap
                INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/demos/alpineStream")
-  add_dependencies(CatalystPenningDensity ippl_snapshot_capture)
-  list(APPEND _snapshot_tests CatalystPenningDensity)
+  add_dependencies(CatalystPenningTrap ippl_snapshot_capture)
+  list(APPEND _snapshot_tests CatalystPenningTrap)
 endif()
 
 set_tests_properties(${_snapshot_tests} PROPERTIES ENVIRONMENT
