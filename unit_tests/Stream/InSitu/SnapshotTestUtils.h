@@ -1,6 +1,6 @@
-// Test support: inspect backend-bound Catalyst snapshots and owned field cells.
-// Host copies use the field's execution/memory space; expected values follow the
-// x-fastest Conduit ordering and exclude ghost cells on each MPI rank.
+// Helpers for comparing the data sent to Catalyst with IPPL fields and domains.
+// interior() reads a host mirror and lists each rank's owned cells in x-fastest
+// order, skipping ghost cells.
 #pragma once
 
 #include "Ippl.h"
@@ -13,6 +13,8 @@
 #include "gtest/gtest.h"
 
 namespace snapshot_test {
+    // Read the last Initialize() or Execute() node saved by SnapshotCapture.cpp.
+    // This calls catalyst_results() on the test backend and never refreshes a field.
     inline conduit_cpp::Node captured() {
         conduit_cpp::Node node;
         EXPECT_EQ(catalyst_results(conduit_cpp::c_node(&node)), catalyst_status_ok);

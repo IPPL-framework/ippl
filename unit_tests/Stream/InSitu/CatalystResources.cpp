@@ -1,14 +1,18 @@
-// Check the scripts passed to the Catalyst capture backend by a relocated executable.
+// Verify how a relocated application finds IPPL's Python steering module.
 // Each MPI rank inspects its own initialization arguments without launching ParaView.
 
 #include "SnapshotTestUtils.h"
 #include "Stream/InSitu/CatalystAdaptor.h"
 
-// Application steering must prefer the installed Python module over the one in the
-// build tree. The working directory is deliberately outside the simulated prefix.
+// CMake places the executable and ippl_steering.py in a simulated installation.
+// With the build copy still available and CTest running from another directory,
+// CatalystAdaptor::catalystResourceDirectory() must find the installed module.
+// Check that Initialize() passes its directory as --ippl-steering-dir and that
+// ippl_steering.py exists there.
 TEST(CatalystResources, SteeringUsesInstalledScripts) {
     ippl::CatalystAdaptor::Pipeline pipeline;
-    pipeline.script          = "application.py";
+    // The capture backend records the arguments without opening this placeholder script.
+    pipeline.script          = "dummy_application.py";
     pipeline.outputDirectory = std::filesystem::current_path();
     pipeline.live            = true;
     pipeline.steer           = true;

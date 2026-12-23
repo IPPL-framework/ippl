@@ -1,6 +1,6 @@
-// Check the data PenningTrapInSitu sends to Catalyst over three FFT/LeapFrog steps.
-// Each MPI rank (two by default) compares its captured arrays with host copies
-// of the local Kokkos fields and particles at the relevant simulation stage.
+// Run three real FFT/LeapFrog steps through PenningTrapInSituManager.
+// Each MPI rank compares the data sent by CatalystAdaptor::Execute() with host
+// copies of its Kokkos fields and particles. CTest uses two ranks by default.
 
 const char* TestName = "CatalystPenningTrap";
 
@@ -158,9 +158,10 @@ namespace {
     };
 }  // namespace
 
-// Initialization writes diagnostics only. Each step must export the deposited
-// density despite FFT scratch reuse, the solved mesh field and the particles
-// before the second kick. Every dump must retain the global deposited L2 norm.
+// pre_run() must initialize Catalyst without exporting a frame. On each step,
+// par2grid() calls refresh("density") before the FFT overwrites rho. Verify that
+// grid2par() calls Execute() with that density, the solved electric field and
+// the particles before the second kick. Check the global density L2 norm at every dump().
 TEST(CatalystPenningTrap, ExportMatchesSimulationState) {
     Vector_t<int, 3> cells(8);
     std::string solver = "FFT";

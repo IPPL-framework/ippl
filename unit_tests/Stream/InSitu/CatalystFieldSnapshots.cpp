@@ -1,7 +1,7 @@
-// Unit test: Catalyst field snapshots survive source reuse and channel rebuilds.
-// Inspects the capture backend's exact payload with two MPI ranks by default.
-// Scalar/vector sources use the default Kokkos execution/memory space, with an
-// additional HostSpace scalar. Captures must own their values independently.
+// CatalystAdaptor::refresh() copies a field's owned cells immediately. These tests
+// overwrite the field before Execute() and check which values reach Catalyst.
+// CTest runs two MPI ranks with the ippl_snapshot_capture backend by default.
+// Fields use the default Kokkos memory space except for one HostSpace scalar.
 
 #include "SnapshotTestUtils.h"
 #include "Stream/InSitu/CatalystAdaptor.h"
@@ -35,8 +35,9 @@ namespace {
     const std::string VALUES = "catalyst/channels/grid/data/fields/density/values";
 }  // namespace
 
-// A legacy rememberNow call before first Execute must capture immediately. A
-// later Execute without a new capture resumes automatic updates; last capture wins.
+// rememberNow("density") forwards to refresh(). The first Execute() must send
+// the saved value. The next Execute() reads the current field under UpdatePolicy::Always.
+// Two refresh() calls before one Execute() must send the last saved value.
 TEST(CatalystFieldSnapshots, FirstCaptureAndAutomaticUpdates) {
     Domain domain;
     ScalarField field(domain.mesh, domain.layout);
@@ -64,8 +65,9 @@ TEST(CatalystFieldSnapshots, FirstCaptureAndAutomaticUpdates) {
     adaptor.Finalize();
 }
 
-// Manual captures persist through later exports. Automatic vector arrays update
-// independently, while a Static HostSpace array retains its initial values.
+// addArray() sets a separate policy for each field. Across Execute() calls,
+// Manual density keeps the last refresh("density") value, Always reads the
+// current electric field and Static keeps the first HostSpace values.
 TEST(CatalystFieldSnapshots, IndependentUpdatePolicies) {
     Domain domain;
     ScalarField density(domain.mesh, domain.layout);
@@ -107,8 +109,9 @@ TEST(CatalystFieldSnapshots, IndependentUpdatePolicies) {
     adaptor.Finalize();
 }
 
-// Vector captures must preserve every component, including the first capture
-// before initialization has allocated a host buffer.
+// Call refresh("electric") before the first Execute() builds the channel.
+// MeshChannelT::init() must preserve all three saved components even though
+// the application has overwritten the vector field.
 TEST(CatalystFieldSnapshots, VectorCaptureBeforeFirstExecute) {
     Domain domain;
     VectorField field(domain.mesh, domain.layout);
@@ -129,8 +132,9 @@ TEST(CatalystFieldSnapshots, VectorCaptureBeforeFirstExecute) {
     adaptor.Finalize();
 }
 
-// Capture after local extents grow and shrink must use the new field layout and
-// survive Conduit rebinding without reading stale sizes or overwritten values.
+// Grow and shrink the mesh. After Field::updateLayout(), refresh("density")
+// must copy the new number of owned cells. MeshChannelT::execute() must bind
+// those values to Conduit even after the source field changes.
 TEST(CatalystFieldSnapshots, ChangedLocalExtents) {
     Domain domain;
     ScalarField field(domain.mesh, domain.layout);
@@ -152,8 +156,9 @@ TEST(CatalystFieldSnapshots, ChangedLocalExtents) {
     adaptor.Finalize();
 }
 
-// With two MPI ranks, uneven partitions of the same global mesh change local
-// extents in opposite directions. Each rank must export its newly captured cells.
+// FieldLayout::updateLayout() moves the boundary between exactly two MPI ranks.
+// After each split, refresh("density") and Execute() must export each rank's
+// new local cell count and values even though the global mesh size is unchanged.
 TEST(CatalystFieldSnapshots, RepartitionOfSameGlobalMesh) {
     if (ippl::Comm->size() != 2)
         GTEST_SKIP() << "Requires exactly two MPI ranks.";
@@ -181,8 +186,9 @@ TEST(CatalystFieldSnapshots, RepartitionOfSameGlobalMesh) {
     adaptor.Finalize();
 }
 
-// Changing ghost widths without changing owned extents must capture the current
-// interior and preserve x-fastest ordering. Distinct ghost values expose stale offsets.
+// After Field::updateLayout() changes only the ghost width, refresh("density")
+// must use the new offset in MeshFieldArrayImpl::copyInterior(). Execute() must
+// send owned cells in x-fastest order and exclude the -999 ghost values.
 TEST(CatalystFieldSnapshots, ChangedGhostWidth) {
     Domain domain;
     ScalarField field(domain.mesh, domain.layout);
@@ -211,8 +217,9 @@ TEST(CatalystFieldSnapshots, ChangedGhostWidth) {
     adaptor.Finalize();
 }
 
-// A parent particle-channel reset recreates the nested mesh node. Rebinding the
-// nested channel must retain its captured values rather than resample the source.
+// Call findArray("density")->refresh() directly and inspect the Conduit node
+// without a Catalyst backend. MeshChannelT::init() and execute() must keep the
+// saved density both on first use and after the parent node is reset.
 TEST(CatalystFieldSnapshots, NestedBlockRebinding) {
     Domain domain;
     ScalarField field(domain.mesh, domain.layout);

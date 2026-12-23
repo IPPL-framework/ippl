@@ -12,6 +12,8 @@ import unittest
 from unittest.mock import Mock
 
 
+# CTest supplies IPPL's pipeline_default.py. Compile its actual function definitions
+# in isolation so the tests can replace the ParaView calls with mocks.
 PIPELINE_PATH = Path(sys.argv.pop(1))
 SETUP_FUNCTION = next(
     node for node in ast.parse(PIPELINE_PATH.read_text()).body
@@ -95,23 +97,23 @@ class CatalystPipelineOptions(unittest.TestCase):
                     )
                     self.assertEqual(context["_setup_vfield_view"].call_args.args[2], "electric")
 
-    # Both options disabled must create neither Live displays nor PNG pipelines.
+    # _setup_mesh_channels() must skip both the Live display and PNG setup.
     def testBothDisabled(self):
         self.checkOptions(live=False, png=False)
 
-    # Regression: Live alone keeps its mesh display and creates no scalar/vector PNG pipelines.
+    # _setup_mesh_channels() must call Show() for Live and skip both PNG helpers.
     def testLiveWithoutPng(self):
         self.checkOptions(live=True, png=False)
 
-    # PNG output must still prepare scalar and vector arrays when Live is disabled.
+    # _setup_mesh_channels() must set up scalar and vector PNG views without a Live display.
     def testPngWithoutLive(self):
         self.checkOptions(live=False, png=True)
 
-    # Enabling both options must retain Live displays and all requested PNG pipelines.
+    # _setup_mesh_channels() must show the merged mesh and prepare both kinds of PNG view.
     def testLiveWithPng(self):
         self.checkOptions(live=True, png=True)
 
-    # Each field image must identify its channel, array and scalar/vector kind.
+    # _field_png_filename() must include the channel, array, field type, timestep and camera.
     def testFieldNamesIncludeChannelAndArray(self):
         self.assertEqual(
             fieldPngFilename("penning_mesh", "density", "ScalarField"),
@@ -122,14 +124,14 @@ class CatalystPipelineOptions(unittest.TestCase):
             "penning_mesh_electrostatic_VectorField_{timestep:06d}{camera}.png",
         )
 
-    # The same array on different meshes must not overwrite another mesh's image.
+    # _field_png_filename() must distinguish channels and replace the slash in a nested name.
     def testRepeatedFieldNamesOnDifferentChannels(self):
         channels = ("meshA", "meshB", "particles/mesh")
         names = {fieldPngFilename(channel, "electric", "VectorField") for channel in channels}
         self.assertEqual(len(names), len(channels))
         self.assertIn("particles_mesh_electric_VectorField_{timestep:06d}{camera}.png", names)
 
-    # Single and multiple vector arrays use the same rule and retain their actual names.
+    # _field_png_filename() must keep distinct electric and magnetic field names.
     def testDifferentVectorArraysKeepTheirNames(self):
         arrays = ("electric", "magnetic")
         names = {fieldPngFilename("mesh", name, "VectorField") for name in arrays}
@@ -138,31 +140,31 @@ class CatalystPipelineOptions(unittest.TestCase):
             self.assertIn(f"mesh_{name}_VectorField_" + "{timestep:06d}{camera}.png", names)
 
 
-    # Without any output or experiment label, both formats use distinct children of ./catalyst.
+    # _extract_output_directories() must default to separate VTK and PNG folders under ./catalyst.
     def testDefaultDirectoriesNeedNoExperimentName(self):
         for value in (None, ""):
             with self.subTest(value=value):
                 self.assertEqual(extractOutputDirectories(value),
                                  (os.path.abspath("catalyst"), "vtk_extracts", "png_extracts"))
 
-    # Preserve an explicitly supplied VTK directory, including spaces in the output root.
+    # _extract_output_directories() must preserve an absolute VTK path containing spaces.
     def testAbsoluteVtkDirectoryIsPreserved(self):
         directory = os.path.abspath(os.path.join("output with spaces", "vtk_results"))
         self.assertEqual(extractOutputDirectories(directory),
                          (os.path.dirname(directory), "vtk_results", "png_extracts"))
 
-    # Resolve relative output roots from the run directory and keep formats separate.
+    # _extract_output_directories() must resolve a relative VTK path from the run directory.
     def testRelativeOutputDirectory(self):
         directory = os.path.join("relative-output", "vtk_extracts")
         self.assertEqual(extractOutputDirectories(directory),
                          (os.path.abspath("relative-output"), "vtk_extracts", "png_extracts"))
 
-    # A manually supplied VTK directory must not reuse the reserved PNG directory.
+    # _extract_output_directories() must reject png_extracts as the VTK directory.
     def testConflictingDirectoryIsRejected(self):
         with self.assertRaisesRegex(ValueError, "must be different"):
             extractOutputDirectories(os.path.join("output", "png_extracts"))
 
-    # Both mesh and particle writers must route their filenames through the VTK subdirectory.
+    # create_VTPD_extractor() and create_VTM_extractor() must put both writers under vtk_extracts.
     def testVtkWritersUseVtkDirectory(self):
         functions = [node for node in ast.parse(PIPELINE_PATH.read_text()).body
                      if isinstance(node, ast.FunctionDef)

@@ -1,7 +1,7 @@
-// Unit tests: optional particle transforms have matching assembly and data blocks.
-// The capture backend checks mixed channels, empty particles, transform updates,
-// late registration, channel rebuilds and moving per-rank layout domains, using two MPI ranks by
-// default. Particle and field data use the default Kokkos execution/memory space.
+// Check how CatalystAdaptor::addParticleChannel() and ParticleChannelHandle::setTransform()
+// affect the particle data, domain bounds and assembly entries sent by Execute().
+// CTest uses two MPI ranks by default and the ippl_snapshot_capture backend.
+// Particles and fields use the default Kokkos execution and memory spaces.
 
 #include "SnapshotTestUtils.h"
 #include "Stream/InSitu/CatalystAdaptor.h"
@@ -59,8 +59,9 @@ namespace {
     }
 }  // namespace
 
-// An untransformed channel must omit both transform paths, including an initially
-// empty container and a subsequent particle-count change that rebuilds the channel.
+// Without setTransform(), Execute() must omit both assembly/transform and
+// data/transform. Check that particles and bounds are present on the empty
+// channel and after ParticleBase::create() forces a rebuild.
 TEST(CatalystParticleTransforms, NoTransformForEmptyAndGrowingParticles) {
     Particles particles(0);
     ippl::CatalystAdaptor adaptor;
@@ -82,8 +83,9 @@ TEST(CatalystParticleTransforms, NoTransformForEmptyAndGrowingParticles) {
     adaptor.Finalize();
 }
 
-// Two ranks publish their own cell bounds and rank ID even with no particles. Moving the
-// mesh without changing particle counts must update both the global and owned boxes.
+// Change the mesh origin and spacing, then call ParticleSpatialLayout::updateLayout().
+// Execute() must publish the new global and rank bounds with the correct RankID
+// even though the particle count stays at zero.
 TEST(CatalystParticleTransforms, MovingDomainWithoutParticles) {
     Particles particles(0);
     ippl::CatalystAdaptor adaptor;
@@ -103,8 +105,9 @@ TEST(CatalystParticleTransforms, MovingDomainWithoutParticles) {
     adaptor.Finalize();
 }
 
-// A transform belongs only to its registered channel. Origin, rotation and inverse
-// values must update on later exports without changing the exported particle positions.
+// Call setTransform() on the beam channel only. Each Execute() must export
+// its current origin, rotation and inverse values, keep particle x coordinates
+// unchanged and omit the transform from the plain channel.
 TEST(CatalystParticleTransforms, MixedChannelsKeepTransformValuesCurrent) {
     Particles particles;
     ippl::CatalystAdaptor adaptor;
@@ -128,8 +131,9 @@ TEST(CatalystParticleTransforms, MixedChannelsKeepTransformValuesCurrent) {
     adaptor.Finalize();
 }
 
-// Adding the first transform after an export must create a complete mesh block.
-// Rebuilding its parent, then changing particle count, must preserve a nested field snapshot.
+// Add a transform with setTransform() after the first frame, then grow the bunch.
+// Each change forces Execute() to rebuild the parent channel. Check the transform
+// and the density saved by refresh("density") on the mesh registered with addMeshBlock().
 TEST(CatalystParticleTransforms, LateTransformAndRebuildPreserveNestedMesh) {
     Particles particles;
     ScalarField field(particles.mesh_m, particles.fieldLayout_m);

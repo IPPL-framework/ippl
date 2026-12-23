@@ -1,9 +1,7 @@
-//
-// Unit-test support: Catalyst field-snapshot capture implementation
-//
-// Return the latest initialization or execution payload through catalyst_results
-// so tests can inspect the script arguments and channel data sent to the backend.
-//
+// CTest loads ippl_snapshot_capture as the Catalyst backend for these tests.
+// It copies the last Conduit node sent by CatalystAdaptor::Initialize() or
+// Execute() on each rank. Returning that copy through catalyst_results() is
+// specific to this test backend. No Python pipeline runs here.
 
 #include <catalyst.h>
 #include <catalyst_conduit.h>
