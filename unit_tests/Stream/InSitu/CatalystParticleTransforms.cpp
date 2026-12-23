@@ -89,7 +89,6 @@ TEST(CatalystParticleTransforms, MovingDomainWithoutParticles) {
     ippl::CatalystAdaptor adaptor;
     adaptor.addParticleChannel("beam", particles.bunch_m);
     adaptor.Initialize();
-    const int rank = ippl::Comm->rank();
     for (int cycle = 0; cycle < 2; ++cycle) {
         if (cycle == 1) {
             particles.mesh_m.setOrigin(Vector(4., -1., 2.));
@@ -97,23 +96,9 @@ TEST(CatalystParticleTransforms, MovingDomainWithoutParticles) {
             particles.layout_m.updateLayout(particles.fieldLayout_m, particles.mesh_m);
         }
         adaptor.Execute(cycle, cycle * 0.1);
-        auto root          = snapshot_test::captured();
-        auto channel       = root["catalyst/channels/beam"];
-        const auto& layout = particles.layout_m.getRegionLayout();
-        auto check         = [&](const std::string& name, const auto& region) {
-            ASSERT_TRUE(channel.has_path("assembly/" + name));
-            auto coords        = channel["data/" + name + "/coordsets/bound_helper_coords"];
-            const char* axes[] = {"x", "y", "z"};
-            for (int d = 0; d < 3; ++d) {
-                snapshot_test::expectValues(coords[std::string("origin/") + axes[d]],
-                                                    {region[d].min()});
-                snapshot_test::expectValues(coords[std::string("spacing/d") + axes[d]],
-                                                    {region[d].max() - region[d].min()});
-            }
-        };
-        check("boundingbox", layout.getDomain());
-        check("rankdomain", layout.gethLocalRegions()(rank));
-        EXPECT_EQ(channel["data/rankdomain/fields/RankID/values"].to_int32(), rank);
+        auto root = snapshot_test::captured();
+        snapshot_test::expectParticleDomains(root["catalyst/channels/beam"],
+                                             particles.layout_m.getRegionLayout());
     }
     adaptor.Finalize();
 }
