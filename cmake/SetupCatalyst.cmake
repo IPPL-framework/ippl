@@ -18,10 +18,16 @@ endif()
 
 message(STATUS "Catalyst enabled")
 
+# An executable linked through FetchContent keeps the build interface after
+# installation. Give it the path from its installed binary to its own scripts.
+file(RELATIVE_PATH _ippl_catalyst_relative_dir "${CMAKE_INSTALL_FULL_BINDIR}"
+     "${CMAKE_INSTALL_FULL_DATADIR}/ippl/catalyst_scripts")
 target_compile_definitions(
   ippl
   PUBLIC IPPL_ENABLE_CATALYST
-         $<BUILD_INTERFACE:IPPL_CATALYST_SCRIPTS_DIR="${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_DATADIR}/ippl/catalyst_scripts">)
+         $<BUILD_INTERFACE:IPPL_CATALYST_SCRIPTS_DIR="${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_DATADIR}/ippl/catalyst_scripts">
+         $<BUILD_INTERFACE:IPPL_CATALYST_RELATIVE_DIR="${_ippl_catalyst_relative_dir}">)
+unset(_ippl_catalyst_relative_dir)
 
 target_link_libraries(ippl PUBLIC catalyst::catalyst)
 

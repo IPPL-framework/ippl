@@ -11,7 +11,7 @@ message(STATUS "Configuring demos/")
 
 if(IPPL_ENABLE_ALPINE)
   add_subdirectory(alpine)
-  if(IPPL_ENABLE_OPENPMD OR IPPL_ENABLE_H5HUT)
+  if(IPPL_ENABLE_CATALYST OR IPPL_ENABLE_OPENPMD OR IPPL_ENABLE_H5HUT)
     add_subdirectory(alpineStream)
   endif()
 endif()

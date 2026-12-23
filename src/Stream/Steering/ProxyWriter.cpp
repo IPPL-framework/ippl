@@ -1,5 +1,6 @@
 #include "ProxyWriter.h"
 
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -13,12 +14,17 @@ namespace ippl {
     // -------------------------------- Initialization ---------------------------------
 
     void ProxyWriter::initialize(std::filesystem::path xmlOutputPath,
-                                 const std::string& configYamlPath) {
+                                 const std::string& configYamlPath, bool loadDefaultConfig) {
         outPath_m = std::move(xmlOutputPath);
+        channels_m.clear();
+        arrayInitialSize_m.clear();
+        labelScalarCfg_m.clear();
+        labelVectorCfg_m.clear();
+        hasConfig_m = false;
         resetStreams();
         if (!configYamlPath.empty()) {
             loadConfigFromYamlFile(configYamlPath);
-        } else {
+        } else if (loadDefaultConfig) {
             // Attempt to load default config from the output folder.
             std::filesystem::path baseDir       = outPath_m.parent_path();
             std::filesystem::path configDefault = baseDir / "proxy_default_config.yaml";
@@ -142,8 +148,16 @@ namespace ippl {
     // }
 
     bool ProxyWriter::produceUnified(const std::string& unifiedProxyName,
-                                     const std::string& unifiedGroupLabel) {
+                                     const std::string& unifiedGroupLabel,
+                                     const ScalarControls& scalarLabels) {
         resetStreams();
+        if (!scalarLabels.empty()
+            && (scalarLabels.size() != channels_m.size()
+                || std::any_of(channels_m.begin(), channels_m.end(), [&](const Channel& ch) {
+                       return ch.isArray || ch.isEnum || ch.isVector
+                              || !scalarLabels.contains(ch.label);
+                   })))
+            return false;
 
         // Header
         header_m << "<ServerManagerConfiguration>\n\n";
@@ -158,7 +172,7 @@ namespace ippl {
         }
 
         // Unified SCALARS (non-array)
-        appendUnifiedSourceProxy(unifiedProxyName, unifiedGroupLabel);
+        appendUnifiedSourceProxy(unifiedProxyName, unifiedGroupLabel, scalarLabels);
 
         // Per-array sources
         for (const auto& kv : arraysByNs) {
@@ -166,9 +180,11 @@ namespace ippl {
         }
         sources_m << "    </ProxyGroup>\n\n";
 
-        misc_m << "    <ProxyGroup name='misc'>\n";
-        appendPrototype();
-        misc_m << "    </ProxyGroup>\n";
+        if (scalarLabels.empty()) {
+            misc_m << "    <ProxyGroup name='misc'>\n";
+            appendPrototype();
+            misc_m << "    </ProxyGroup>\n";
+        }
 
         footer_m << "</ServerManagerConfiguration>\n";
 
@@ -197,6 +213,8 @@ namespace ippl {
         header_m.clear();
         sources_m.str("");
         sources_m.clear();
+        sources_m.precision(std::numeric_limits<double>::max_digits10);
+        misc_m.precision(std::numeric_limits<double>::max_digits10);
         misc_m.str("");
         misc_m.clear();
         footer_m.str("");
@@ -749,8 +767,34 @@ namespace ippl {
         }
     }
 
+    namespace {
+        std::string escapeXml(const std::string& value) {
+            std::string escaped;
+            for (char c : value) {
+                switch (c) {
+                    case '&':
+                        escaped += "&amp;";
+                        break;
+                    case '<':
+                        escaped += "&lt;";
+                        break;
+                    case '>':
+                        escaped += "&gt;";
+                        break;
+                    case '\'':
+                        escaped += "&apos;";
+                        break;
+                    default:
+                        escaped += c;
+                }
+            }
+            return escaped;
+        }
+    }  // namespace
+
     void ProxyWriter::appendUnifiedSourceProxy(const std::string& proxyName,
-                                               const std::string& groupLabel) {
+                                               const std::string& groupLabel,
+                                               const ScalarControls& scalarLabels) {
         (void)groupLabel;  // currently unused in XML
         sources_m
             << "        <SourceProxy class='vtkSteeringDataGenerator' name='" << proxyName << "'>\n"
@@ -762,6 +806,37 @@ namespace ippl {
                "panel_visibility='never'>\n"
             << "            </IntVectorProperty>\n\n";
 
+        // Use single-value Properties widgets. The Python steering helper writes tuple zero
+        // on vtkSteeringDataGenerator when a fixed property changes.
+        if (!scalarLabels.empty()) {
+            for (const auto& ch : channels_m) {
+                const auto& control = scalarLabels.at(ch.label);
+                const bool integer  = ch.isInteger || ch.isBool || ch.isButton;
+                const char* type    = integer ? "IntVectorProperty" : "DoubleVectorProperty";
+                sources_m << "      <" << type << " name='" << escapeXml(ch.label) << "' label='"
+                          << escapeXml(control.label) << "' number_of_elements='1' default_values='"
+                          << ch.defaultValue << "'>";
+                if (!control.documentation.empty())
+                    sources_m << "<Documentation>" << escapeXml(control.documentation)
+                              << "</Documentation>";
+                if (ch.isBool || ch.isButton)
+                    sources_m << "<BooleanDomain name='bool'/>";
+                sources_m << "</" << type << ">\n";
+            }
+            // Send authoritative simulation values back to the Live properties on the next
+            // callback.
+            sources_m
+                << "      <Hints><IPPLFixedScalarControls/><CatalystInitializePropertiesWithMesh "
+                   "mesh='steerable_channel_0D_mesh'>\n";
+            for (const auto& ch : channels_m) {
+                sources_m << "        <Property name='" << escapeXml(ch.label)
+                          << "' association='point' array='steerable_field_f_"
+                          << escapeXml(ch.label) << "'/>\n";
+            }
+            sources_m
+                << "      </CatalystInitializePropertiesWithMesh></Hints>\n    </SourceProxy>\n";
+            return;
+        }
         // Add properties per non-array channel
         for (const auto& ch : channels_m) {
             if (ch.isArray)

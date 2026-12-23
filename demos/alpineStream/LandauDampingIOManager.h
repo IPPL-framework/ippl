@@ -1,5 +1,5 @@
-#ifndef IPPL_LANDAU_DAMPING_STREAM_MANAGER_H
-#define IPPL_LANDAU_DAMPING_STREAM_MANAGER_H
+#ifndef IPPL_LANDAU_DAMPING_IO_MANAGER_H
+#define IPPL_LANDAU_DAMPING_IO_MANAGER_H
 
 #include <algorithm>
 #include <array>
@@ -11,6 +11,7 @@
 #include <limits>
 #include <memory>
 #include <numeric>
+#include <optional>
 #include <type_traits>
 
 #include "Manager/datatypes.h"
@@ -51,7 +52,7 @@ namespace alpine_stream {
     using LandauWithIds =
         LandauDampingManager<double, 3, Kokkos::DefaultExecutionSpace::memory_space>;
 
-    class LandauDampingStreamManager : public LandauWithIds {
+    class LandauDampingIOManager : public LandauWithIds {
     public:
         static constexpr unsigned DIM = 3;
         static constexpr std::uint64_t BYTES_PER_PARTICLE =
@@ -59,17 +60,17 @@ namespace alpine_stream {
         static_assert(sizeof(double) == 8);
         static_assert(std::is_same_v<ParticleContainer_t::index_type, std::int64_t>);
 
-        LandauDampingStreamManager(size_type particles, int steps, Vector_t<int, DIM>& grid,
-                                   double loadBalanceThreshold, std::string& solver,
-                                   std::string& stepMethod, std::vector<std::string> preconditioner,
-                                   OutputOptions output = {})
+        LandauDampingIOManager(size_type particles, int steps, Vector_t<int, DIM>& grid,
+                               double loadBalanceThreshold, std::string& solver,
+                               std::string& stepMethod, std::vector<std::string> preconditioner,
+                               OutputOptions output = {})
             : LandauWithIds(particles, steps, grid, loadBalanceThreshold, solver, stepMethod,
                             std::move(preconditioner))
             , options_m(std::move(output)) {
             if (!std::isfinite(options_m.lengthUnitSI) || options_m.lengthUnitSI <= 0
                 || !std::isfinite(options_m.writer.timeUnitSI) || options_m.writer.timeUnitSI <= 0
                 || particles > std::numeric_limits<std::uint64_t>::max() / BYTES_PER_PARTICLE)
-                throw IpplException("LandauDampingStream", "Invalid units or particle count");
+                throw IpplException("LandauDampingIO", "Invalid units or particle count");
         }
 
         // Minimal initialization for solver "none" (IO benchmark mode):
@@ -172,7 +173,9 @@ namespace alpine_stream {
                 writer_m->addCellCenteredField("electric_field", this->fcontainer_m->getE(),
                                                ippl::Units::dimensionless(),
                                                options_m.lengthUnitSI);
-                writer_m->addCellCenteredField("charge_density", this->fcontainer_m->getRho(),
+                // The "none" benchmark skips deposition and uses the initial field directly.
+                const auto& density = density_m ? *density_m : this->fcontainer_m->getRho();
+                writer_m->addCellCenteredField("charge_density", density,
                                                ippl::Units::dimensionless(),
                                                options_m.lengthUnitSI);
             }
@@ -184,13 +187,29 @@ namespace alpine_stream {
             }
             IpplTimings::stopTimer(openTimer_m);
             if (ippl::Comm->rank() == 0)
-                std::cout << "LandauDampingStream output: " << writer_m->directory().string()
-                          << '\n';
+                std::cout << "LandauDampingIO output: " << writer_m->directory().string() << '\n';
         }
 
         void pre_step() override {
             IpplTimings::startTimer(stepTimer_m);
             LandauWithIds::pre_step();
+        }
+
+        void par2grid() override {
+            LandauWithIds::par2grid();
+            if (!options_m.enabled || options_m.kind != OutputKind::Fields)
+                return;
+
+            // FFT reuses rho for the electric field components. Keep the same snapshot
+            // bound to the writer even when load balancing changes the local domain.
+            const auto& rho = this->fcontainer_m->getRho();
+            if (!density_m) {
+                density_m.emplace(rho.get_mesh(), rho.getLayout(), rho.getNghost());
+            } else if (density_m->getOwned() != rho.getOwned()
+                       || density_m->getNghost() != rho.getNghost()) {
+                density_m->updateLayout(rho.getLayout(), rho.getNghost());
+            }
+            Kokkos::deep_copy(density_m->getView(), rho.getView());
         }
 
         void advance() override {
@@ -279,7 +298,7 @@ namespace alpine_stream {
                 const auto extent = this->fcontainer_m->getE().getDomain()[d].length();
                 if (cells
                     > std::numeric_limits<std::uint64_t>::max() / extent / (4 * sizeof(double)))
-                    throw IpplException("LandauDampingStream", "Field payload overflows uint64_t");
+                    throw IpplException("LandauDampingIO", "Field payload overflows uint64_t");
                 cells *= extent;
             }
             return cells * 4 * sizeof(double);
@@ -297,7 +316,7 @@ namespace alpine_stream {
             }
             MPI_Bcast(&failed, 1, MPI_INT, 0, ippl::Comm->getCommunicator());
             if (failed)
-                throw IpplException("LandauDampingStream", "Cannot open timing summary " + path);
+                throw IpplException("LandauDampingIO", "Cannot open timing summary " + path);
             if (rank == 0)
                 output << summaryHeader() << std::setprecision(17);
             const auto& step = IpplTimings::getMeasurements(stepTimer_m);
@@ -309,7 +328,7 @@ namespace alpine_stream {
             }
             MPI_Bcast(&failed, 1, MPI_INT, 0, ippl::Comm->getCommunicator());
             if (failed)
-                throw IpplException("LandauDampingStream", "Cannot write timing summary " + path);
+                throw IpplException("LandauDampingIO", "Cannot write timing summary " + path);
         }
 
         // Append the row for the most recently completed step to the summary
@@ -376,6 +395,7 @@ namespace alpine_stream {
             }
         }
         OutputOptions options_m;
+        std::optional<Field_t<DIM>> density_m;
         std::unique_ptr<ippl::IOWriter> writer_m;
         IpplTimings::TimerRef openTimer_m    = IpplTimings::getTimer("ioOpen");
         IpplTimings::TimerRef syncTimer_m    = IpplTimings::getTimer("ioSync");

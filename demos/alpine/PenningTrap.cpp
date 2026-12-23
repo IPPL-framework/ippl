@@ -29,6 +29,7 @@ const char* TestName   = "PenningTrap";
 #include <Kokkos_MathematicalFunctions.hpp>
 #include <Kokkos_Random.hpp>
 #include <chrono>
+#include <cstdlib>
 #include <iostream>
 #include <random>
 #include <set>
@@ -48,12 +49,16 @@ int main(int argc, char* argv[]) {
     {
         try {
             Inform msg(TestName);
-            Inform msg2all(TestName, INFORM_ALL_NODES);
 
             static IpplTimings::TimerRef mainTimer = IpplTimings::getTimer("total");
             IpplTimings::startTimer(mainTimer);
 
-            // Read input parameters, assign them to the corresponding memebers of manager
+            if (argc < 9) {
+                throw IpplException(
+                    TestName,
+                    "Expected nx ny nz totalParticles steps solver lbThreshold LeapFrog "
+                    "[preconditioner arguments] [IPPL options]");
+            }
             int arg = 1;
             Vector_t<int, Dim> nr;
 
@@ -71,7 +76,7 @@ int main(int argc, char* argv[]) {
             if (solver == "PCG" || solver == "FEM_PRECON") {
                 while (arg < argc) {
                     const std::string token = argv[arg];
-                    if (token.rfind("--", 0) == 0) {
+                    if (token.starts_with("--") || token == "-b" || token == "-i") {
                         break;
                     }
                     preconditioner_params.push_back(token);
@@ -79,7 +84,6 @@ int main(int argc, char* argv[]) {
                 }
             }
 
-            // Create an instance of a manger for the considered application
             PenningTrapManager<T, Dim> manager(totalP, nt, nr, lbt, solver, step_method,
                                                preconditioner_params);
 
@@ -92,10 +96,6 @@ int main(int argc, char* argv[]) {
 
             manager.run(manager.getNt());
 
-            #ifdef IPPL_ENABLE_CATALYST
-            manager.cat_viz.Finalize();
-            #endif
-        
             msg << "End." << endl;
 
             IpplTimings::stopTimer(mainTimer);

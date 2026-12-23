@@ -40,6 +40,11 @@ namespace ippl {
      */
     class ProxyWriter {
     public:
+        struct ScalarControl {
+            std::string label;
+            std::string documentation;
+        };
+        using ScalarControls = std::map<std::string, ScalarControl>;
         // ------------------------------- Channel model --------------------------------
 
         /**
@@ -92,8 +97,8 @@ namespace ippl {
          * @param xmlOutputPath Path to the output XML directory or file.
          * @param configYamlPath Path to the YAML configuration file (optional).
          */
-        void initialize(std::filesystem::path xmlOutputPath,
-                        const std::string& configYamlPath = "");
+        void initialize(std::filesystem::path xmlOutputPath, const std::string& configYamlPath = "",
+                        bool loadDefaultConfig = true);
 
         // Register steerable controls
 
@@ -155,7 +160,8 @@ namespace ippl {
          * @return true on success, false otherwise.
          */
         bool produceUnified(const std::string& unifiedProxyName,
-                            const std::string& unifiedGroupLabel);
+                            const std::string& unifiedGroupLabel,
+                            const ScalarControls& scalarLabels = {});
 
         /**
          * @brief Record desired initial tuple count for a given array namespace (e.g., "LinMaps").
@@ -192,7 +198,8 @@ namespace ippl {
          * @param proxyName The name of the resulting Proxy.
          * @param groupLabel The UI label for the proxy.
          */
-        void appendUnifiedSourceProxy(const std::string& proxyName, const std::string& groupLabel);
+        void appendUnifiedSourceProxy(const std::string& proxyName, const std::string& groupLabel,
+                                      const ScalarControls& scalarLabels);
 
         /**
          * @brief Builds one per-array source proxy for channels sharing the same namespace.
