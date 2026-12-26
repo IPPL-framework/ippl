@@ -31,12 +31,16 @@ project(IPPL VERSION 3.6.0 LANGUAGES CXX)
 # build always win, in the build tree and after install.
 # ------------------------------------------------------------------------------
 include(GNUInstallDirs)
-if(NOT CMAKE_EXE_LINKER_FLAGS MATCHES "disable-new-dtags")
-  string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--disable-new-dtags")
-  string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,--disable-new-dtags")
+if(APPLE)
+  set(CMAKE_INSTALL_RPATH "@loader_path" "@loader_path/../${CMAKE_INSTALL_LIBDIR}")
+else()
+  if(NOT CMAKE_EXE_LINKER_FLAGS MATCHES "disable-new-dtags")
+    string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--disable-new-dtags")
+    string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,--disable-new-dtags")
+  endif()
+  set(CMAKE_INSTALL_RPATH "$ORIGIN" "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+  list(REMOVE_ITEM CMAKE_INSTALL_RPATH "")
 endif()
-set(CMAKE_INSTALL_RPATH "$ORIGIN" "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
-list(REMOVE_ITEM CMAKE_INSTALL_RPATH "")
 
 # ------------------------------------------------------------------------------
 # Module path, setup before including any cmake modules
