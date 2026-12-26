@@ -8,6 +8,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace ippl {
@@ -31,6 +32,20 @@ namespace ippl {
 #endif
         std::string backendConfig = "{}";
     };
+    /// Native H5Part attributes. Numeric scalars are stored as one-element arrays.
+    using H5hutAttributes =
+        std::map<std::string, std::variant<std::string, std::int64_t, double, std::vector<double>>>;
+
+    /// Opt in to a standalone H5Part file for one particle species, without IPPL sidecars.
+    /// Steps are contiguous from zero. Use a native H5Part reader for this layout.
+    struct H5hutParticleFile {
+        std::filesystem::path filename;  ///< Leaf name relative to IOOptions::directory.
+        bool append = false;  ///< Require an existing compatible file instead of creating.
+        /// Optional physical dataset names in component order, keyed by logical record.
+        std::map<std::string, std::vector<std::string>> datasets;
+        H5hutAttributes attributes;  ///< Initial file attributes, create mode only.
+    };
+
     struct H5hutSettings {
         H5hutTransferMode transferMode = H5hutTransferMode::Collective;
         // Collective metadata operations (H5Pset_all_coll_metadata_ops /
@@ -40,6 +55,7 @@ namespace ippl {
         // H5hut versions without the API fall back to independent metadata
         // with a warning.
         bool collectiveMetadata = true;
+        std::optional<H5hutParticleFile> particleFile;
     };
     struct IOOptions {
         /// Empty selects the fixed path returned by defaultDirectory().

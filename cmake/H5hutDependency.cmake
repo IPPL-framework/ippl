@@ -92,7 +92,15 @@ return H5SetPropFileCollMetadata(p, 1) + H5CloseProp(p); }" IPPL_H5HUT_COLL_META
     FetchContent_MakeAvailable(h5hut)
   endif()
   add_library(H5hut::H5hut ALIAS H5hut)
-  set(IPPL_H5HUT_COLL_METADATA TRUE PARENT_SCOPE)
+  # The pinned release lacks the optional collective metadata setter.
+  get_target_property(_h5hutSource H5hut SOURCE_DIR)
+  file(STRINGS "${_h5hutSource}/src/include/H5_file.h" _collMetadata
+       REGEX "H5SetPropFileCollMetadata[ ]*\\(")
+  if(_collMetadata)
+    set(IPPL_H5HUT_COLL_METADATA TRUE PARENT_SCOPE)
+  else()
+    set(IPPL_H5HUT_COLL_METADATA FALSE PARENT_SCOPE)
+  endif()
   # Runtime resolution (DT_RPATH vs LD_LIBRARY_PATH) is handled centrally in the top-level
   # CMakeLists: all fetched libraries are recorded with old-style DT_RPATH + $ORIGIN install rpath,
   # so locally built libraries always win over same-named ones from uenv/spack views. Normalize
@@ -114,14 +122,19 @@ return H5SetPropFileCollMetadata(p, 1) + H5CloseProp(p); }" IPPL_H5HUT_COLL_META
 include(CMakeFindDependencyMacro)
 find_dependency(MPI COMPONENTS C)
 set(HDF5_PREFER_PARALLEL TRUE)
-find_dependency(HDF5 COMPONENTS C)
+find_dependency(HDF5 MODULE COMPONENTS C)
 if(NOT HDF5_IS_PARALLEL)
   set(H5hut_FOUND FALSE)
   set(H5hut_NOT_FOUND_MESSAGE "H5hut requires parallel HDF5")
   return()
 endif()
 if(NOT TARGET H5hut::H5hut)
-  include("${CMAKE_CURRENT_LIST_DIR}/h5hut-targets.cmake")
+  if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/h5hut-targets.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/h5hut-targets.cmake")
+  else()
+    # Installed upstream export lives one level above the package adapter.
+    include("${CMAKE_CURRENT_LIST_DIR}/../h5hut-targets.cmake")
+  endif()
 endif()
 ]=])
   get_directory_property(_h5hutVersion DIRECTORY "${_h5hutBinary}" DEFINITION PROJECT_VERSION)
@@ -129,8 +142,6 @@ endif()
                                    COMPATIBILITY SameMajorVersion)
   # Provide the standard package directory; upstream installs directly in lib/cmake, which normal
   # prefix-based find_package searches do not discover reliably.
-  install(EXPORT h5hut-targets FILE h5hut-targets.cmake NAMESPACE H5hut::
-          DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/H5hut")
   install(FILES "${_package}/H5hutConfig.cmake" "${_package}/H5hutConfigVersion.cmake"
           DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/H5hut")
   set(IPPL_H5HUT_FETCHED TRUE PARENT_SCOPE)

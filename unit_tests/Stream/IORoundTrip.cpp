@@ -108,6 +108,169 @@ namespace {
         }
     };
 
+#ifdef IPPL_ENABLE_H5HUT
+    TEST_F(IOTest, StandaloneParticleFile) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        auto& file    = settings.h5hut.particleFile.emplace();
+        file.filename = "beam.h5";
+        file.datasets = {
+            {"momentum", {"px", "py", "pz"}}, {"bin", {"bin"}}, {"sp", {"sp"}}, {"q", {"q"}}};
+        file.attributes = {{"dump frequency", std::int64_t{5}}, {"xUnit", "m"}};
+
+        Layout layout;
+        ippl::ParticleAttrib<ippl::Vector<double, 3>> momentum;
+        ippl::ParticleAttrib<std::int16_t> bin;
+        ippl::ParticleBase<Layout, Kokkos::HostSpace> particles(layout);
+        momentum.set_name("p");
+        bin.set_name("bin");
+        particles.addAttribute(momentum);
+        particles.addAttribute(bin);
+        particles.create(5, true);
+        auto configure = [&](ippl::IOWriter& writer) {
+            auto& beam = writer.addParticles("beam", particles, {1.0});
+            beam.bind("momentum", momentum, ippl::Units::dimensionless());
+            beam.bindAs<std::int32_t>("bin", bin, {ippl::Units::dimensionless(), {}});
+            beam.bindConstant("sp", std::int32_t{7}, ippl::Units::dimensionless());
+            beam.bindConstant("q", -0.125, SCALAR.units);
+            writer.setParticleAttributeSelection(
+                "beam", ippl::ParticleAttributeSelection::all().withRankIds(false));
+        };
+
+        for (unsigned pass = 0; pass < 2; ++pass) {
+            ippl::IOWriter writer(settings, comm());
+            configure(writer);
+            writer.open();
+            EXPECT_THROW(writer.write({pass ? 1u : 2u, 0., 1.}), IpplException);
+            for (unsigned i = pass ? 2 : 0; i < (pass ? 3u : 2u); ++i) {
+                particles.setLocalNum(ippl::Comm->rank() && i != 1 ? 0 : 5);
+                particles.R = ippl::Vector<double, 3>(i, 2., 3.);
+                momentum    = ippl::Vector<double, 3>(1., 2., 3. + i);
+                bin         = std::int16_t(-17);
+                if (ippl::Comm->size() > 1) {
+                    EXPECT_THROW(writer.write({i, 0., 1.}, {{"TIME", double(ippl::Comm->rank())}}),
+                                 IpplException);
+                }
+                writer.write({i, i * 0.5, 0.5},
+                             {{"TIME", i * 0.5},
+                              {"Step", std::int64_t(i)},
+                              {"#varepsilon", std::vector<double>{1., 2., 3.}}},
+                             {{"count", std::int64_t(i + 1)}});
+            }
+            writer.close();
+            file.append = true;
+            file.attributes.clear();
+        }
+        file.append = false;
+        ippl::IOWriter duplicate(settings, comm());
+        configure(duplicate);
+        EXPECT_THROW(duplicate.open(), IpplException);
+        file.append        = true;
+        file.datasets["q"] = {"wrong"};
+        ippl::IOWriter incompatible(settings, comm());
+        configure(incompatible);
+        EXPECT_THROW(incompatible.open(), IpplException);
+
+        EXPECT_EQ(std::distance(std::filesystem::directory_iterator(path_m),
+                                std::filesystem::directory_iterator{}),
+                  1);
+        auto props    = H5CreateFileProp();
+        MPI_Comm self = MPI_COMM_SELF;
+        ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+        auto handle = H5OpenFile((path_m / file.filename).c_str(), H5_O_RDONLY, props);
+        ASSERT_NE(handle, (h5_file_t)H5_ERR);
+        EXPECT_EQ(H5GetNumSteps(handle), 3);
+        EXPECT_EQ(H5GetNumFileAttribs(handle), 3);
+        h5_int64_t value;
+        ASSERT_GE(H5ReadFileAttribInt64(handle, "count", &value), 0);
+        EXPECT_EQ(value, 3);
+        char unit[8]{};
+        ASSERT_GE(H5ReadFileAttribString(handle, "xUnit", unit), 0);
+        EXPECT_STREQ(unit, "m");
+        ASSERT_GE(H5ReadFileAttribInt64(handle, "dump frequency", &value), 0);
+        EXPECT_EQ(value, 5);
+        for (int i = 0; i < 3; ++i) {
+            ASSERT_GE(H5SetStep(handle, i), 0);
+            EXPECT_EQ(H5GetNumStepAttribs(handle), 3);
+            EXPECT_EQ(H5PartGetNumDatasets(handle), 10);
+            const int n = 5 * (i == 1 ? ippl::Comm->size() : 1);
+            ASSERT_EQ(H5PartGetNumParticles(handle), n);
+            ASSERT_GE(H5ReadStepAttribInt64(handle, "Step", &value), 0);
+            EXPECT_EQ(value, i);
+            double eps[3], time;
+            ASSERT_GE(H5ReadStepAttribFloat64(handle, "#varepsilon", eps), 0);
+            EXPECT_DOUBLE_EQ(eps[2], 3.);
+            ASSERT_GE(H5ReadStepAttribFloat64(handle, "TIME", &time), 0);
+            EXPECT_DOUBLE_EQ(time, 0.5 * i);
+            std::vector<h5_int32_t> integers(n);
+            std::vector<double> values(n);
+            ASSERT_GE(H5PartReadDataInt32(handle, "bin", integers.data()), 0);
+            EXPECT_EQ(integers, std::vector<h5_int32_t>(n, -17));
+            ASSERT_GE(H5PartReadDataInt32(handle, "sp", integers.data()), 0);
+            EXPECT_EQ(integers, std::vector<h5_int32_t>(n, 7));
+            ASSERT_GE(H5PartReadDataFloat64(handle, "pz", values.data()), 0);
+            EXPECT_EQ(values, std::vector<double>(n, 3. + i));
+            ASSERT_GE(H5PartReadDataFloat64(handle, "q", values.data()), 0);
+            EXPECT_EQ(values, std::vector<double>(n, -0.125));
+        }
+        EXPECT_GE(H5CloseFile(handle), 0);
+        EXPECT_GE(H5CloseProp(props), 0);
+    }
+
+    TEST_F(IOTest, StandaloneRejectsInvalidOutputBeforeCreation) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        auto& file  = settings.h5hut.particleFile.emplace();
+        auto reject = [&] {
+            ippl::IOWriter writer(settings, comm());
+            writer.addParticles("beam", particles, {1.0});
+            EXPECT_THROW(writer.open(), IpplException);
+            EXPECT_FALSE(std::filesystem::exists(path_m));
+        };
+        file.filename = "../escape.h5";
+        reject();
+        file.filename             = "beam.h5";
+        file.datasets["position"] = {"x", "y", "x"};
+        reject();
+        file.datasets["position"] = {"x", "y"};
+        reject();
+        file.datasets.clear();
+        settings.overwrite = true;
+        reject();
+    }
+#endif
+
+    // The same staging bindings must work through the standard IPPL series reader.
+    TEST_F(IOTest, ConstantAndWidenedRecords) {
+        Layout layout;
+        Particles p(layout);
+        p.create(3, true);
+        fill(p, 23);
+        auto settings = options();
+        ippl::IOWriter writer(settings, comm());
+        auto& binding = writer.addParticles("beam", p, {1.0});
+        binding.bindAs<std::int64_t>("wide", p.tag32, {ippl::Units::dimensionless(), {}});
+        binding.bindConstant("species", std::int32_t{4}, ippl::Units::dimensionless());
+        writer.setParticleAttributeSelection(
+            "beam", ippl::ParticleAttributeSelection::minimal({"tag32", "species"}));
+        writer.open();
+        EXPECT_THROW(writer.write({0, 0., 1.}, {{"extra", 1.}}), IpplException);
+        writer.write({0, 0., 1.});
+        writer.close();
+        ippl::IOReader reader(settings.directory, comm());
+        reader.open();
+        const auto start = offset(3);
+        EXPECT_EQ(reader.readParticleComponent<std::int64_t>(0, "beam", "wide", "", start, 3),
+                  (std::vector<std::int64_t>{23, 24, 25}));
+        EXPECT_EQ(reader.readParticleComponent<std::int32_t>(0, "beam", "species", "", start, 3),
+                  std::vector<std::int32_t>(3, 4));
+        reader.close();
+    }
+
     // A writer with no options selects a compiled backend and creates a fixed directory.
     // Reopening it must preserve the first series and fail on every rank without adding a suffix.
     TEST_F(IOTest, DefaultDirectoryAndBackend) {

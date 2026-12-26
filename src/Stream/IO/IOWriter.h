@@ -59,6 +59,32 @@ namespace ippl {
                          detail::io::attributeSource(attribute, std::move(metadata)));
         }
 
+        /// Widen an integer attribute while packing, preserving its registered identity.
+        template <class Output, class Attribute>
+        void bindAs(std::string_view name, const Attribute& attribute, RecordMetadata metadata) {
+            addAttribute(std::string(name),
+                         detail::io::attributeSource<Output>(attribute, std::move(metadata)));
+        }
+
+        /// Broadcast a scalar into each local output chunk. The value is copied at binding.
+        /// Selection uses the supplied name, which must not shadow a registered attribute.
+        template <class T>
+        void bindConstant(std::string name, T value, Units units) {
+            using namespace detail::io;
+            RecordSource source{{dataType<T>(), {units, {}}},
+                                1,
+                                false,
+                                nullptr,
+                                [name] {
+                                    return name;
+                                },
+                                count_m,
+                                [value](unsigned, const Chunk& chunk, ArrayOrder) -> Buffer {
+                                    return std::vector<T>(chunk.extent[0], value);
+                                }};
+            addAttribute(std::move(name), std::move(source));
+        }
+
     private:
         friend class IOWriter;
         ParticleOutputBinding() = default;
@@ -134,10 +160,14 @@ namespace ippl {
         void setParticleAttributeSelection(
             std::string_view speciesName,
             ParticleAttributeSelection selection = ParticleAttributeSelection::all());
-        /// Freeze registration and create the series directory. Existing output requires
+        /// Freeze registration and open the selected output. Standalone files never use overwrite.
+        /// For directory series, existing output requires
         /// IOOptions::overwrite and a recognized IPPL series.
         void open();
         void write(const StepInfo& step);  // Source memory can be reused when this returns.
+        /// Standalone H5Part only. All ranks must supply identical attributes.
+        void write(const StepInfo& step, H5hutAttributes stepAttributes,
+                   H5hutAttributes fileUpdates = {});
         void flush();
         void close();
 

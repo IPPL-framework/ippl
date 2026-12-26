@@ -23,10 +23,13 @@ namespace ippl::detail::io {
         StepInfo step_m;
         std::vector<ParticleData> particles_m;
         std::vector<FieldData> fields_m;
+        H5hutAttributes stepAttributes_m, fileUpdates_m;
     };
     class WriterBackend {
     public:
         virtual ~WriterBackend()                     = default;
+        /// Preflight the logical schema before creating output or opening files.
+        virtual void prepare(const Snapshot& schema) { validate(schema); }
         virtual void validate(const Snapshot&) const = 0;
         virtual void open()                          = 0;
         virtual void write(const Snapshot&)          = 0;

@@ -103,11 +103,17 @@ namespace ippl::detail::io {
         return result;
     }
 
-    template <class Attribute>
+    template <class Output = void, class Attribute>
     RecordSource attributeSource(const Attribute& attribute, RecordMetadata metadata) {
         using Value  = typename Attribute::value_type;
         using Traits = Components<Value>;
-        using Scalar = typename Traits::scalar_type;
+        using Input  = typename Traits::scalar_type;
+        using Scalar = std::conditional_t<std::is_void_v<Output>, Input, Output>;
+        static_assert(std::is_same_v<Scalar, Input>
+                          || (std::is_integral_v<Input> && std::is_integral_v<Scalar>
+                              && std::is_signed_v<Input> == std::is_signed_v<Scalar>
+                              && sizeof(Scalar) > sizeof(Input)),
+                      "Only lossless integer widening is supported");
         using Exec   = typename Attribute::view_type::execution_space;
         static_assert(Traits::COUNT >= 1 && Traits::COUNT <= 3);
         return {{dataType<Scalar>(), std::move(metadata)},
