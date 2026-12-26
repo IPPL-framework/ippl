@@ -116,6 +116,9 @@ namespace ippl {
                         "Expected a standalone H5Part filename");
                 out << std::quoted(file->filename.string()) << ' ' << file->append << ' ';
                 attributeSignature(out, file->attributes);
+                out << file->optionalDatasets.size() << ' ';
+                for (const auto& [name, type] : file->optionalDatasets)
+                    out << std::quoted(name) << ' ' << static_cast<int>(type) << ' ';
                 for (const auto& [record, names] : file->datasets) {
                     out << std::quoted(record) << ' ' << names.size() << ' ';
                     for (const auto& name : names)
@@ -341,6 +344,13 @@ namespace ippl {
             self.closed_m = creatingOutput;
             throw;
         }
+    }
+
+    std::uint64_t IOWriter::nextParticleStep() const {
+        require(bool(impl_m->backend_m), "nextParticleStep() requires an open writer");
+        const auto next = impl_m->backend_m->nextParticleStep();
+        require(next.has_value(), "nextParticleStep() requires a standalone particle file");
+        return *next;
     }
 
     void IOWriter::write(const StepInfo& step) {

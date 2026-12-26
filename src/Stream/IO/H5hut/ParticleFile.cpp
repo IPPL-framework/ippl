@@ -117,7 +117,6 @@ namespace ippl::detail::io {
         ParticleInfo inspectDatasets(hid_t group) {
             ParticleInfo particle{"particles", 0, {}};
             const auto count = links(group);
-            require(count > 0, "H5Part step without particle datasets");
             for (hsize_t i = 0; i < count; ++i) {
                 char name[64]{};
                 const auto length = H5Lget_name_by_idx(group, ".", H5_INDEX_NAME, H5_ITER_INC, i,
@@ -127,7 +126,7 @@ namespace ippl::detail::io {
                 checkLink(group, name, H5O_TYPE_DATASET);
                 Handle<H5Dclose> dataset(H5Dopen2(group, name, H5P_DEFAULT));
                 Handle<H5Sclose> space(H5Dget_space(dataset));
-                hsize_t size;
+                hsize_t size = 0;
                 require(H5Sget_simple_extent_ndims(space) == 1
                             && H5Sget_simple_extent_dims(space, &size, nullptr) == 1
                             && size <= INT64_MAX && (!i || size == particle.count),
@@ -172,7 +171,10 @@ namespace ippl::detail::io {
             };
             auto& iteration = reader.iterations_m[i];
             iteration.step  = {i, number("TIME"), number("DT")};
-            iteration.particles.push_back(inspectDatasets(group));
+            // Legacy monitor records may carry only step attributes.
+            auto particle = inspectDatasets(group);
+            require(!particle.records.empty() || !values.empty(), "Empty H5Part step");
+            iteration.particles.push_back(std::move(particle));
             reader.info_m.iterations.push_back(i);
         }
     }

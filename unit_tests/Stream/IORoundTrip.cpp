@@ -325,6 +325,46 @@ namespace {
         EXPECT_THROW(reader.fileAttributes(), IpplException);
     }
 
+    TEST_F(IOTest, OptionalColumnsOnAppend) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        auto& file    = settings.h5hut.particleFile.emplace();
+        file.filename = "optional.h5";
+        std::vector<ippl::Vector<double, 3>> position(1);
+        std::vector<double> values{2.5};
+        auto append = [&](std::uint64_t step, bool extra) {
+            file.append = step != 0;
+            file.datasets.clear();
+            if (extra)
+                file.datasets["charge"] = {"q"};
+            ippl::IOWriter writer(settings, comm());
+            auto& output = writer.addBufferedParticles("beam", position, {1.});
+            if (extra)
+                output.bindBuffer("charge", values, {1., {0, 0, 1, 1, 0, 0, 0}});
+            EXPECT_THROW(writer.nextParticleStep(), IpplException);
+            writer.open();
+            EXPECT_EQ(writer.nextParticleStep(), step);
+            writer.write({step, 0., 1.});
+            EXPECT_EQ(writer.nextParticleStep(), step + 1);
+            writer.close();
+            EXPECT_THROW(writer.nextParticleStep(), IpplException);
+        };
+        append(0, false);
+        EXPECT_THROW(append(1, true), IpplException);
+        file.optionalDatasets["q"] = ippl::DataType::FLOAT64;
+        append(1, true);
+        file.optionalDatasets["q"] = ippl::DataType::INT64;
+        EXPECT_THROW(append(2, false), IpplException);
+        file.optionalDatasets["q"] = ippl::DataType::FLOAT64;
+        append(2, false);
+        ippl::IOReader reader(path_m / file.filename, comm());
+        reader.open();
+        for (unsigned i = 0; i < 3; ++i)
+            EXPECT_EQ(reader.inspect(i).particles.at(0).records.contains("q"), i == 1);
+        reader.close();
+    }
+
     TEST_F(IOTest, StandaloneRestartRewind) {
         auto settings = options();
         if (settings.backend != ippl::IOBackend::H5hut)
@@ -538,6 +578,7 @@ namespace {
         writer.setParticleAttributeSelection(
             "beam", ippl::ParticleAttributeSelection::minimal({"tag32", "species"}));
         writer.open();
+        EXPECT_THROW(writer.nextParticleStep(), IpplException);
         EXPECT_THROW(writer.write({0, 0., 1.}, {{"extra", 1.}}), IpplException);
         writer.write({0, 0., 1.});
         writer.close();

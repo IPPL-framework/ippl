@@ -32,6 +32,7 @@ namespace ippl::detail::io {
         virtual void prepare(const Snapshot& schema) { validate(schema); }
         virtual void validate(const Snapshot&) const = 0;
         virtual void open()                          = 0;
+        virtual std::optional<std::uint64_t> nextParticleStep() const { return std::nullopt; }
         virtual void write(const Snapshot&)          = 0;
         virtual void flush()                         = 0;
         virtual void close()                         = 0;

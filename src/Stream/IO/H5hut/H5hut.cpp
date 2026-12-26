@@ -317,6 +317,12 @@ namespace ippl::detail::io {
                             "Invalid or duplicate H5Part dataset: " + name);
                 }
             }
+            for (const auto& [name, type] : settings.optionalDatasets) {
+                const auto expected = nativeType(type);
+                require(validName(name) && name.size() < H5_MAX_NAME_LEN
+                            && (!types.contains(name) || types.at(name) == expected),
+                        "Invalid optional H5Part dataset: " + name);
+            }
             return types;
         }
 
@@ -349,12 +355,21 @@ namespace ippl::detail::io {
                         return file.close();
                     file.step(nextStep_m - 1);
                     collective(session_m, [&] {
+                        auto previous = expected_m;
+                        for (const auto& [name, type] : settings.optionalDatasets) {
+                            const auto present = H5PartHasDataset(file.handle_m, name.c_str());
+                            require(present >= 0, "Cannot inspect optional dataset: " + name);
+                            if (present)
+                                previous[name] = nativeType(type);
+                            else
+                                previous.erase(name);
+                        }
                         require(H5PartGetNumDatasets(file.handle_m)
-                                    == static_cast<h5_ssize_t>(expected_m.size()),
+                                    == static_cast<h5_ssize_t>(previous.size()),
                                 "H5Part append dataset count mismatch");
                         const auto particles = H5PartGetNumParticles(file.handle_m);
                         require(particles >= 0, "Cannot determine H5Part particle count");
-                        for (const auto& [name, expected] : expected_m) {
+                        for (const auto& [name, expected] : previous) {
                             h5_int64_t type;
                             h5_size_t count;
                             require(H5PartHasDataset(file.handle_m, name.c_str()) > 0,
@@ -438,6 +453,11 @@ namespace ippl::detail::io {
                                   + (options_m.h5hut.collectiveMetadata ? "true" : "false")
                                   + "}\n");
                 });
+            }
+            std::optional<std::uint64_t> nextParticleStep() const override {
+                if (options_m.h5hut.particleFile)
+                    return nextStep_m;
+                return std::nullopt;
             }
             void write(const Snapshot& snapshot) override {
                 const auto& settings = options_m.h5hut.particleFile;

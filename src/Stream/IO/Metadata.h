@@ -36,6 +36,8 @@ namespace ippl {
     using H5hutAttributes =
         std::map<std::string, std::variant<std::string, std::int64_t, double, std::vector<double>>>;
 
+    enum class DataType;
+
     /// Opt in to a standalone H5Part file for one particle species, without IPPL sidecars.
     /// Steps are contiguous from zero. Pass the file path to IOReader to read it.
     struct H5hutParticleFile {
@@ -44,6 +46,9 @@ namespace ippl {
         /// Optional physical dataset names in component order, keyed by logical record.
         std::map<std::string, std::vector<std::string>> datasets;
         H5hutAttributes attributes;  ///< Initial file attributes, create mode only.
+        /// Physical columns allowed to appear or disappear between appended steps.
+        /// All other names, types and lengths retain strict append validation.
+        std::map<std::string, DataType> optionalDatasets;
     };
 
     struct H5hutSettings {
