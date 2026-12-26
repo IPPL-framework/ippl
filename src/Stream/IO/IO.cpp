@@ -53,7 +53,7 @@ namespace ippl {
             out << attributes.size() << ' ';
             for (const auto& [name, value] : attributes) {
                 require(!name.empty() && name.find('\0') == std::string::npos,
-                        "Invalid H5Part attribute name");
+                        "Invalid H5hut attribute name");
                 out << std::quoted(name) << ' ' << value.index() << ' ';
                 std::visit(
                     [&](const auto& item) {
@@ -62,7 +62,8 @@ namespace ippl {
                             require(item.find('\0') == std::string::npos,
                                     "Embedded NUL in attribute");
                             out << std::quoted(item);
-                        } else if constexpr (std::is_same_v<T, std::vector<double>>) {
+                        } else if constexpr (std::is_same_v<T, std::vector<double>>
+                                             || std::is_same_v<T, std::vector<std::int64_t>>) {
                             require(!item.empty(), "Empty numeric attribute");
                             out << item.size();
                             for (auto v : item)
@@ -104,18 +105,33 @@ namespace ippl {
                 << std::quoted(options_m.openPMD.backendConfig) << ' ' << options_m.stagingBytes
                 << ' ';
             out << options_m.h5hut.collectiveMetadata << ' '
-                << options_m.h5hut.particleFile.has_value() << ' ';
-            if (const auto& file = options_m.h5hut.particleFile) {
-                require(!options_m.overwrite, "Standalone H5Part files cannot overwrite output");
+                << options_m.h5hut.particleFile.has_value() << ' '
+                << options_m.h5hut.fieldFile.has_value() << ' ';
+            require(!options_m.h5hut.particleFile || !options_m.h5hut.fieldFile,
+                    "Choose one standalone file type");
+            auto standalone = [&](const auto& file) {
+                require(!options_m.overwrite, "Standalone H5hut files cannot overwrite output");
                 require(!file->append || file->attributes.empty(),
                         "Initial attributes require a new file");
                 require(file->filename.has_filename() && !file->filename.has_parent_path()
                             && file->filename != "." && file->filename != ".."
                             && file->filename.string().find('\0') == std::string::npos
                             && options_m.directory.string().find('\0') == std::string::npos,
-                        "Expected a standalone H5Part filename");
+                        "Expected a standalone H5hut filename");
                 out << std::quoted(file->filename.string()) << ' ' << file->append << ' ';
                 attributeSignature(out, file->attributes);
+            };
+            if (const auto& file = options_m.h5hut.fieldFile) {
+                standalone(file);
+                out << file->splitVectors.size() << ' ';
+                for (const auto& [record, names] : file->splitVectors) {
+                    out << std::quoted(record) << ' ';
+                    for (const auto& name : names)
+                        out << std::quoted(name) << ' ';
+                }
+            }
+            if (const auto& file = options_m.h5hut.particleFile) {
+                standalone(file);
                 out << file->optionalDatasets.size() << ' ';
                 for (const auto& [name, type] : file->optionalDatasets)
                     out << std::quoted(name) << ' ' << static_cast<int>(type) << ' ';
@@ -217,7 +233,7 @@ namespace ippl {
             if (session_m.rank_m)
                 return;
             const auto& path = options_m.directory;
-            if (options_m.h5hut.particleFile) {
+            if (options_m.h5hut.standalone()) {
                 fs::create_directories(path);
                 return;
             }
@@ -292,9 +308,9 @@ namespace ippl {
         bool creatingOutput = false;
         try {
             collective(self.session_m, [&] {
-                require(!self.options_m.h5hut.particleFile
+                require(!self.options_m.h5hut.standalone()
                             || self.options_m.backend == IOBackend::H5hut,
-                        "Standalone particle files require H5hut");
+                        "Standalone files require H5hut");
                 switch (self.options_m.backend) {
 #ifdef IPPL_ENABLE_OPENPMD
                     case IOBackend::OpenPMD:
@@ -347,10 +363,15 @@ namespace ippl {
     }
 
     std::uint64_t IOWriter::nextParticleStep() const {
-        require(bool(impl_m->backend_m), "nextParticleStep() requires an open writer");
-        const auto next = impl_m->backend_m->nextParticleStep();
-        require(next.has_value(), "nextParticleStep() requires a standalone particle file");
-        return *next;
+        require(impl_m->backend_m && impl_m->options_m.h5hut.particleFile,
+                "nextParticleStep() requires an open standalone particle file");
+        return impl_m->backend_m->nextStandaloneStep();
+    }
+
+    std::uint64_t IOWriter::nextFieldStep() const {
+        require(impl_m->backend_m && impl_m->options_m.h5hut.fieldFile,
+                "nextFieldStep() requires an open standalone field file");
+        return impl_m->backend_m->nextStandaloneStep();
     }
 
     void IOWriter::write(const StepInfo& step) {
@@ -364,9 +385,9 @@ namespace ippl {
         auto& session = self.session_m;
         auto stamp    = stream();
         collective(session, [&] {
-            require(self.options_m.h5hut.particleFile
+            require(self.options_m.h5hut.standalone()
                         || (stepAttributes.empty() && fileUpdates.empty()),
-                    "Custom attributes require a standalone H5Part file");
+                    "Custom attributes require a standalone H5hut file");
             attributeSignature(stamp, stepAttributes);
             attributeSignature(stamp, fileUpdates);
             require(std::isfinite(step.time) && std::isfinite(step.dt) && step.dt >= 0,

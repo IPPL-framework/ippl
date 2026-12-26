@@ -56,12 +56,14 @@ namespace ippl::detail::io {
                     require(H5Aread(attr, type, value.data()) >= 0, "Cannot read string: " + name);
                     value.resize(std::char_traits<char>::length(value.c_str()));
                     result.emplace(name, std::move(value));
-                } else if (kind == H5T_INTEGER && width == 8 && n == 1
-                           && H5Tget_sign(type) == H5T_SGN_2) {
-                    std::int64_t value;
-                    require(H5Aread(attr, H5T_NATIVE_INT64, &value) >= 0,
+                } else if (kind == H5T_INTEGER && width == 8 && H5Tget_sign(type) == H5T_SGN_2) {
+                    std::vector<std::int64_t> values(n);
+                    require(H5Aread(attr, H5T_NATIVE_INT64, values.data()) >= 0,
                             "Cannot read integer: " + name);
-                    result.emplace(name, value);
+                    if (n == 1)
+                        result.emplace(name, values.front());
+                    else
+                        result.emplace(name, std::move(values));
                 } else {
                     require(kind == H5T_FLOAT && width == 8,
                             "Unsupported particle attribute: " + name);
@@ -139,9 +141,9 @@ namespace ippl::detail::io {
         }
     }  // namespace
 
-    // Zero steps are legal after rewind, but a non-particle HDF5 hierarchy must
-    // never be treated as an empty particle file and opened for appending.
-    std::uint64_t particleFileSteps(const fs::path& path) {
+    // Zero steps are legal after rewind, but an unrelated HDF5 hierarchy must
+    // never be treated as an empty standalone file and opened for appending.
+    std::uint64_t standaloneSteps(const fs::path& path) {
         Handle<H5Fclose> file(H5Fopen(path.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT));
         Handle<H5Gclose> root(H5Gopen2(file, "/", H5P_DEFAULT));
         const auto steps = links(root);

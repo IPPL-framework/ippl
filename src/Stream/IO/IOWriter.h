@@ -212,8 +212,10 @@ namespace ippl {
         /// Next contiguous step for an open standalone particle file, including on append.
         /// Uses the cached index so the caller need not inspect prior steps with IOReader.
         std::uint64_t nextParticleStep() const;
+        /// Next contiguous step for an open standalone field file, including on append.
+        std::uint64_t nextFieldStep() const;
         void write(const StepInfo& step);  // Source memory can be reused when this returns.
-        /// Standalone H5Part only. All ranks must supply identical attributes.
+        /// Standalone H5hut files only. All ranks must supply identical attributes.
         void write(const StepInfo& step, H5hutAttributes stepAttributes,
                    H5hutAttributes fileUpdates = {});
         void flush();

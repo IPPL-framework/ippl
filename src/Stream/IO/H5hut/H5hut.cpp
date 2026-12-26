@@ -279,6 +279,12 @@ namespace ippl::detail::io {
                                 const h5_int64_t integer = item;
                                 return step ? H5WriteStepAttribInt64(handle, name, &integer, 1)
                                                   : H5WriteFileAttribInt64(handle, name, &integer, 1);
+                            } else if constexpr (std::is_same_v<T, std::vector<std::int64_t>>) {
+                                const std::vector<h5_int64_t> values(item.begin(), item.end());
+                                return step ? H5WriteStepAttribInt64(handle, name, values.data(),
+                                                                     values.size())
+                                            : H5WriteFileAttribInt64(handle, name, values.data(),
+                                                                     values.size());
                             } else {
                                 std::span<const double> values;
                                 if constexpr (std::is_same_v<T, double>)
@@ -286,9 +292,9 @@ namespace ippl::detail::io {
                                 else
                                     values = item;
                                 return step ? H5WriteStepAttribFloat64(handle, name, values.data(),
-                                                                             values.size())
-                                                  : H5WriteFileAttribFloat64(handle, name, values.data(),
-                                                                             values.size());
+                                                                       values.size())
+                                            : H5WriteFileAttribFloat64(handle, name, values.data(),
+                                                                       values.size());
                             }
                         },
                         value);
@@ -326,27 +332,141 @@ namespace ippl::detail::io {
             return types;
         }
 
+        void writeVector(h5_file_t file, const std::string& name, std::array<Buffer, 3>& data) {
+            std::visit(
+                [&](auto& x) {
+                    using Values = std::decay_t<decltype(x)>;
+                    using T      = typename Values::value_type;
+                    auto write   = [&](auto fn) {
+                        check(fn(file, name.c_str(), x.data(), std::get<Values>(data[1]).data(),
+                                   std::get<Values>(data[2]).data()),
+                                "write vector field");
+                    };
+                    if constexpr (std::is_same_v<T, double>)
+                        write(H5Block3dWriteVector3dFieldFloat64);
+                    else if constexpr (std::is_same_v<T, float>)
+                        write(H5Block3dWriteVector3dFieldFloat32);
+                    else if constexpr (std::is_same_v<T, std::int32_t>)
+                        write(H5Block3dWriteVector3dFieldInt32);
+                    else if constexpr (std::is_same_v<T, std::int64_t>)
+                        write(H5Block3dWriteVector3dFieldInt64);
+                    else
+                        throw IpplException("H5hut", "Unsupported vector type");
+                },
+                data[0]);
+        }
+
+        void writeField(File& file, const FieldData& field, const H5hutFieldFile* settings) {
+            const auto& info = field.info_m;
+            const Chunk local{std::vector<std::uint64_t>(field.owned_m.extent.size(), 0),
+                              field.owned_m.extent};
+            std::array<double, 3> origin{}, spacing{1, 1, 1};
+            for (std::size_t d = 0; d < info.extent.size(); ++d) {
+                spacing[d] = info.spacing[d];
+                origin[d]  = settings ? info.meshOrigin[d]
+                                      : info.gridGlobalOffset[d]
+                                           + info.metadata.samplePosition[d] * spacing[d];
+            }
+            const bool split  = settings && settings->splitVectors.contains(info.name);
+            const bool native = settings && !split && field.source_m.vector_m;
+            std::array<Buffer, 3> data;
+            for (unsigned c = 0; c < field.source_m.components_m; ++c) {
+                collective(file.session_m, [&] {
+                    data[native ? c : 0] =
+                        field.source_m.pack_m(c, local, ArrayOrder::FirstIndexFastest);
+                });
+                if (native && c < 2)
+                    continue;
+                collective(file.session_m, [&] {
+                    const auto name = !settings ? fieldName(c)
+                                      : split   ? settings->splitVectors.at(info.name)[c]
+                                                : info.name;
+                    if (native)
+                        writeVector(file.handle_m, name, data);
+                    else
+                        transfer(file.handle_m, name, data[0], true, true);
+                    check(H5Block3dSetFieldOrigin(file.handle_m, name.c_str(), origin[0], origin[1],
+                                                  origin[2]),
+                          "field origin");
+                    check(H5Block3dSetFieldSpacing(file.handle_m, name.c_str(), spacing[0],
+                                                   spacing[1], spacing[2]),
+                          "field spacing");
+                });
+                if (!native)
+                    data[0] = Buffer{};
+            }
+        }
+
         class H5hutOutput final : public WriterBackend {
             IOOptions options_m;
             const Session& session_m;
             std::map<std::string, h5_int64_t> expected_m;
             std::uint64_t nextStep_m = 0;
 
-            void openParticleFile(const H5hutParticleFile& settings) {
+            std::map<std::string, std::pair<h5_int64_t, h5_size_t>> expectedFields_m;
+
+            void prepareFields(const Snapshot& schema, const H5hutFieldFile& settings) {
+                require(schema.particles_m.empty() && !schema.fields_m.empty(),
+                        "Standalone H5Block requires fields only");
+                std::size_t splits = 0;
+                for (const auto& field : schema.fields_m) {
+                    const auto& info = field.info_m;
+                    auto add         = [&](const std::string& name, unsigned count) {
+                        require(validName(name) && name.size() < H5_MAX_NAME_LEN,
+                                        "Invalid H5Block field: " + name);
+                        const auto descriptor = std::make_pair(nativeType(info.dataType), count);
+                        require(expectedFields_m.emplace(name, descriptor).second,
+                                        "Duplicate H5Block field: " + name);
+                    };
+                    require(info.extent.size() == 3
+                                && (!field.source_m.vector_m || field.source_m.components_m == 3),
+                            "Expected 3-D scalar or three-component vector");
+                    if (settings.splitVectors.contains(info.name)) {
+                        require(field.source_m.vector_m, "Cannot split a scalar field");
+                        ++splits;
+                        for (const auto& name : settings.splitVectors.at(info.name))
+                            add(name, 1);
+                    } else
+                        add(info.name, field.source_m.components_m);
+                }
+                require(splits == settings.splitVectors.size(), "Unknown vector to split");
+            }
+
+            void checkFields(File& file) const {
+                require(H5BlockHasFieldData(file.handle_m) > 0
+                            && H5BlockGetNumFields(file.handle_m)
+                                   == static_cast<h5_ssize_t>(expectedFields_m.size()),
+                        "H5Block append field count mismatch");
+                for (const auto& [name, expected] : expectedFields_m) {
+                    h5_size_t rank, dims[3], components;
+                    h5_int64_t type;
+                    require(H5BlockHasField(file.handle_m, name.c_str()) > 0,
+                            "Missing H5Block field: " + name);
+                    check(H5BlockGetFieldInfoByName(file.handle_m, name.c_str(), &rank, dims,
+                                                    &components, &type),
+                          "field info");
+                    require(rank == 3 && components == expected.second && type == expected.first,
+                            "H5Block append schema mismatch: " + name);
+                }
+            }
+
+            template <class Settings>
+            void openStandalone(const Settings& settings) {
                 const auto path = options_m.directory / settings.filename;
                 collective(session_m, [&] {
                     const auto status = std::filesystem::symlink_status(path);
                     if (settings.append) {
                         require(std::filesystem::is_regular_file(status)
                                     && H5Fis_hdf5(path.c_str()) > 0,
-                                "Append requires an existing HDF5 particle file");
-                        nextStep_m = particleFileSteps(path);
+                                "Append requires an existing HDF5 file");
+                        nextStep_m = standaloneSteps(path);
                     } else {
-                        require(!std::filesystem::exists(status), "H5Part output already exists");
+                        require(!std::filesystem::exists(status),
+                                "Standalone output already exists");
                     }
                 });
                 if (settings.append)
-                    agree(session_m, std::to_string(nextStep_m), "Particle step count");
+                    agree(session_m, std::to_string(nextStep_m), "Standalone step count");
                 File file(path, true, session_m, options_m.h5hut.transferMode,
                           options_m.h5hut.collectiveMetadata, settings.append);
                 if (settings.append) {
@@ -355,30 +475,35 @@ namespace ippl::detail::io {
                         return file.close();
                     file.step(nextStep_m - 1);
                     collective(session_m, [&] {
-                        auto previous = expected_m;
-                        for (const auto& [name, type] : settings.optionalDatasets) {
-                            const auto present = H5PartHasDataset(file.handle_m, name.c_str());
-                            require(present >= 0, "Cannot inspect optional dataset: " + name);
-                            if (present)
-                                previous[name] = nativeType(type);
-                            else
-                                previous.erase(name);
-                        }
-                        require(H5PartGetNumDatasets(file.handle_m)
-                                    == static_cast<h5_ssize_t>(previous.size()),
-                                "H5Part append dataset count mismatch");
-                        const auto particles = H5PartGetNumParticles(file.handle_m);
-                        require(particles >= 0, "Cannot determine H5Part particle count");
-                        for (const auto& [name, expected] : previous) {
-                            h5_int64_t type;
-                            h5_size_t count;
-                            require(H5PartHasDataset(file.handle_m, name.c_str()) > 0,
-                                    "Missing H5Part dataset: " + name);
-                            check(H5PartGetDatasetInfoByName(file.handle_m, name.c_str(), &type,
-                                                             &count),
-                                  "dataset info");
-                            require(type == expected && count == static_cast<h5_size_t>(particles),
+                        if constexpr (std::is_same_v<Settings, H5hutFieldFile>) {
+                            checkFields(file);
+                        } else {
+                            auto previous = expected_m;
+                            for (const auto& [name, type] : settings.optionalDatasets) {
+                                const auto present = H5PartHasDataset(file.handle_m, name.c_str());
+                                require(present >= 0, "Cannot inspect optional dataset: " + name);
+                                if (present)
+                                    previous[name] = nativeType(type);
+                                else
+                                    previous.erase(name);
+                            }
+                            require(H5PartGetNumDatasets(file.handle_m)
+                                        == static_cast<h5_ssize_t>(previous.size()),
+                                    "H5Part append dataset count mismatch");
+                            const auto particles = H5PartGetNumParticles(file.handle_m);
+                            require(particles >= 0, "Cannot determine H5Part particle count");
+                            for (const auto& [name, expected] : previous) {
+                                h5_int64_t type;
+                                h5_size_t count;
+                                require(H5PartHasDataset(file.handle_m, name.c_str()) > 0,
+                                        "Missing H5Part dataset: " + name);
+                                check(H5PartGetDatasetInfoByName(file.handle_m, name.c_str(), &type,
+                                                                 &count),
+                                      "dataset info");
+                                require(
+                                    type == expected && count == static_cast<h5_size_t>(particles),
                                     "H5Part append type or length mismatch: " + name);
+                            }
                         }
                     });
                 } else {
@@ -407,6 +532,8 @@ namespace ippl::detail::io {
                             "Standalone H5Part requires one particle species and no fields");
                     expected_m = datasetTypes(*settings, schema.particles_m.front().info_m);
                 } else {
+                    if (options_m.h5hut.fieldFile)
+                        prepareFields(schema, *options_m.h5hut.fieldFile);
                     validate(schema);
                 }
             }
@@ -423,22 +550,39 @@ namespace ippl::detail::io {
                     (void)nativeType(field.info_m.dataType);
                     require(field.info_m.name.size() <= 128, "H5hut field name too long");
                     const auto count = volume(field.owned_m.extent);
-                    const auto bytes = 3 * scalarBytes(field.info_m.dataType);
+                    bool native      = false;
+                    if (const auto& settings = options_m.h5hut.fieldFile) {
+                        const auto& first = snapshot.fields_m.front();
+                        require(field.owned_m.offset == first.owned_m.offset
+                                    && field.owned_m.extent == first.owned_m.extent
+                                    && field.info_m.extent == first.info_m.extent
+                                    && field.info_m.meshOrigin == first.info_m.meshOrigin
+                                    && field.info_m.spacing == first.info_m.spacing
+                                    && field.info_m.indexBegin == first.info_m.indexBegin,
+                                "Standalone fields must share a mesh and decomposition");
+                        native = field.source_m.vector_m
+                                 && !settings->splitVectors.contains(field.info_m.name);
+                    }
+                    // Native vectors retain two packed host components while packing the third.
+                    const auto bytes = (native ? 5 : 3) * scalarBytes(field.info_m.dataType);
                     require(count <= options_m.stagingBytes / bytes,
                             "H5hut field '" + field.info_m.name + "' needs stagingBytes >= "
                                 + (count <= UINT64_MAX / bytes ? std::to_string(count * bytes)
                                                                : std::string("uint64 overflow"))
-                                + " for one local component; increase the staging budget");
+                                + " for local field output; increase the staging budget");
                 }
-                if (options_m.h5hut.particleFile) {
-                    require(snapshot.step_m.step == nextStep_m, "Expected contiguous H5Part steps");
+                if (options_m.h5hut.standalone()) {
+                    require(snapshot.step_m.step == nextStep_m,
+                            "Expected contiguous standalone steps");
                     return;
                 }
                 (void)metadata(snapshot, options_m.timeUnitSI);
             }
             void open() override {
                 if (options_m.h5hut.particleFile)
-                    return openParticleFile(*options_m.h5hut.particleFile);
+                    return openStandalone(*options_m.h5hut.particleFile);
+                if (options_m.h5hut.fieldFile)
+                    return openStandalone(*options_m.h5hut.fieldFile);
                 collective(session_m, [&] {
                     if (session_m.rank_m)
                         return;
@@ -454,12 +598,35 @@ namespace ippl::detail::io {
                                   + "}\n");
                 });
             }
-            std::optional<std::uint64_t> nextParticleStep() const override {
-                if (options_m.h5hut.particleFile)
-                    return nextStep_m;
-                return std::nullopt;
-            }
+            std::uint64_t nextStandaloneStep() const override { return nextStep_m; }
             void write(const Snapshot& snapshot) override {
+                if (const auto& fields = options_m.h5hut.fieldFile) {
+                    Session active;
+                    const auto& owned = snapshot.fields_m.front().owned_m;
+                    activeSession(session_m, volume(owned.extent) != 0, active);
+                    collective(session_m, [&] {
+                        if (active.comm_m == MPI_COMM_NULL)
+                            return;
+                        File file(options_m.directory / fields->filename, true, active,
+                                  options_m.h5hut.transferMode, options_m.h5hut.collectiveMetadata,
+                                  true);
+                        collective(active, [&] {
+                            require(H5HasStep(file.handle_m, nextStep_m) == 0,
+                                    "Refusing to replace an existing field step");
+                        });
+                        file.step(nextStep_m);
+                        writeAttributes(file, snapshot.fileUpdates_m, false);
+                        writeAttributes(file, snapshot.stepAttributes_m, true);
+                        collective(active, [&] {
+                            setFieldView(file.handle_m, owned);
+                        });
+                        for (const auto& field : snapshot.fields_m)
+                            writeField(file, field, &*fields);
+                        file.close();
+                    });
+                    ++nextStep_m;
+                    return;
+                }
                 const auto& settings = options_m.h5hut.particleFile;
                 const auto text =
                     settings ? std::string{} : metadata(snapshot, options_m.timeUnitSI);
@@ -535,33 +702,7 @@ namespace ippl::detail::io {
                         collective(active, [&] {
                             setFieldView(file.handle_m, field.owned_m);
                         });
-                        const Chunk local{
-                            std::vector<std::uint64_t>(field.owned_m.extent.size(), 0),
-                            field.owned_m.extent};
-                        for (unsigned c = 0; c < field.source_m.components_m; ++c) {
-                            Buffer data;
-                            collective(active, [&] {
-                                data =
-                                    field.source_m.pack_m(c, local, ArrayOrder::FirstIndexFastest);
-                            });
-                            const auto name = fieldName(c);
-                            collective(active, [&] {
-                                transfer(file.handle_m, name, data, true, true);
-                                std::array<double, 3> origin{0, 0, 0}, spacing{1, 1, 1};
-                                for (std::size_t d = 0; d < field.info_m.extent.size(); ++d) {
-                                    spacing[d] = field.info_m.spacing[d];
-                                    origin[d] =
-                                        field.info_m.gridGlobalOffset[d]
-                                        + field.info_m.metadata.samplePosition[d] * spacing[d];
-                                }
-                                check(H5Block3dSetFieldOrigin(file.handle_m, name.c_str(),
-                                                              origin[0], origin[1], origin[2]),
-                                      "field origin");
-                                check(H5Block3dSetFieldSpacing(file.handle_m, name.c_str(),
-                                                               spacing[0], spacing[1], spacing[2]),
-                                      "field spacing");
-                            });
-                        }
+                        writeField(file, field, nullptr);
                         file.close();
                     });
                 }
