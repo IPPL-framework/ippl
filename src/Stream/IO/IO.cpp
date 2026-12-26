@@ -130,19 +130,21 @@ namespace ippl {
             for (const auto& [species, ptr] : particles_m) {
                 const auto& binding = *ptr;
                 require(validName(species), "Invalid species name: " + species);
-                const auto attributes = binding.attributes_m();
                 std::map<std::string, const void*> names;
-                for (const auto& [identity, name] : attributes) {
-                    require(validName(name) && !reserved(name),
-                            species + ": invalid/reserved attribute " + name);
-                    require(names.emplace(name, identity).second,
-                            species + ": duplicate attribute " + name);
+                if (binding.attributes_m) {
+                    for (const auto& [identity, name] : binding.attributes_m()) {
+                        require(validName(name) && !reserved(name),
+                                species + ": invalid/reserved attribute " + name);
+                        require(names.emplace(name, identity).second,
+                                species + ": duplicate attribute " + name);
+                    }
                 }
-                // Constants are selectable records without a ParticleAttrib identity.
+                // Constants and custom buffers are selectable records without a ParticleAttrib
+                // identity.
                 for (const auto& [name, source] : binding.records_m)
-                    if (!source.identity_m)
+                    if (!source.identity_m && !reserved(name))
                         require(validName(name) && names.emplace(name, nullptr).second,
-                                species + ": invalid or shadowed constant " + name);
+                                species + ": invalid or shadowed record " + name);
                 for (const auto& name : binding.selection_m.names())
                     require(names.contains(name),
                             species + ": unknown selected/excluded attribute " + name);

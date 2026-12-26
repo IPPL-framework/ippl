@@ -4,6 +4,7 @@
 #include <functional>
 #include <limits>
 #include <mpi.h>
+#include <ranges>
 #include <type_traits>
 #include <variant>
 
@@ -103,6 +104,63 @@ namespace ippl::detail::io {
         return result;
     }
 
+    template <class Scalar, class View>
+    Buffer packParticleView(const View& view, unsigned component, const Chunk& chunk) {
+        using Traits     = Components<typename View::non_const_value_type>;
+        using Exec       = typename View::execution_space;
+        const auto start = chunk.offset[0];
+        const auto count = chunk.extent[0];
+        Kokkos::View<Scalar*, typename Exec::memory_space> packed("I/O particle", count);
+        Kokkos::parallel_for(
+            "I/O pack particle",
+            Kokkos::RangePolicy<Exec, Kokkos::IndexType<std::uint64_t>>(0, count),
+            KOKKOS_LAMBDA(std::uint64_t i) {
+                packed(i) = Traits::get(view(start + i), component);
+            });
+        Exec().fence("I/O particle staging");
+        return hostBuffer(packed);
+    }
+
+    template <class Array>
+    using BufferValue = std::remove_cv_t<typename Array::value_type>;
+
+    template <class Array>
+    RecordSource bufferSource(std::string name, const Array& array, RecordMetadata metadata) {
+        using Traits = Components<BufferValue<Array>>;
+        using Scalar = typename Traits::scalar_type;
+        static_assert(Traits::COUNT >= 1 && Traits::COUNT <= 3);
+        if constexpr (Kokkos::is_view<Array>::value)
+            static_assert(Array::rank == 1, "Particle buffers must be rank-one views");
+        else
+            static_assert(
+                std::ranges::contiguous_range<const Array> && std::ranges::sized_range<const Array>,
+                "Host particle buffers must be contiguous and sized");
+        return {{dataType<Scalar>(), std::move(metadata)},
+                Traits::COUNT,
+                Traits::VECTOR,
+                nullptr,
+                [name] {
+                    return name;
+                },
+                [&array] {
+                    if constexpr (Kokkos::is_view<Array>::value)
+                        return array.extent(0);
+                    else
+                        return std::ranges::size(array);
+                },
+                [&array](unsigned component, const Chunk& chunk, ArrayOrder) -> Buffer {
+                    if constexpr (Kokkos::is_view<Array>::value) {
+                        return packParticleView<Scalar>(array, component, chunk);
+                    } else {
+                        const auto* data = std::ranges::data(array);
+                        std::vector<Scalar> result(chunk.extent[0]);
+                        for (std::size_t i = 0; i < result.size(); ++i)
+                            result[i] = Traits::get(data[chunk.offset[0] + i], component);
+                        return result;
+                    }
+                }};
+    }
+
     template <class Output = void, class Attribute>
     RecordSource attributeSource(const Attribute& attribute, RecordMetadata metadata) {
         using Value  = typename Attribute::value_type;
@@ -114,7 +172,7 @@ namespace ippl::detail::io {
                               && std::is_signed_v<Input> == std::is_signed_v<Scalar>
                               && sizeof(Scalar) > sizeof(Input)),
                       "Only lossless integer widening is supported");
-        using Exec   = typename Attribute::view_type::execution_space;
+
         static_assert(Traits::COUNT >= 1 && Traits::COUNT <= 3);
         return {{dataType<Scalar>(), std::move(metadata)},
                 Traits::COUNT,
@@ -129,18 +187,7 @@ namespace ippl::detail::io {
                 [&attribute](unsigned component, const Chunk& chunk, ArrayOrder order) -> Buffer {
                     (void)order;
                     const auto view  = attribute.getView();
-                    const auto start = chunk.offset[0];
-                    const auto count = chunk.extent[0];
-                    Kokkos::View<Scalar*, typename Exec::memory_space> packed("I/O particle",
-                                                                              count);
-                    Kokkos::parallel_for(
-                        "I/O pack particle",
-                        Kokkos::RangePolicy<Exec, Kokkos::IndexType<std::uint64_t>>(0, count),
-                        KOKKOS_LAMBDA(std::uint64_t i) {
-                            packed(i) = Traits::get(view(start + i), component);
-                        });
-                    Exec().fence("I/O particle staging");
-                    return hostBuffer(packed);
+                    return packParticleView<Scalar>(view, component, chunk);
                 }};
     }
 

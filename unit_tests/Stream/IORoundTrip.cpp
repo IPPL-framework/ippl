@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <span>
 
 #include "Stream/IO/IOReader.h"
 #include "Stream/IO/IOWriter.h"
@@ -109,6 +110,85 @@ namespace {
     };
 
 #ifdef IPPL_ENABLE_H5HUT
+    TEST_F(IOTest, BufferedStandaloneRecords) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        auto& file    = settings.h5hut.particleFile.emplace();
+        file.filename = "loss.h5";
+        file.datasets = {{"momentum", {"px", "py", "pz"}}, {"turn", {"turn"}}, {"charge", {"q"}}};
+        using Vector  = ippl::Vector<double, 3>;
+        std::vector<Vector> positions;
+        Kokkos::View<Vector*> momentum;
+        std::vector<std::int64_t> ids;
+        std::span<const std::int64_t> turns;
+        Kokkos::View<double**, Kokkos::LayoutRight> table("columns", 0, 2);
+        auto charge = Kokkos::subview(table, Kokkos::ALL, 1);
+        ippl::IOWriter writer(settings, comm());
+        auto& loss = writer.addBufferedParticles("loss", positions, {1.});
+        loss.bindIds(ids);
+        EXPECT_THROW(loss.bindIds(ids), IpplException);
+        loss.bindBuffer("charge", charge, {1., {0, 0, 1, 1, 0, 0, 0}});
+        loss.bindBuffer("momentum", momentum, ippl::Units::dimensionless());
+        loss.bindBuffer("turn", turns, ippl::Units::dimensionless());
+        writer.setParticleAttributeSelection(
+            "loss", ippl::ParticleAttributeSelection::all().withRankIds(false));
+        writer.open();
+        const int rank   = ippl::Comm->rank();
+        const int count  = 12 + rank;
+        const auto start = offset(count);
+        std::vector<std::int64_t> storage(count, 37);
+        turns = storage;
+        Kokkos::resize(table, count, 2);
+        auto columns = Kokkos::create_mirror_view(table);
+        charge       = Kokkos::subview(table, Kokkos::ALL, 1);
+        momentum     = Kokkos::View<Vector*>("momentum", count);
+        auto host    = Kokkos::create_mirror_view(momentum);
+        for (int i = 0; i < count; ++i) {
+            const double x = start + i;
+            positions.emplace_back(x, x + 1, x + 2);
+            host(i)       = Vector(-x, 0., x + 0.5);
+            columns(i, 0) = 99.;
+            columns(i, 1) = -x - 1.;
+            ids.push_back((std::int64_t{1} << 40) + start + i);
+        }
+        Kokkos::deep_copy(momentum, host);
+        Kokkos::deep_copy(table, columns);
+        writer.write({0, 0., 1.}, {{"GlobalTrackStep", std::int64_t{7}}});
+        writer.close();
+
+        // Read the physical columns independently of the IPPL reader.
+        auto props    = H5CreateFileProp();
+        MPI_Comm self = MPI_COMM_SELF;
+        ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+        auto handle = H5OpenFile((path_m / file.filename).c_str(), H5_O_RDONLY, props);
+        H5CloseProp(props);
+        ASSERT_NE(handle, (h5_file_t)H5_ERR);
+        ASSERT_GE(H5SetStep(handle, 0), 0);
+        const int ranks = ippl::Comm->size();
+        const int n     = 12 * ranks + ranks * (ranks - 1) / 2;
+        ASSERT_EQ(H5PartGetNumParticles(handle), n);
+        EXPECT_EQ(H5PartGetNumDatasets(handle), 9);
+        h5_int64_t step = 0;
+        EXPECT_GE(H5ReadStepAttribInt64(handle, "GlobalTrackStep", &step), 0);
+        EXPECT_EQ(step, 7);
+        std::vector<double> x(n), pz(n), q(n);
+        std::vector<h5_int64_t> id(n), turn(n);
+        EXPECT_GE(H5PartReadDataFloat64(handle, "x", x.data()), 0);
+        EXPECT_GE(H5PartReadDataFloat64(handle, "q", q.data()), 0);
+        EXPECT_GE(H5PartReadDataFloat64(handle, "pz", pz.data()), 0);
+        EXPECT_GE(H5PartReadDataInt64(handle, "id", id.data()), 0);
+        EXPECT_GE(H5PartReadDataInt64(handle, "turn", turn.data()), 0);
+        EXPECT_GE(H5CloseFile(handle), 0);
+        for (int i = 0; i < n; ++i) {
+            EXPECT_EQ(x[i], i);
+            EXPECT_EQ(q[i], -i - 1.);
+            EXPECT_EQ(pz[i], i + 0.5);
+            EXPECT_EQ(id[i], (std::int64_t{1} << 40) + i);
+            EXPECT_EQ(turn[i], 37);
+        }
+    }
+
     TEST_F(IOTest, StandaloneParticleFile) {
         auto settings = options();
         if (settings.backend != ippl::IOBackend::H5hut)
@@ -386,6 +466,65 @@ namespace {
 #endif
 
     // The same staging bindings must work through the standard IPPL series reader.
+    TEST_F(IOTest, BufferedChangingCountsAndPreflight) {
+        using Vector = ippl::Vector<double, 3>;
+        Kokkos::View<Vector*> positions;
+        std::vector<Vector> velocity;
+        std::vector<std::int32_t> tags, excluded;
+        const auto unit = ippl::Units::dimensionless();
+        ippl::IOWriter writer(options(), comm());
+        auto& beam = writer.addBufferedParticles("beam", positions, {1.});
+        beam.bindBuffer("velocity", velocity, ippl::Units::velocity(1.));
+        beam.bindBuffer("tag", tags, unit);
+        beam.bindBuffer("unused", excluded, unit);
+        EXPECT_THROW(beam.bindBuffer("tag", tags, unit), IpplException);
+        EXPECT_THROW(beam.bindBuffer("id", tags, unit), IpplException);
+        writer.setParticleAttributeSelection(
+            "beam", ippl::ParticleAttributeSelection::minimal({"velocity", "tag"}));
+        writer.open();
+        EXPECT_THROW(beam.bindIds(tags), IpplException);
+        EXPECT_THROW(beam.bindBuffer("extra", tags, unit), IpplException);
+        const int rank  = ippl::Comm->rank();
+        auto localCount = [rank](int step) -> std::size_t {
+            if (step == 1)
+                return 0;
+            return rank == step % ippl::Comm->size() ? 14 + step : 0;
+        };
+        for (int step : {0, 1, 3}) {
+            const auto n = localCount(step);
+            positions    = Kokkos::View<Vector*>("positions", n);
+            Kokkos::deep_copy(positions, Vector(1., 2., 3. + step));
+            velocity.assign(n, Vector(-1., -2. - step, -3.));
+            tags.assign(n, -42 - step);
+            ippl::StepInfo info{static_cast<std::uint64_t>(step), double(step), 1.};
+            if (step == 0) {
+                if (!rank)
+                    tags.pop_back();
+                EXPECT_THROW(writer.write(info), IpplException);
+                if (!rank)
+                    tags.push_back(-42);
+            }
+            writer.write(info);
+        }
+        writer.close();
+        ippl::IOReader reader(path_m, comm());
+        reader.open();
+        for (int step : {0, 1, 3}) {
+            const auto n       = localCount(step);
+            const auto start   = offset(n);
+            const auto records = reader.inspect(step).particles.at(0).records;
+            EXPECT_FALSE(records.contains("unused"));
+            EXPECT_FALSE(records.contains("id"));
+            EXPECT_EQ(reader.readParticleComponent<double>(step, "beam", "position", "z", start, n),
+                      std::vector<double>(n, 3. + step));
+            EXPECT_EQ(reader.readParticleComponent<double>(step, "beam", "velocity", "y", start, n),
+                      std::vector<double>(n, -2. - step));
+            EXPECT_EQ(reader.readParticleComponent<std::int32_t>(step, "beam", "tag", "", start, n),
+                      std::vector<std::int32_t>(n, -42 - step));
+        }
+        reader.close();
+    }
+
     TEST_F(IOTest, ConstantAndWidenedRecords) {
         Layout layout;
         Particles p(layout);
