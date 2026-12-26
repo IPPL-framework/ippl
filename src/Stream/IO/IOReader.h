@@ -18,10 +18,12 @@ namespace ippl {
      */
     class IOReader {
     public:
-        /// Accept a series directory or a standalone H5Part file. For a file, use
-        /// species "particles", physical scalar dataset names and component "".
-        /// No unit conversion is applied. Step time and dt come from Float64
-        /// attributes TIME and DT. Missing values and unknown SI scales are NaN.
+        /// Accept a series directory or a standalone H5Part or H5Block file.
+        /// H5Part uses species "particles", physical dataset names and component "".
+        /// H5Block uses physical field names, "" for scalars and x/y/z for vectors.
+        /// Origin is the first sample position without a half-cell shift. Missing
+        /// origin, spacing, SI scales and times are NaN. No unit conversion is applied.
+        /// Step time and dt use TIME and DT, with time as a fallback for H5Block.
         IOReader(std::filesystem::path path, MPI_Comm communicator);
         ~IOReader();
         IOReader(const IOReader&)            = delete;
@@ -33,7 +35,7 @@ namespace ippl {
         H5hutAttributes fileAttributes() const;
         H5hutAttributes stepAttributes(std::uint64_t step) const;
 
-        /// Collectively retain steps [0, keepSteps) in an exclusively owned standalone file.
+        /// Collectively retain steps [0, keepSteps) in an exclusively owned standalone H5Part file.
         /// Rank zero compacts to a sibling file and atomically replaces the original.
         /// The caller selects the prefix and must close this reader before appending.
         void rewind(std::uint64_t keepSteps);
@@ -46,6 +48,8 @@ namespace ippl {
                                                  {{offset}, {count}}, detail::io::dataType<T>(),
                                                  false));
         }
+        /// Specify zero-based offsets and extents in axis order (x,y,z for H5Block).
+        /// Returned host values are last-index-fastest, including for standalone files.
         template <class T>
         std::vector<T> readFieldComponent(std::uint64_t step, std::string_view record,
                                           std::string_view component, const Chunk& region) {

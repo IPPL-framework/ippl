@@ -1,4 +1,4 @@
-// Standalone H5Part has no series descriptor. Inspect the physical schema directly
+// Standalone H5Part and H5Block have no series descriptor. Inspect the physical schema directly
 // and preserve native attribute datatypes and dataspaces when compacting a prefix.
 #include <hdf5.h>
 
@@ -14,7 +14,7 @@ namespace ippl::detail::io {
             hid_t id_m;
             explicit Handle(hid_t id)
                 : id_m(id) {
-                require(id >= 0, "Cannot open HDF5 object in particle file");
+                require(id >= 0, "Cannot open HDF5 object in standalone file");
             }
             Handle(const Handle&)            = delete;
             Handle& operator=(const Handle&) = delete;
@@ -49,7 +49,7 @@ namespace ippl::detail::io {
                 const auto width = H5Tget_size(type);
                 require(n > 0 && H5Sget_simple_extent_ndims(space) <= 1 && width > 0
                             && static_cast<hsize_t>(n) <= h5hut::MAX_METADATA_BYTES / width,
-                        "Invalid particle attribute shape or size: " + name);
+                        "Invalid standalone attribute shape or size: " + name);
                 const auto kind = H5Tget_class(type);
                 if (kind == H5T_STRING && H5Tis_variable_str(type) == 0 && n == 1) {
                     std::string value(width, '\0');
@@ -66,7 +66,7 @@ namespace ippl::detail::io {
                         result.emplace(name, std::move(values));
                 } else {
                     require(kind == H5T_FLOAT && width == 8,
-                            "Unsupported particle attribute: " + name);
+                            "Unsupported standalone attribute: " + name);
                     std::vector<double> values(n);
                     require(H5Aread(attr, H5T_NATIVE_DOUBLE, values.data()) >= 0,
                             "Cannot read floats: " + name);
@@ -89,10 +89,10 @@ namespace ippl::detail::io {
 
         hsize_t links(hid_t group) {
             H5G_info_t info{};
-            require(H5Gget_info(group, &info) >= 0, "Cannot enumerate H5Part links");
+            require(H5Gget_info(group, &info) >= 0, "Cannot enumerate HDF5 links");
             return info.nlinks;
         }
-        void checkLink(hid_t group, const std::string& name, H5O_type_t kind) {
+        H5O_type_t linkType(hid_t group, const std::string& name) {
             H5L_info2_t link{};
             H5O_info2_t info{};
             require(
@@ -100,9 +100,20 @@ namespace ippl::detail::io {
                     && H5Lget_info2(group, name.c_str(), &link, H5P_DEFAULT) >= 0
                     && link.type == H5L_TYPE_HARD
                     && H5Oget_info_by_name3(group, name.c_str(), &info, H5O_INFO_BASIC, H5P_DEFAULT)
-                           >= 0
-                    && info.type == kind,
-                "Invalid H5Part object: " + name);
+                           >= 0,
+                "Invalid HDF5 object: " + name);
+            return info.type;
+        }
+        void checkLink(hid_t group, const std::string& name, H5O_type_t kind) {
+            require(linkType(group, name) == kind, "Unexpected object type: " + name);
+        }
+        std::string linkName(hid_t group, hsize_t index) {
+            char name[64]{};
+            const auto length = H5Lget_name_by_idx(group, ".", H5_INDEX_NAME, H5_ITER_INC, index,
+                                                   name, sizeof(name), H5P_DEFAULT);
+            require(length > 0 && static_cast<size_t>(length) < sizeof(name),
+                    "Invalid standalone record name");
+            return name;
         }
         DataType datasetType(hid_t dataset) {
             Handle<H5Tclose> type(H5Dget_type(dataset));
@@ -111,7 +122,7 @@ namespace ippl::detail::io {
             require((width == 4 || width == 8)
                         && (kind == H5T_FLOAT
                             || (kind == H5T_INTEGER && H5Tget_sign(type) == H5T_SGN_2)),
-                    "Unsupported H5Part dataset type");
+                    "Unsupported standalone dataset type");
             if (kind == H5T_FLOAT)
                 return width == 4 ? DataType::FLOAT32 : DataType::FLOAT64;
             return width == 4 ? DataType::INT32 : DataType::INT64;
@@ -120,13 +131,9 @@ namespace ippl::detail::io {
             ParticleInfo particle{"particles", 0, {}};
             const auto count = links(group);
             for (hsize_t i = 0; i < count; ++i) {
-                char name[64]{};
-                const auto length = H5Lget_name_by_idx(group, ".", H5_INDEX_NAME, H5_ITER_INC, i,
-                                                       name, sizeof(name), H5P_DEFAULT);
-                require(length > 0 && static_cast<size_t>(length) < sizeof(name),
-                        "Invalid H5Part dataset name");
+                const auto name = linkName(group, i);
                 checkLink(group, name, H5O_TYPE_DATASET);
-                Handle<H5Dclose> dataset(H5Dopen2(group, name, H5P_DEFAULT));
+                Handle<H5Dclose> dataset(H5Dopen2(group, name.c_str(), H5P_DEFAULT));
                 Handle<H5Sclose> space(H5Dget_space(dataset));
                 hsize_t size = 0;
                 require(H5Sget_simple_extent_ndims(space) == 1
@@ -138,6 +145,62 @@ namespace ippl::detail::io {
                                          RecordInfo{datasetType(dataset), {{UNKNOWN, {}}, {}}});
             }
             return particle;
+        }
+
+        // Only the native geometry attributes define the grid. Other field
+        // annotations may use application-specific types or array shapes.
+        std::vector<double> geometry(hid_t group, const char* key) {
+            const auto present = H5Aexists(group, key);
+            require(present >= 0, "Cannot inspect H5Block geometry");
+            std::vector<double> values(3, UNKNOWN);
+            if (!present)
+                return values;
+            Handle<H5Aclose> attr(H5Aopen(group, key, H5P_DEFAULT));
+            Handle<H5Sclose> space(H5Aget_space(attr));
+            Handle<H5Tclose> type(H5Aget_type(attr));
+            require(H5Sget_simple_extent_ndims(space) == 1
+                        && H5Sget_simple_extent_npoints(space) == 3
+                        && H5Tget_class(type) == H5T_FLOAT
+                        && H5Aread(attr, H5T_NATIVE_DOUBLE, values.data()) >= 0,
+                    std::string("Invalid H5Block geometry: ") + key);
+            return values;
+        }
+
+        FieldInfo inspectField(hid_t block, const std::string& name) {
+            checkLink(block, name, H5O_TYPE_GROUP);
+            Handle<H5Gclose> group(H5Gopen2(block, name.c_str(), H5P_DEFAULT));
+            const auto count = links(group);
+            require(count == 1 || count == 3, "Expected scalar or vector H5Block field: " + name);
+            FieldInfo field{};
+            field.name       = name;
+            field.indexBegin = {0, 0, 0};
+            field.metadata   = {{{UNKNOWN, {}}, {}}, UNKNOWN, {"x", "y", "z"}, {0., 0., 0.}};
+            if (count == 3)
+                field.metadata.record.components = {"x", "y", "z"};
+            field.meshOrigin       = geometry(group, "__Origin__");
+            field.gridGlobalOffset = field.meshOrigin;
+            field.spacing          = geometry(group, "__Spacing__");
+            for (hsize_t i = 0; i < count; ++i) {
+                const auto key = std::to_string(i);
+                checkLink(group, key, H5O_TYPE_DATASET);
+                Handle<H5Dclose> dataset(H5Dopen2(group, key.c_str(), H5P_DEFAULT));
+                Handle<H5Sclose> space(H5Dget_space(dataset));
+                hsize_t dims[3]{};
+                require(H5Sget_simple_extent_ndims(space) == 3
+                            && H5Sget_simple_extent_dims(space, dims, nullptr) == 3 && dims[0]
+                            && dims[1] && dims[2],
+                        "Invalid H5Block extent: " + name);
+                // H5Block stores (z,y,x), with x varying fastest on disk.
+                std::vector<std::uint64_t> extent{dims[2], dims[1], dims[0]};
+                const auto type = datasetType(dataset);
+                if (!i) {
+                    field.dataType = type;
+                    field.extent   = extent;
+                } else
+                    require(field.dataType == type && field.extent == extent,
+                            "Inconsistent H5Block components: " + name);
+            }
+            return field;
         }
     }  // namespace
 
@@ -152,8 +215,8 @@ namespace ippl::detail::io {
         return steps;
     }
 
-    void inspectParticleFile(const fs::path& path, ReaderBackend& reader) {
-        require(H5Fis_hdf5(path.c_str()) > 0, "Not an HDF5 particle file");
+    void inspectStandaloneFile(const fs::path& path, ReaderBackend& reader) {
+        require(H5Fis_hdf5(path.c_str()) > 0, "Not an HDF5 standalone file");
         Handle<H5Fclose> file(H5Fopen(path.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT));
         Handle<H5Gclose> root(H5Gopen2(file, "/", H5P_DEFAULT));
         reader.fileAttributes_m  = attributes(root);
@@ -172,13 +235,71 @@ namespace ippl::detail::io {
                            : UNKNOWN;
             };
             auto& iteration = reader.iterations_m[i];
-            iteration.step  = {i, number("TIME"), number("DT")};
-            // Legacy monitor records may carry only step attributes.
-            auto particle = inspectDatasets(group);
-            require(!particle.records.empty() || !values.empty(), "Empty H5Part step");
-            iteration.particles.push_back(std::move(particle));
+            const auto hasBlock = H5Lexists(group, "Block", H5P_DEFAULT);
+            require(hasBlock >= 0, "Cannot inspect standalone step");
+            // A particle column named Block is a dataset, not a field container.
+            const bool fields = hasBlock && linkType(group, "Block") == H5O_TYPE_GROUP;
+            require(!i || fields == reader.standaloneFields_m, "Mixed H5Block and H5Part steps");
+            reader.standaloneFields_m = fields;
+            iteration.step = {i, number(fields && !values.contains("TIME") ? "time" : "TIME"),
+                              number("DT")};
+            if (fields) {
+                require(links(group) == 1, "Mixed particle and field data in H5Block step");
+                Handle<H5Gclose> block(H5Gopen2(group, "Block", H5P_DEFAULT));
+                const auto count = links(block);
+                require(count > 0, "Empty H5Block step");
+                for (hsize_t j = 0; j < count; ++j)
+                    iteration.fields.push_back(inspectField(block, linkName(block, j)));
+            } else {
+                // Legacy monitor records may carry only step attributes.
+                auto particle = inspectDatasets(group);
+                require(!particle.records.empty() || !values.empty(), "Empty H5Part step");
+                iteration.particles.push_back(std::move(particle));
+            }
             reader.info_m.iterations.push_back(i);
         }
+    }
+
+    // Read only the requested component. The native H5Block vector API would
+    // transfer all three arrays for each component request.
+    void readBlockComponent(const fs::path& path, const Session& active, std::uint64_t step,
+                            const FieldInfo& field, unsigned component, const Chunk& region,
+                            Buffer& result) {
+        const auto name = "Step#" + std::to_string(step) + "/Block/" + field.name + "/"
+                          + std::to_string(component);
+        Handle<H5Pclose> access(H5Pcreate(H5P_FILE_ACCESS));
+        require(H5Pset_fapl_mpio(access, active.comm_m, MPI_INFO_NULL) >= 0,
+                "Cannot set field communicator");
+        Handle<H5Fclose> file(H5Fopen(path.c_str(), H5F_ACC_RDONLY, access));
+        Handle<H5Dclose> dataset(H5Dopen2(file, name.c_str(), H5P_DEFAULT));
+        Handle<H5Sclose> space(H5Dget_space(dataset));
+        Handle<H5Pclose> transfer(H5Pcreate(H5P_DATASET_XFER));
+        hsize_t offset[3], size[3];
+        for (unsigned d = 0; d < 3; ++d) {
+            offset[d] = region.offset[2 - d];
+            size[d]   = region.extent[2 - d];
+        }
+        Handle<H5Sclose> memory(H5Screate_simple(3, size, nullptr));
+        collective(active, [&] {
+            require(
+                H5Sget_simple_extent_ndims(space) == 3
+                    && H5Sselect_hyperslab(space, H5S_SELECT_SET, offset, nullptr, size, nullptr)
+                           >= 0
+                    && H5Sselect_valid(space) > 0
+                    && H5Pset_dxpl_mpio(transfer, H5FD_MPIO_COLLECTIVE) >= 0,
+                "Invalid H5Block selection");
+        });
+        const auto type = field.dataType == DataType::FLOAT64   ? H5T_NATIVE_DOUBLE
+                          : field.dataType == DataType::FLOAT32 ? H5T_NATIVE_FLOAT
+                          : field.dataType == DataType::INT64   ? H5T_NATIVE_INT64
+                                                                : H5T_NATIVE_INT32;
+        auto* data      = std::visit(
+            [](auto& v) -> void* {
+                return v.data();
+            },
+            result);
+        require(H5Dread(dataset, type, memory, space, transfer, data) >= 0,
+                "Cannot read H5Block dataset: " + name);
     }
 
     void compactParticleFile(const fs::path& path, std::uint64_t total, std::uint64_t keep) {

@@ -741,14 +741,21 @@ namespace ippl::detail::io {
             void open() override {
                 if (fileAttributes_m) {
                     collective(session_m, [&] {
-                        inspectParticleFile(directory_m, *this);
+                        inspectStandaloneFile(directory_m, *this);
                     });
-                    // Empty datasets skip collective H5Part reads. Ranks must agree
-                    // on the counts before any rank can take that branch.
-                    auto counts = stream();
-                    for (const auto& [step, iteration] : iterations_m)
-                        counts << iteration.particles.front().count << ' ';
-                    agree(session_m, counts.str(), "Standalone particle counts");
+                    // Agree on the layout before ranks can select different I/O paths.
+                    auto schema = stream();
+                    schema << standaloneFields_m << ' ';
+                    for (const auto& [step, iteration] : iterations_m) {
+                        schema << step << ' ';
+                        if (standaloneFields_m) {
+                            schema << iteration.fields.size() << ' ';
+                            for (const auto& field : iteration.fields)
+                                signature(schema, field);
+                        } else
+                            schema << iteration.particles.front().count << ' ';
+                    }
+                    agree(session_m, schema.str(), "Standalone schema");
                     return;
                 }
                 std::map<std::uint64_t, std::string> completed;
@@ -892,6 +899,9 @@ namespace ippl::detail::io {
                     collective(session_m, [&] {
                         if (active.comm_m == MPI_COMM_NULL)
                             return;
+                        if (standaloneFields_m)
+                            return readBlockComponent(directory_m, active, step, item, c, region,
+                                                      result);
                         File file(fieldPath(directory_m, item.name, step), false, active);
                         file.step(step);
                         collective(active, [&] {

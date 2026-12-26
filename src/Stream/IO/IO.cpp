@@ -558,17 +558,18 @@ namespace ippl {
     }
     H5hutAttributes IOReader::fileAttributes() const {
         require(impl_m->backend_m && impl_m->backend_m->fileAttributes_m,
-                "File attributes require an open standalone particle file");
+                "File attributes require an open standalone file");
         return *impl_m->backend_m->fileAttributes_m;
     }
     H5hutAttributes IOReader::stepAttributes(std::uint64_t step) const {
         require(impl_m->backend_m && impl_m->backend_m->stepAttributes_m.contains(step),
-                "Unknown standalone particle step");
+                "Unknown standalone step");
         return impl_m->backend_m->stepAttributes_m.at(step);
     }
     void IOReader::rewind(std::uint64_t keepSteps) {
         auto& self = *impl_m;
-        require(self.backend_m && self.backend_m->fileAttributes_m,
+        require(self.backend_m && self.backend_m->fileAttributes_m
+                    && !self.backend_m->standaloneFields_m,
                 "Rewind requires an open standalone particle file");
 #ifdef IPPL_ENABLE_H5HUT
         auto& reader = *self.backend_m;

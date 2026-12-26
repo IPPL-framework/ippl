@@ -110,6 +110,139 @@ namespace {
     };
 
 #ifdef IPPL_ENABLE_H5HUT
+    // Produce native field maps independently of IOWriter. H5Block takes x-fastest
+    // data, whereas IOReader returns (x,y,z) arrays with z varying fastest.
+    void writeNativeMap(const std::filesystem::path& path, bool dynamic) {
+        auto props    = H5CreateFileProp();
+        MPI_Comm self = MPI_COMM_SELF;
+        ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+        const auto file = H5OpenFile(path.c_str(), H5_O_WRONLY, props);
+        H5CloseProp(props);
+        ASSERT_NE(file, (h5_file_t)H5_ERR);
+        const double frequency = 5.e7;
+        if (dynamic) {
+            ASSERT_GE(H5WriteFileAttribFloat64(file, "Resonance Frequency(Hz)", &frequency, 1), 0);
+        }
+        ASSERT_GE(H5SetStep(file, 0), 0);
+        ASSERT_GE(H5Block3dSetView(file, 0, 6, 0, 3, 0, 2), 0);
+        std::array<double, 7 * 4 * 3> x, y, z;
+        for (int i = 0; i < 84; ++i) {
+            x[i] = i + 0.25;
+            y[i] = i + 100.;
+            z[i] = i - 200.;
+        }
+        const char* name = dynamic ? "Hfield" : "Bfield";
+        ASSERT_GE(H5Block3dWriteVector3dFieldFloat64(file, name, x.data(), y.data(), z.data()), 0);
+        ASSERT_GE(H5Block3dSetFieldOrigin(file, name, -1., 2., 3.), 0);
+        ASSERT_GE(H5Block3dSetFieldSpacing(file, name, .25, .5, 1.), 0);
+        if (dynamic) {
+            ASSERT_GE(
+                H5Block3dWriteVector3dFieldFloat64(file, "Efield", z.data(), x.data(), y.data()),
+                0);
+            ASSERT_GE(H5Block3dSetFieldOrigin(file, "Efield", -1., 2., 3.), 0);
+            ASSERT_GE(H5Block3dSetFieldSpacing(file, "Efield", .25, .5, 1.), 0);
+        }
+        ASSERT_GE(H5CloseFile(file), 0);
+    }
+
+    TEST_F(IOTest, StandaloneH5BlockMaps) {
+        if (options().backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        const std::uint64_t rank = ippl::Comm->rank(), ranks = ippl::Comm->size();
+        for (bool dynamic : {false, true}) {
+            const auto path = path_m / (dynamic ? "dynamic.h5part" : "static.h5");
+            if (!rank) {
+                std::filesystem::create_directories(path_m);
+                writeNativeMap(path, dynamic);
+            }
+            ippl::Comm->barrier();
+            ippl::IOReader reader(path, comm());
+            reader.open();
+            EXPECT_EQ(reader.info().iterations, std::vector<std::uint64_t>{0});
+            const auto info = reader.inspect(0);
+            EXPECT_TRUE(info.particles.empty());
+            EXPECT_TRUE(std::isnan(info.step.time));
+            EXPECT_TRUE(reader.stepAttributes(0).empty());
+            ASSERT_EQ(info.fields.size(), dynamic ? 2u : 1u);
+            const auto& field = info.fields.back();
+            EXPECT_EQ(field.name, dynamic ? "Hfield" : "Bfield");
+            EXPECT_EQ(field.dataType, ippl::DataType::FLOAT64);
+            EXPECT_EQ(field.extent, (std::vector<std::uint64_t>{7, 4, 3}));
+            EXPECT_EQ(field.indexBegin, (std::vector<std::int64_t>{0, 0, 0}));
+            EXPECT_EQ(field.meshOrigin, (std::vector<double>{-1., 2., 3.}));
+            EXPECT_EQ(field.gridGlobalOffset, field.meshOrigin);
+            EXPECT_EQ(field.spacing, (std::vector<double>{.25, .5, 1.}));
+            EXPECT_TRUE(std::isnan(field.metadata.gridUnitSI));
+            EXPECT_TRUE(std::isnan(field.metadata.record.units.unitSI));
+            EXPECT_EQ(field.metadata.record.components, (std::vector<std::string>{"x", "y", "z"}));
+            if (dynamic) {
+                EXPECT_EQ(std::get<double>(reader.fileAttributes().at("Resonance Frequency(Hz)")),
+                          5.e7);
+                EXPECT_EQ(info.fields.front().name, "Efield");
+                EXPECT_EQ(
+                    reader.readFieldComponent<double>(0, "Efield", "y", {{1, 1, 1}, {1, 1, 1}}),
+                    std::vector<double>{36.25});
+            }
+            const auto start = 7 * rank / ranks, width = 7 * (rank + 1) / ranks - start;
+            const ippl::Chunk slab{{start, 1, 1}, {width, 2, 2}};
+            const double offsets[] = {.25, 100., -200.};
+            for (unsigned c = 0; c < 3; ++c) {
+                auto values = reader.readFieldComponent<double>(
+                    0, field.name, field.metadata.record.components[c], slab);
+                std::vector<double> expected;
+                for (auto x = start; x < start + width; ++x)
+                    for (unsigned y = 1; y < 3; ++y)
+                        for (unsigned z = 1; z < 3; ++z)
+                            expected.push_back(offsets[c] + x + 7 * (y + 4 * z));
+                EXPECT_EQ(values, expected);
+            }
+            const ippl::Chunk empty{{7, 0, 0}, {0, 4, 3}};
+            EXPECT_TRUE(reader.readFieldComponent<double>(0, field.name, "x", empty).empty());
+            EXPECT_EQ(
+                reader.readFieldComponent<double>(0, field.name, "y", rank ? empty : slab).size(),
+                rank ? 0u : width * 4);
+            EXPECT_THROW(reader.readFieldComponent<double>(0, field.name, "", slab), IpplException);
+            EXPECT_THROW(reader.readFieldComponent<float>(0, field.name, "z", slab), IpplException);
+            EXPECT_THROW(reader.readFieldComponent<double>(
+                             0, field.name, "x", rank ? slab : ippl::Chunk{{7, 0, 0}, {1, 1, 1}}),
+                         IpplException);
+            EXPECT_THROW(reader.rewind(0), IpplException);
+            reader.close();
+        }
+    }
+
+    TEST_F(IOTest, RejectMalformedH5BlockMaps) {
+        if (options().backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        for (const std::string problem : {"missing", "extent", "type", "mixed"}) {
+            SCOPED_TRACE(problem);
+            const auto path = path_m / (problem + ".h5");
+            if (!ippl::Comm->rank()) {
+                std::filesystem::create_directories(path_m);
+                writeNativeMap(path, false);
+                auto file        = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
+                const bool mixed = problem == "mixed";
+                const char* key  = mixed ? "Step#0/id" : "Step#0/Block/Bfield/1";
+                if (!mixed) {
+                    EXPECT_GE(H5Ldelete(file, key, H5P_DEFAULT), 0);
+                }
+                if (problem != "missing") {
+                    const hsize_t dims[] = {3, 4, problem == "extent" ? 6u : 7u};
+                    auto space           = H5Screate_simple(mixed ? 1 : 3, dims, nullptr);
+                    auto type            = problem == "type" ? H5T_NATIVE_FLOAT : H5T_NATIVE_DOUBLE;
+                    auto dataset =
+                        H5Dcreate2(file, key, type, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+                    EXPECT_GE(H5Dclose(dataset), 0);
+                    EXPECT_GE(H5Sclose(space), 0);
+                }
+                EXPECT_GE(H5Fclose(file), 0);
+            }
+            ippl::Comm->barrier();
+            ippl::IOReader reader(path, comm());
+            EXPECT_THROW(reader.open(), IpplException);
+        }
+    }
+
     TEST_F(IOTest, StandaloneFieldFiles) {
         auto settings = options();
         if (settings.backend != ippl::IOBackend::H5hut)
@@ -253,6 +386,25 @@ namespace {
                 }
             }
             ASSERT_GE(H5CloseFile(file), 0);
+            ippl::Comm->barrier();
+            ippl::IOReader reader(path_m / output.filename, comm());
+            reader.open();
+            EXPECT_EQ(reader.info().iterations, (std::vector<std::uint64_t>{0, 1}));
+            EXPECT_EQ(reader.inspect(1).step.time, 1.);
+            EXPECT_EQ(reader.inspect(1).fields.front().meshOrigin[2], 4.);
+            EXPECT_EQ(std::get<std::int64_t>(reader.stepAttributes(1).at("global_step")), 43);
+            EXPECT_EQ(std::get<std::string>(reader.fileAttributes().at("OPAL_flavour")), "OPALX");
+            const ippl::Chunk region{{2, 1, 0}, {1, 2, 2}};
+            EXPECT_EQ(
+                reader.readFieldComponent<double>(1, split ? "Ez" : "E", split ? "" : "z", region),
+                (std::vector<double>{1015, 1115, 1025, 1125}));
+            if (split) {
+                EXPECT_EQ(reader.readFieldComponent<double>(0, "rho", "", region),
+                          (std::vector<double>{12, 112, 22, 122}));
+                EXPECT_THROW(reader.readFieldComponent<double>(0, "rho", "x", region),
+                             IpplException);
+            }
+            reader.close();
         }
         ippl::Comm->barrier();
         EXPECT_EQ(std::distance(std::filesystem::directory_iterator(path_m),

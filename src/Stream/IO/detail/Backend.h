@@ -41,6 +41,7 @@ namespace ippl::detail::io {
     public:
         IOSeriesInfo info_m;
         std::map<std::uint64_t, IterationInfo> iterations_m;
+        bool standaloneFields_m = false;
         std::optional<H5hutAttributes> fileAttributes_m;
         std::map<std::uint64_t, H5hutAttributes> stepAttributes_m;
         virtual ~ReaderBackend() = default;
@@ -57,7 +58,9 @@ namespace ippl::detail::io {
     std::unique_ptr<WriterBackend> h5hutWriter(IOOptions&, const Session&);
     std::unique_ptr<ReaderBackend> h5hutReader(const std::filesystem::path&, const Session&, bool);
     std::uint64_t standaloneSteps(const std::filesystem::path&);
-    void inspectParticleFile(const std::filesystem::path&, ReaderBackend&);
+    void inspectStandaloneFile(const std::filesystem::path&, ReaderBackend&);
+    void readBlockComponent(const std::filesystem::path&, const Session&, std::uint64_t,
+                            const FieldInfo&, unsigned, const Chunk&, Buffer&);
     void compactParticleFile(const std::filesystem::path&, std::uint64_t, std::uint64_t);
 #endif
 }  // namespace ippl::detail::io
