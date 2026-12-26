@@ -132,7 +132,6 @@ namespace ippl {
          * @param omega_jacobi Jacobi relaxation parameter (default: 0.8).
          * @param min_cells_per_rank_per_dim Minimum number of cells per rank per dimension on the
          * coarsest level (default: 4).
-         * @param communication Whether to perform halo communication (default: true).
          * @param coarseSolver Coarse solver: "jacobi" (default) or "cg".
          * @param coarseMaxIterations Jacobi steps or CG iteration limit (default: 50).
          * @param coarseTolerance Relative CG residual tolerance (default: 1e-12).
@@ -140,7 +139,6 @@ namespace ippl {
         multigrid_preconditioner(
             OperatorF&& op, unsigned pre_smooth_iters = 2, unsigned post_smooth_iters = 2,
             double omega_jacobi = 0.8, int min_cells_per_rank_per_dim = 4,
-            bool communication       = true,
             std::string coarseSolver = pcg_preconditioner_defaults::mg_coarse_solver,
             int coarseMaxIterations  = pcg_preconditioner_defaults::mg_coarse_max_iterations,
             double coarseTolerance   = pcg_preconditioner_defaults::mg_coarse_tolerance)
@@ -150,7 +148,6 @@ namespace ippl {
             , nu2_(post_smooth_iters)
             , omega_(omega_jacobi)
             , min_cells_per_rank_per_dim_(min_cells_per_rank_per_dim)
-            , communication_(communication)
             , coarseSolver_m(std::move(coarseSolver))
             , coarseMaxIterations_m(coarseMaxIterations) {
             if (coarseSolver_m != "jacobi" && coarseSolver_m != "cg")
@@ -203,8 +200,6 @@ namespace ippl {
             if (is_all_periodic_) {
                 auto avg = L_[0].f.getVolumeAverage();
                 L_[0].f  = L_[0].f - avg;
-                if (communication_)
-                    L_[0].f.fillHalo();
             }
 
             for (size_t level = 0; level < L_.size(); ++level)
@@ -215,8 +210,6 @@ namespace ippl {
             if (is_all_periodic_) {
                 auto avg = L_[0].u.getVolumeAverage();
                 L_[0].u  = L_[0].u - avg;
-                if (communication_)
-                    L_[0].u.fillHalo();
             }
 
             // Write the result into the caller-provided buffer
@@ -416,9 +409,6 @@ namespace ippl {
                 lev_coarse.f = lev_coarse.f - avg;
             }
 
-            if (communication_)
-                lev_coarse.f.fillHalo();
-
             IpplTimings::stopTimer(restrict);
         }
 
@@ -444,8 +434,7 @@ namespace ippl {
 
             // 1. Sync coarse grid ghost cells (crucial because interpolation reads adjacent coarse
             // nodes)
-            if (communication_)
-                lev_coarse.u.fillHalo();
+            lev_coarse.u.fillHalo();
 
             // 2. Setup domains and views
             const auto lDomF = lev_fine.u.getLayout().getLocalNDIndex();
@@ -521,7 +510,6 @@ namespace ippl {
         unsigned nu1_, nu2_;
         double omega_;
         int min_cells_per_rank_per_dim_;
-        bool communication_;
         bool is_all_periodic_ = false;
 
         // Plain CG only uses OperatorRet; the remaining operator types belong to
@@ -682,9 +670,6 @@ namespace ippl {
             const auto diag = multigrid::compute_diag(lev);
 
             for (unsigned it = 0; it < iters; ++it) {
-                if (communication_)
-                    u.fillHalo();
-
                 Field res = residual(u, f);
                 u         = u + omega_ * (res / diag);
             }
