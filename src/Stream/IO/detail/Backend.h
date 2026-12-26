@@ -40,6 +40,8 @@ namespace ippl::detail::io {
     public:
         IOSeriesInfo info_m;
         std::map<std::uint64_t, IterationInfo> iterations_m;
+        std::optional<H5hutAttributes> fileAttributes_m;
+        std::map<std::uint64_t, H5hutAttributes> stepAttributes_m;
         virtual ~ReaderBackend() = default;
         virtual void open()      = 0;
         virtual Buffer read(std::uint64_t step, std::string_view species, std::string_view record,
@@ -52,7 +54,10 @@ namespace ippl::detail::io {
 #endif
 #ifdef IPPL_ENABLE_H5HUT
     std::unique_ptr<WriterBackend> h5hutWriter(IOOptions&, const Session&);
-    std::unique_ptr<ReaderBackend> h5hutReader(const std::filesystem::path&, const Session&);
+    std::unique_ptr<ReaderBackend> h5hutReader(const std::filesystem::path&, const Session&, bool);
+    std::uint64_t particleFileSteps(const std::filesystem::path&);
+    void inspectParticleFile(const std::filesystem::path&, ReaderBackend&);
+    void compactParticleFile(const std::filesystem::path&, std::uint64_t, std::uint64_t);
 #endif
 }  // namespace ippl::detail::io
 #endif

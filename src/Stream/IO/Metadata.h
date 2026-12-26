@@ -37,7 +37,7 @@ namespace ippl {
         std::map<std::string, std::variant<std::string, std::int64_t, double, std::vector<double>>>;
 
     /// Opt in to a standalone H5Part file for one particle species, without IPPL sidecars.
-    /// Steps are contiguous from zero. Use a native H5Part reader for this layout.
+    /// Steps are contiguous from zero. Pass the file path to IOReader to read it.
     struct H5hutParticleFile {
         std::filesystem::path filename;  ///< Leaf name relative to IOOptions::directory.
         bool append = false;  ///< Require an existing compatible file instead of creating.

@@ -18,13 +18,26 @@ namespace ippl {
      */
     class IOReader {
     public:
-        IOReader(std::filesystem::path directory, MPI_Comm communicator);
+        /// Accept a series directory or a standalone H5Part file. For a file, use
+        /// species "particles", physical scalar dataset names and component "".
+        /// No unit conversion is applied. Step time and dt come from Float64
+        /// attributes TIME and DT. Missing values and unknown SI scales are NaN.
+        IOReader(std::filesystem::path path, MPI_Comm communicator);
         ~IOReader();
         IOReader(const IOReader&)            = delete;
         IOReader& operator=(const IOReader&) = delete;
         void open();
         IOSeriesInfo info() const;
         IterationInfo inspect(std::uint64_t step) const;
+        /// Cached standalone attributes. A length-one numeric array reads as a scalar.
+        H5hutAttributes fileAttributes() const;
+        H5hutAttributes stepAttributes(std::uint64_t step) const;
+
+        /// Collectively retain steps [0, keepSteps) in an exclusively owned standalone file.
+        /// Rank zero compacts to a sibling file and atomically replaces the original.
+        /// The caller selects the prefix and must close this reader before appending.
+        void rewind(std::uint64_t keepSteps);
+
         template <class T>
         std::vector<T> readParticleComponent(std::uint64_t step, std::string_view species,
                                              std::string_view record, std::string_view component,

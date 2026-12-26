@@ -216,6 +216,147 @@ namespace {
         }
         EXPECT_GE(H5CloseFile(handle), 0);
         EXPECT_GE(H5CloseProp(props), 0);
+        ippl::IOReader reader(path_m / file.filename, comm());
+        reader.open();
+        EXPECT_EQ(reader.info().iterations, (std::vector<std::uint64_t>{0, 1, 2}));
+        const auto header = reader.fileAttributes();
+        EXPECT_EQ(std::get<std::string>(header.at("xUnit")), "m");
+        EXPECT_EQ(std::get<std::int64_t>(header.at("count")), 3);
+        const auto step = reader.inspect(1);
+        EXPECT_DOUBLE_EQ(step.step.time, 0.5);
+        EXPECT_TRUE(std::isnan(step.step.dt));
+        EXPECT_EQ(step.particles.at(0).name, "particles");
+        EXPECT_EQ(step.particles.at(0).records.at("bin").dataType, ippl::DataType::INT32);
+        EXPECT_EQ(step.particles.at(0).count, 5u * ippl::Comm->size());
+        const auto attrs = reader.stepAttributes(1);
+        EXPECT_EQ(std::get<std::vector<double>>(attrs.at("#varepsilon")),
+                  (std::vector<double>{1., 2., 3.}));
+        EXPECT_EQ(reader.readParticleComponent<double>(1, "particles", "pz", "", offset(5), 5),
+                  std::vector<double>(5, 4.));
+        const unsigned count = ippl::Comm->rank() ? 0 : 5;
+        EXPECT_EQ(reader.readParticleComponent<std::int32_t>(2, "particles", "bin", "", 0, count),
+                  std::vector<std::int32_t>(count, -17));
+        EXPECT_THROW(reader.readParticleComponent<double>(0, "particles", "id", "", 0, 1),
+                     IpplException);
+        EXPECT_THROW(reader.readParticleComponent<double>(0, "particles", "x", "", 4, 2),
+                     IpplException);
+        EXPECT_THROW(reader.stepAttributes(3), IpplException);
+        reader.close();
+        EXPECT_THROW(reader.fileAttributes(), IpplException);
+    }
+
+    TEST_F(IOTest, StandaloneRestartRewind) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        namespace fs        = std::filesystem;
+        auto& file          = settings.h5hut.particleFile.emplace();
+        file.filename       = "phase.h5";
+        file.attributes     = {{"unit", "m"},
+                               {"scale", 0.125},
+                               {"flags", std::int64_t{5}},
+                               {"origin", std::vector<double>{1., 2., 3.}}};
+        const auto original = file.attributes;
+        const auto path     = path_m / file.filename;
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        particles.create(96, true);
+        settings.stagingBytes = 4096;
+        auto write            = [&](unsigned first, unsigned end, double base) {
+            ippl::IOWriter writer(settings, comm());
+            writer.addParticles("beam", particles, {1.0});
+            writer.open();
+            for (unsigned i = first; i < end; ++i) {
+                particles.R = ippl::Vector<double, 3>(base + i, 0., 0.);
+                writer.write({i, 0.25 * i, 0.25},
+                                        {{"TIME", 0.25 * i}, {"DT", 0.25}, {"label", "beam"}});
+            }
+            writer.close();
+            file.append = true;
+            file.attributes.clear();
+        };
+        write(0, 4, 10.);
+        ippl::IOReader reader(path, comm());
+        reader.open();
+        const auto bytes = fs::file_size(path);
+        EXPECT_THROW(reader.rewind(5), IpplException);
+        if (ippl::Comm->size() > 1) {
+            EXPECT_THROW(reader.rewind(ippl::Comm->rank()), IpplException);
+        }
+        // A pre-existing temporary belongs to someone else. Preserve both files.
+        const auto occupied = path.string() + ".rewind";
+        if (!ippl::Comm->rank())
+            std::ofstream(occupied) << "busy";
+        ippl::Comm->barrier();
+        EXPECT_THROW(reader.rewind(2), IpplException);
+        EXPECT_EQ(reader.info().iterations.size(), 4u);
+        EXPECT_EQ(fs::file_size(path), bytes);
+        EXPECT_EQ(reader.readParticleComponent<double>(3, "particles", "x", "", 0, 1),
+                  std::vector<double>(1, 13.));
+        if (!ippl::Comm->rank()) {
+            EXPECT_EQ(fs::file_size(occupied), 4u);
+            fs::remove(occupied);
+        }
+        ippl::Comm->barrier();
+        reader.rewind(2);
+        reader.rewind(2);
+        EXPECT_LT(fs::file_size(path), bytes);
+        EXPECT_FALSE(fs::exists(occupied));
+        EXPECT_THROW(reader.inspect(2), IpplException);
+        EXPECT_THROW(reader.stepAttributes(3), IpplException);
+        EXPECT_EQ(reader.readParticleComponent<double>(1, "particles", "x", "", 1, 2),
+                  std::vector<double>(2, 11.));
+        reader.close();
+        write(2, 3, 20.);
+        ippl::IOReader resumed(path, comm());
+        resumed.open();
+        EXPECT_EQ(resumed.fileAttributes(), original);
+        EXPECT_EQ(resumed.info().iterations, (std::vector<std::uint64_t>{0, 1, 2}));
+        EXPECT_DOUBLE_EQ(resumed.inspect(1).step.dt, 0.25);
+        const auto retained = resumed.stepAttributes(1);
+        EXPECT_EQ(std::get<std::string>(retained.at("label")), "beam");
+        EXPECT_EQ(resumed.readParticleComponent<double>(2, "particles", "x", "", 0, 2),
+                  std::vector<double>(2, 22.));
+        resumed.rewind(0);
+        resumed.close();
+        ippl::IOReader empty(path, comm());
+        empty.open();
+        EXPECT_TRUE(empty.info().iterations.empty());
+        EXPECT_EQ(empty.fileAttributes(), original);
+        empty.close();
+        write(0, 1, 30.);
+        ippl::IOReader fresh(path, comm());
+        fresh.open();
+        EXPECT_EQ(fresh.fileAttributes(), original);
+        EXPECT_EQ(fresh.readParticleComponent<double>(0, "particles", "x", "", 0, 1),
+                  std::vector<double>(1, 30.));
+        fresh.close();
+    }
+
+    TEST_F(IOTest, RejectNoncontiguousStandaloneFile) {
+        if (options().backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        // Construct independently of IOWriter. Missing Step#0 must never be synthesized.
+        if (!ippl::Comm->rank()) {
+            auto file  = H5Fcreate(path_m.c_str(), H5F_ACC_EXCL, H5P_DEFAULT, H5P_DEFAULT);
+            auto group = H5Gcreate2(file, "Step#1", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+            EXPECT_GE(H5Gclose(group), 0);
+            EXPECT_GE(H5Fclose(file), 0);
+        }
+        ippl::Comm->barrier();
+        ippl::IOReader reader(path_m, comm());
+        EXPECT_THROW(reader.open(), IpplException);
+        EXPECT_THROW(reader.rewind(0), IpplException);
+        auto settings      = options();
+        settings.directory = ".";
+        auto& file         = settings.h5hut.particleFile.emplace();
+        file.filename      = path_m;
+        file.append        = true;
+        Layout layout;
+        ippl::ParticleBase<Layout> p(layout);
+        ippl::IOWriter writer(settings, comm());
+        writer.addParticles("beam", p, {1.0});
+        EXPECT_THROW(writer.open(), IpplException);
     }
 
     TEST_F(IOTest, StandaloneRejectsInvalidOutputBeforeCreation) {
@@ -263,6 +404,8 @@ namespace {
         writer.close();
         ippl::IOReader reader(settings.directory, comm());
         reader.open();
+        EXPECT_THROW(reader.fileAttributes(), IpplException);
+        EXPECT_THROW(reader.rewind(0), IpplException);
         const auto start = offset(3);
         EXPECT_EQ(reader.readParticleComponent<std::int64_t>(0, "beam", "wide", "", start, 3),
                   (std::vector<std::int64_t>{23, 24, 25}));

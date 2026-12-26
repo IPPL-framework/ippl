@@ -334,21 +334,19 @@ namespace ippl::detail::io {
                         require(std::filesystem::is_regular_file(status)
                                     && H5Fis_hdf5(path.c_str()) > 0,
                                 "Append requires an existing HDF5 particle file");
+                        nextStep_m = particleFileSteps(path);
                     } else {
                         require(!std::filesystem::exists(status), "H5Part output already exists");
                     }
                 });
+                if (settings.append)
+                    agree(session_m, std::to_string(nextStep_m), "Particle step count");
                 File file(path, true, session_m, options_m.h5hut.transferMode,
                           options_m.h5hut.collectiveMetadata, settings.append);
                 if (settings.append) {
-                    collective(session_m, [&] {
-                        const auto count = H5GetNumSteps(file.handle_m);
-                        require(count > 0, "No existing H5Part steps to append to");
-                        for (h5_ssize_t i = 0; i < count; ++i)
-                            require(H5HasStep(file.handle_m, i) > 0,
-                                    "Invalid H5Part step sequence");
-                        nextStep_m = count;
-                    });
+                    // A rewind to zero retains only the file header.
+                    if (!nextStep_m)
+                        return file.close();
                     file.step(nextStep_m - 1);
                     collective(session_m, [&] {
                         require(H5PartGetNumDatasets(file.handle_m)
@@ -572,12 +570,26 @@ namespace ippl::detail::io {
             const Session& session_m;
 
         public:
-            H5hutInput(std::filesystem::path directory, const Session& session)
+            H5hutInput(std::filesystem::path directory, const Session& session, bool standalone)
                 : directory_m(std::move(directory))
                 , session_m(session) {
                 info_m = {IOBackend::H5hut, {}, 1.0, {}};
+                if (standalone)
+                    fileAttributes_m.emplace();
             }
             void open() override {
+                if (fileAttributes_m) {
+                    collective(session_m, [&] {
+                        inspectParticleFile(directory_m, *this);
+                    });
+                    // Empty datasets skip collective H5Part reads. Ranks must agree
+                    // on the counts before any rank can take that branch.
+                    auto counts = stream();
+                    for (const auto& [step, iteration] : iterations_m)
+                        counts << iteration.particles.front().count << ' ';
+                    agree(session_m, counts.str(), "Standalone particle counts");
+                    return;
+                }
                 std::map<std::uint64_t, std::string> completed;
                 collective(session_m, [&] {
                     require(readText(directory_m / "ippl-series.txt")
@@ -688,14 +700,20 @@ namespace ippl::detail::io {
                         componentNames(particle.records.at(std::string(record)).metadata);
                     auto c = static_cast<unsigned>(std::find(names.begin(), names.end(), component)
                                                    - names.begin());
-                    if (record != "positionOffset" && particle.count) {
-                        File file(particlePath(directory_m, particle.name, step), false, session_m);
+                    if ((fileAttributes_m || record != "positionOffset") && particle.count) {
+                        const auto path = fileAttributes_m
+                                              ? directory_m
+                                              : particlePath(directory_m, particle.name, step);
+                        File file(path, false, session_m);
                         file.step(step);
                         collective(session_m, [&] {
                             setParticleView(file.handle_m, region.offset[0], count, particle.count);
                         });
                         collective(session_m, [&] {
-                            transfer(file.handle_m, particleName(particle, std::string(record), c),
+                            transfer(file.handle_m,
+                                     fileAttributes_m
+                                         ? std::string(record)
+                                         : particleName(particle, std::string(record), c),
                                      result, false, false);
                         });
                         file.close();
@@ -758,7 +776,7 @@ namespace ippl::detail::io {
         return std::make_unique<H5hutOutput>(options, session);
     }
     std::unique_ptr<ReaderBackend> h5hutReader(const std::filesystem::path& directory,
-                                               const Session& session) {
-        return std::make_unique<H5hutInput>(directory, session);
+                                               const Session& session, bool standalone) {
+        return std::make_unique<H5hutInput>(directory, session, standalone);
     }
 }  // namespace ippl::detail::io

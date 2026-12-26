@@ -457,15 +457,15 @@ namespace ippl {
     }
 
     struct IOReader::Impl {
-        std::filesystem::path directory_m;
+        std::filesystem::path path_m;
         MPI_Comm requested_m;
         Session session_m;
         std::unique_ptr<ReaderBackend> backend_m;
         bool closed_m = false;
     };
-    IOReader::IOReader(std::filesystem::path directory, MPI_Comm communicator)
+    IOReader::IOReader(std::filesystem::path path, MPI_Comm communicator)
         : impl_m(std::make_unique<Impl>()) {
-        impl_m->directory_m = std::move(directory);
+        impl_m->path_m      = std::move(path);
         impl_m->requested_m = communicator;
     }
     IOReader::~IOReader() {
@@ -479,10 +479,17 @@ namespace ippl {
         require(!self.backend_m && !self.closed_m, "Reader cannot be reopened");
         self.session_m.start(self.requested_m);
         try {
-            agree(self.session_m, self.directory_m.string(), "Input directory");
+            agree(self.session_m, self.path_m.string(), "Input path");
+            bool standalone = false;
+            collective(self.session_m, [&] {
+                standalone = fs::is_regular_file(self.path_m);
+            });
+            agree(self.session_m, standalone ? "file" : "series", "Input layout");
             std::string descriptor;
             collective(self.session_m, [&] {
-                std::ifstream file(self.directory_m / "ippl-series.txt");
+                if (standalone)
+                    return;
+                std::ifstream file(self.path_m / "ippl-series.txt");
                 std::getline(file, descriptor);
                 require(bool(file) && descriptor.size() < 4096, "Invalid series descriptor");
             });
@@ -490,11 +497,11 @@ namespace ippl {
             collective(self.session_m, [&] {
 #ifdef IPPL_ENABLE_OPENPMD
                 if (descriptor.starts_with("IPPL_OPENPMD "))
-                    self.backend_m = openPMDReader(self.directory_m, self.session_m);
+                    self.backend_m = openPMDReader(self.path_m, self.session_m);
 #endif
 #ifdef IPPL_ENABLE_H5HUT
-                if (descriptor == H5HUT_DESCRIPTOR)
-                    self.backend_m = h5hutReader(self.directory_m, self.session_m);
+                if (standalone || descriptor == H5HUT_DESCRIPTOR)
+                    self.backend_m = h5hutReader(self.path_m, self.session_m, standalone);
 #endif
                 require(bool(self.backend_m), "Invalid series descriptor or unavailable backend");
             });
@@ -515,6 +522,40 @@ namespace ippl {
         const auto it = impl_m->backend_m->iterations_m.find(step);
         require(it != impl_m->backend_m->iterations_m.end(), "Unknown iteration");
         return it->second;
+    }
+    H5hutAttributes IOReader::fileAttributes() const {
+        require(impl_m->backend_m && impl_m->backend_m->fileAttributes_m,
+                "File attributes require an open standalone particle file");
+        return *impl_m->backend_m->fileAttributes_m;
+    }
+    H5hutAttributes IOReader::stepAttributes(std::uint64_t step) const {
+        require(impl_m->backend_m && impl_m->backend_m->stepAttributes_m.contains(step),
+                "Unknown standalone particle step");
+        return impl_m->backend_m->stepAttributes_m.at(step);
+    }
+    void IOReader::rewind(std::uint64_t keepSteps) {
+        auto& self = *impl_m;
+        require(self.backend_m && self.backend_m->fileAttributes_m,
+                "Rewind requires an open standalone particle file");
+#ifdef IPPL_ENABLE_H5HUT
+        auto& reader = *self.backend_m;
+        agree(self.session_m, std::to_string(keepSteps), "Restart step count");
+        const auto total = reader.info_m.iterations.size();
+        require(keepSteps <= total, "Cannot extend a particle file during rewind");
+        if (keepSteps == total)
+            return;
+        collective(self.session_m, [&] {
+            if (!self.session_m.rank_m)
+                compactParticleFile(self.path_m, total, keepSteps);
+        });
+        reader.info_m.iterations.resize(keepSteps);
+        reader.iterations_m.erase(reader.iterations_m.lower_bound(keepSteps),
+                                  reader.iterations_m.end());
+        reader.stepAttributes_m.erase(reader.stepAttributes_m.lower_bound(keepSteps),
+                                      reader.stepAttributes_m.end());
+#else
+        (void)keepSteps;
+#endif
     }
     Buffer IOReader::read(std::uint64_t step, std::string_view species, std::string_view record,
                           std::string_view component, const Chunk& region, DataType type,
