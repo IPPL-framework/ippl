@@ -4,6 +4,7 @@
 #error "Enable openPMD or H5hut in IPPL to use IOReader"
 #endif
 
+#include <array>
 #include <memory>
 #include <mpi.h>
 #include <string_view>
@@ -18,6 +19,17 @@ namespace ippl {
      */
     class IOReader {
     public:
+#ifdef IPPL_ENABLE_H5HUT
+        struct TriangleMesh {
+            std::vector<std::array<double, 3>> vertices;
+            std::vector<std::array<std::int64_t, 3>> triangles;
+        };
+
+        /// Collectively load level zero of H5Fed triangle mesh "0" on every rank.
+        /// Preserve file order and units. Connectivity indexes the returned vertex rows.
+        static TriangleMesh readTriangleMesh(const std::filesystem::path& path, MPI_Comm comm);
+#endif
+
         /// Accept a series directory or a standalone H5Part or H5Block file.
         /// H5Part uses species "particles", physical dataset names and component "".
         /// H5Block uses physical field names, "" for scalars and x/y/z for vectors.

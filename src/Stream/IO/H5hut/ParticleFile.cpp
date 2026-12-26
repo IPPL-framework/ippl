@@ -1,8 +1,10 @@
 // Standalone H5Part and H5Block have no series descriptor. Inspect the physical schema directly
 // and preserve native attribute datatypes and dataspaces when compacting a prefix.
 #include <hdf5.h>
+#include <unordered_map>
 
 #include "Stream/IO/H5hut/Metadata.h"
+#include "Stream/IO/IOReader.h"
 
 namespace ippl::detail::io {
     namespace {
@@ -334,3 +336,110 @@ namespace ippl::detail::io {
         }
     }
 }  // namespace ippl::detail::io
+
+namespace ippl::detail::io {
+    namespace {
+        struct Vertex {
+            std::int64_t index_m;
+            std::array<double, 3> position_m;
+        };
+
+        // H5Fed stores cumulative counts per refinement level. Only read the coarse prefix.
+        template <class Row>
+        void readRows(hid_t mesh, const char* name, const char* counts, const char* member,
+                      hid_t scalar, std::vector<Row>& rows) {
+            checkLink(mesh, name, H5O_TYPE_DATASET);
+            Handle<H5Dclose> dataset(H5Dopen2(mesh, name, H5P_DEFAULT));
+            Handle<H5Sclose> space(H5Dget_space(dataset));
+            Handle<H5Aclose> attr(H5Aopen(mesh, counts, H5P_DEFAULT));
+            Handle<H5Sclose> levels(H5Aget_space(attr));
+            auto n = H5Sget_simple_extent_npoints(levels);
+            require(n > 0 && n <= std::numeric_limits<short>::max(), "Invalid mesh levels");
+            std::vector<std::int64_t> sizes(n);
+            require(H5Aread(attr, H5T_NATIVE_INT64, sizes.data()) >= 0 && sizes.front() > 0
+                        && H5Sget_simple_extent_ndims(space) == 1
+                        && sizes.front() <= H5Sget_simple_extent_npoints(space),
+                    "Invalid mesh size");
+            hsize_t count = sizes.front(), start = 0, three = 3;
+            Handle<H5Sclose> memory(H5Screate_simple(1, &count, nullptr));
+            Handle<H5Tclose> disk(H5Dget_type(dataset));
+            Handle<H5Tclose> type(H5Tcreate(H5T_COMPOUND, sizeof(Row)));
+            Handle<H5Tclose> triple(H5Tarray_create2(scalar, 1, &three));
+            size_t offset = 0;
+            if constexpr (std::is_same_v<Row, Vertex>) {
+                require(
+                    H5Tget_member_index(disk, "idx") >= 0
+                        && H5Tinsert(type, "idx", HOFFSET(Vertex, index_m), H5T_NATIVE_INT64) >= 0,
+                    "Missing vertex index");
+                offset = HOFFSET(Vertex, position_m);
+            }
+            require(H5Tget_member_index(disk, member) >= 0
+                        && H5Tinsert(type, member, offset, triple) >= 0,
+                    "Missing mesh component");
+            rows.resize(count);
+            require(
+                H5Sselect_hyperslab(space, H5S_SELECT_SET, &start, nullptr, &count, nullptr) >= 0
+                    && H5Dread(dataset, type, memory, space, H5P_DEFAULT, rows.data()) >= 0,
+                "Cannot read mesh rows");
+        }
+
+        template <class T>
+        void replicate(Session& session, std::vector<std::array<T, 3>>& rows,
+                       MPI_Datatype datatype) {
+            static_assert(sizeof(rows[0]) == 3 * sizeof(T));
+            constexpr size_t limit = std::numeric_limits<int>::max() / 3;
+            for (size_t i = 0; i < rows.size(); i += limit) {
+                MPI_Bcast(rows[i].data(), static_cast<int>(3 * std::min(limit, rows.size() - i)),
+                          datatype, 0, session.comm_m);
+            }
+        }
+    }  // namespace
+}  // namespace ippl::detail::io
+
+namespace ippl {
+    IOReader::TriangleMesh IOReader::readTriangleMesh(const std::filesystem::path& path,
+                                                      MPI_Comm comm) {
+        using namespace detail::io;
+        Session session;
+        session.start(comm);
+        agree(session, path.string(), "Mesh path");
+        TriangleMesh result;
+        collective(session, [&] {
+            if (session.rank_m != 0)
+                return;
+            Handle<H5Fclose> file(H5Fopen(path.string().c_str(), H5F_ACC_RDONLY, H5P_DEFAULT));
+            Handle<H5Gclose> mesh(H5Gopen2(file, "/Topo/TriangleMeshes/0", H5P_DEFAULT));
+            std::vector<Vertex> vertices;
+            readRows(mesh, "Vertices", "__num_vertices__", "P", H5T_NATIVE_DOUBLE, vertices);
+            readRows(mesh, "Elems", "__num_elems__", "vertex_indices", H5T_NATIVE_INT64,
+                     result.triangles);
+            std::unordered_map<std::int64_t, std::int64_t> indices;
+            result.vertices.reserve(vertices.size());
+            for (const auto& v : vertices) {
+                require(v.index_m >= 0 && indices.emplace(v.index_m, result.vertices.size()).second,
+                        "Invalid or duplicate mesh vertex index");
+                for (double x : v.position_m)
+                    require(std::isfinite(x), "Non-finite mesh coordinate");
+                result.vertices.push_back(v.position_m);
+            }
+            for (auto& face : result.triangles) {
+                for (auto& id : face) {
+                    auto it = indices.find(id);
+                    require(it != indices.end(), "Unknown triangle vertex");
+                    id = it->second;
+                }
+                require(face[0] != face[1] && face[0] != face[2] && face[1] != face[2],
+                        "Repeated triangle vertex");
+            }
+        });
+        std::uint64_t sizes[]{result.vertices.size(), result.triangles.size()};
+        MPI_Bcast(sizes, 2, MPI_UINT64_T, 0, session.comm_m);
+        collective(session, [&] {
+            result.vertices.resize(sizes[0]);
+            result.triangles.resize(sizes[1]);
+        });
+        replicate(session, result.vertices, MPI_DOUBLE);
+        replicate(session, result.triangles, MPI_INT64_T);
+        return result;
+    }
+}  // namespace ippl
