@@ -27,15 +27,15 @@ namespace ippl::detail::io {
     };
     class WriterBackend {
     public:
-        virtual ~WriterBackend()                     = default;
+        virtual ~WriterBackend() = default;
         /// Preflight the logical schema before creating output or opening files.
         virtual void prepare(const Snapshot& schema) { validate(schema); }
         virtual void validate(const Snapshot&) const = 0;
         virtual void open()                          = 0;
         virtual std::uint64_t nextStandaloneStep() const { return 0; }
-        virtual void write(const Snapshot&)          = 0;
-        virtual void flush()                         = 0;
-        virtual void close()                         = 0;
+        virtual void write(const Snapshot&) = 0;
+        virtual void flush()                = 0;
+        virtual void close()                = 0;
     };
     class ReaderBackend {
     public:

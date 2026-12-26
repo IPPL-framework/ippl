@@ -282,9 +282,9 @@ namespace ippl::detail::io {
                             } else if constexpr (std::is_same_v<T, std::vector<std::int64_t>>) {
                                 const std::vector<h5_int64_t> values(item.begin(), item.end());
                                 return step ? H5WriteStepAttribInt64(handle, name, values.data(),
-                                                                     values.size())
-                                            : H5WriteFileAttribInt64(handle, name, values.data(),
-                                                                     values.size());
+                                                                           values.size())
+                                                  : H5WriteFileAttribInt64(handle, name, values.data(),
+                                                                           values.size());
                             } else {
                                 std::span<const double> values;
                                 if constexpr (std::is_same_v<T, double>)
@@ -292,9 +292,9 @@ namespace ippl::detail::io {
                                 else
                                     values = item;
                                 return step ? H5WriteStepAttribFloat64(handle, name, values.data(),
-                                                                       values.size())
-                                            : H5WriteFileAttribFloat64(handle, name, values.data(),
-                                                                       values.size());
+                                                                             values.size())
+                                                  : H5WriteFileAttribFloat64(handle, name, values.data(),
+                                                                             values.size());
                             }
                         },
                         value);

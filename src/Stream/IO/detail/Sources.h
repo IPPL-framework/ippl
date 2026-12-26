@@ -186,7 +186,7 @@ namespace ippl::detail::io {
                 },
                 [&attribute](unsigned component, const Chunk& chunk, ArrayOrder order) -> Buffer {
                     (void)order;
-                    const auto view  = attribute.getView();
+                    const auto view = attribute.getView();
                     return packParticleView<Scalar>(view, component, chunk);
                 }};
     }

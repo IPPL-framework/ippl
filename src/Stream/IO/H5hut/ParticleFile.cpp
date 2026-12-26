@@ -236,7 +236,7 @@ namespace ippl::detail::io {
                            ? std::get<double>(it->second)
                            : UNKNOWN;
             };
-            auto& iteration = reader.iterations_m[i];
+            auto& iteration     = reader.iterations_m[i];
             const auto hasBlock = H5Lexists(group, "Block", H5P_DEFAULT);
             require(hasBlock >= 0, "Cannot inspect standalone step");
             // A particle column named Block is a dataset, not a field container.
