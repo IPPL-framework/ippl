@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <span>
 
 #include "Stream/IO/IOReader.h"
 #include "Stream/IO/IOWriter.h"
@@ -107,6 +108,833 @@ namespace {
             return result;
         }
     };
+
+#ifdef IPPL_ENABLE_H5HUT
+    // Produce native field maps independently of IOWriter. H5Block takes x-fastest
+    // data, whereas IOReader returns (x,y,z) arrays with z varying fastest.
+    void writeNativeMap(const std::filesystem::path& path, bool dynamic) {
+        auto props    = H5CreateFileProp();
+        MPI_Comm self = MPI_COMM_SELF;
+        ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+        const auto file = H5OpenFile(path.c_str(), H5_O_WRONLY, props);
+        H5CloseProp(props);
+        ASSERT_NE(file, (h5_file_t)H5_ERR);
+        const double frequency = 5.e7;
+        if (dynamic) {
+            ASSERT_GE(H5WriteFileAttribFloat64(file, "Resonance Frequency(Hz)", &frequency, 1), 0);
+        }
+        ASSERT_GE(H5SetStep(file, 0), 0);
+        ASSERT_GE(H5Block3dSetView(file, 0, 6, 0, 3, 0, 2), 0);
+        std::array<double, 7 * 4 * 3> x, y, z;
+        for (int i = 0; i < 84; ++i) {
+            x[i] = i + 0.25;
+            y[i] = i + 100.;
+            z[i] = i - 200.;
+        }
+        const char* name = dynamic ? "Hfield" : "Bfield";
+        ASSERT_GE(H5Block3dWriteVector3dFieldFloat64(file, name, x.data(), y.data(), z.data()), 0);
+        ASSERT_GE(H5Block3dSetFieldOrigin(file, name, -1., 2., 3.), 0);
+        ASSERT_GE(H5Block3dSetFieldSpacing(file, name, .25, .5, 1.), 0);
+        if (dynamic) {
+            ASSERT_GE(
+                H5Block3dWriteVector3dFieldFloat64(file, "Efield", z.data(), x.data(), y.data()),
+                0);
+            ASSERT_GE(H5Block3dSetFieldOrigin(file, "Efield", -1., 2., 3.), 0);
+            ASSERT_GE(H5Block3dSetFieldSpacing(file, "Efield", .25, .5, 1.), 0);
+        }
+        ASSERT_GE(H5CloseFile(file), 0);
+    }
+
+    TEST_F(IOTest, StandaloneH5BlockMaps) {
+        if (options().backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        const std::uint64_t rank = ippl::Comm->rank(), ranks = ippl::Comm->size();
+        for (bool dynamic : {false, true}) {
+            const auto path = path_m / (dynamic ? "dynamic.h5part" : "static.h5");
+            if (!rank) {
+                std::filesystem::create_directories(path_m);
+                writeNativeMap(path, dynamic);
+            }
+            ippl::Comm->barrier();
+            ippl::IOReader reader(path, comm());
+            reader.open();
+            EXPECT_EQ(reader.info().iterations, std::vector<std::uint64_t>{0});
+            const auto info = reader.inspect(0);
+            EXPECT_TRUE(info.particles.empty());
+            EXPECT_TRUE(std::isnan(info.step.time));
+            EXPECT_TRUE(reader.stepAttributes(0).empty());
+            ASSERT_EQ(info.fields.size(), dynamic ? 2u : 1u);
+            const auto& field = info.fields.back();
+            EXPECT_EQ(field.name, dynamic ? "Hfield" : "Bfield");
+            EXPECT_EQ(field.dataType, ippl::DataType::FLOAT64);
+            EXPECT_EQ(field.extent, (std::vector<std::uint64_t>{7, 4, 3}));
+            EXPECT_EQ(field.indexBegin, (std::vector<std::int64_t>{0, 0, 0}));
+            EXPECT_EQ(field.meshOrigin, (std::vector<double>{-1., 2., 3.}));
+            EXPECT_EQ(field.gridGlobalOffset, field.meshOrigin);
+            EXPECT_EQ(field.spacing, (std::vector<double>{.25, .5, 1.}));
+            EXPECT_TRUE(std::isnan(field.metadata.gridUnitSI));
+            EXPECT_TRUE(std::isnan(field.metadata.record.units.unitSI));
+            EXPECT_EQ(field.metadata.record.components, (std::vector<std::string>{"x", "y", "z"}));
+            if (dynamic) {
+                EXPECT_EQ(std::get<double>(reader.fileAttributes().at("Resonance Frequency(Hz)")),
+                          5.e7);
+                EXPECT_EQ(info.fields.front().name, "Efield");
+                EXPECT_EQ(
+                    reader.readFieldComponent<double>(0, "Efield", "y", {{1, 1, 1}, {1, 1, 1}}),
+                    std::vector<double>{36.25});
+            }
+            const auto start = 7 * rank / ranks, width = 7 * (rank + 1) / ranks - start;
+            const ippl::Chunk slab{{start, 1, 1}, {width, 2, 2}};
+            const double offsets[] = {.25, 100., -200.};
+            for (unsigned c = 0; c < 3; ++c) {
+                auto values = reader.readFieldComponent<double>(
+                    0, field.name, field.metadata.record.components[c], slab);
+                std::vector<double> expected;
+                for (auto x = start; x < start + width; ++x)
+                    for (unsigned y = 1; y < 3; ++y)
+                        for (unsigned z = 1; z < 3; ++z)
+                            expected.push_back(offsets[c] + x + 7 * (y + 4 * z));
+                EXPECT_EQ(values, expected);
+            }
+            const ippl::Chunk empty{{7, 0, 0}, {0, 4, 3}};
+            EXPECT_TRUE(reader.readFieldComponent<double>(0, field.name, "x", empty).empty());
+            EXPECT_EQ(
+                reader.readFieldComponent<double>(0, field.name, "y", rank ? empty : slab).size(),
+                rank ? 0u : width * 4);
+            EXPECT_THROW(reader.readFieldComponent<double>(0, field.name, "", slab), IpplException);
+            EXPECT_THROW(reader.readFieldComponent<float>(0, field.name, "z", slab), IpplException);
+            EXPECT_THROW(reader.readFieldComponent<double>(
+                             0, field.name, "x", rank ? slab : ippl::Chunk{{7, 0, 0}, {1, 1, 1}}),
+                         IpplException);
+            EXPECT_THROW(reader.rewind(0), IpplException);
+            reader.close();
+        }
+    }
+
+    TEST_F(IOTest, RejectMalformedH5BlockMaps) {
+        if (options().backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        for (const std::string problem : {"missing", "extent", "type", "mixed"}) {
+            SCOPED_TRACE(problem);
+            const auto path = path_m / (problem + ".h5");
+            if (!ippl::Comm->rank()) {
+                std::filesystem::create_directories(path_m);
+                writeNativeMap(path, false);
+                auto file        = H5Fopen(path.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
+                const bool mixed = problem == "mixed";
+                const char* key  = mixed ? "Step#0/id" : "Step#0/Block/Bfield/1";
+                if (!mixed) {
+                    EXPECT_GE(H5Ldelete(file, key, H5P_DEFAULT), 0);
+                }
+                if (problem != "missing") {
+                    const hsize_t dims[] = {3, 4, problem == "extent" ? 6u : 7u};
+                    auto space           = H5Screate_simple(mixed ? 1 : 3, dims, nullptr);
+                    auto type            = problem == "type" ? H5T_NATIVE_FLOAT : H5T_NATIVE_DOUBLE;
+                    auto dataset =
+                        H5Dcreate2(file, key, type, space, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+                    EXPECT_GE(H5Dclose(dataset), 0);
+                    EXPECT_GE(H5Sclose(space), 0);
+                }
+                EXPECT_GE(H5Fclose(file), 0);
+            }
+            ippl::Comm->barrier();
+            ippl::IOReader reader(path, comm());
+            EXPECT_THROW(reader.open(), IpplException);
+        }
+    }
+
+    TEST_F(IOTest, StandaloneFieldFiles) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        using Mesh        = ippl::UniformCartesian<double, 3>;
+        using Vector      = ippl::Vector<double, 3>;
+        using ScalarField = ippl::Field<double, 3, Mesh, typename Mesh::DefaultCentering>;
+        using VectorField = ippl::Field<Vector, 3, Mesh, typename Mesh::DefaultCentering>;
+        constexpr int nx = 7, ny = 4, nz = 3, n = nx * ny * nz;
+        ippl::NDIndex<3> domain{ippl::Index(nx), ippl::Index(ny), ippl::Index(nz)};
+        ippl::FieldLayout<3> layout(comm(), domain, {true, false, false});
+        settings.stagingBytes = 5 * n * sizeof(double);
+        auto& output          = settings.h5hut.fieldFile.emplace();
+        for (bool split : {false, true}) {
+            output.filename = split ? "diagnostics.h5" : "vector.h5";
+            if (split)
+                output.splitVectors["E"] = {"Ex", "Ey", "Ez"};
+            for (unsigned step = 0; step < 2; ++step) {
+                Mesh mesh(domain, {0.25, 0.5, 1.}, {-1., 2., 3. + step});
+                ScalarField rho(mesh, layout), phi(mesh, layout);
+                VectorField e(mesh, layout);
+                auto r           = Kokkos::create_mirror_view(rho.getView());
+                auto v           = Kokkos::create_mirror_view(e.getView());
+                const int g      = rho.getNghost();
+                const auto owned = rho.getOwned();
+                for (int z = 0; z < nz; ++z)
+                    for (int y = 0; y < ny; ++y)
+                        for (int x = 0; x < int(owned[0].length()); ++x) {
+                            const double value =
+                                1000 * step + owned[0].first() + x + 10 * y + 100 * z;
+                            r(x + g, y + g, z + g) = value;
+                            v(x + g, y + g, z + g) = Vector(value + 1, value + 2, value + 3);
+                        }
+                Kokkos::deep_copy(rho.getView(), r);
+                Kokkos::deep_copy(e.getView(), v);
+                phi           = -2.;
+                output.append = step != 0;
+                output.attributes.clear();
+                if (!step)
+                    output.attributes = {{"OPAL_flavour", "OPALX"},
+                                         {"diagnostics_kind", "beambeam_field_diagnostics"}};
+                auto bind = [&](ippl::IOWriter& writer) {
+                    writer.addCellCenteredField("E", e, ippl::Units::electricField(1.), 1.);
+                    if (split) {
+                        writer.addCellCenteredField("rho", rho, ippl::Units::dimensionless(), 1.);
+                        writer.addCellCenteredField("phi", phi, ippl::Units::dimensionless(), 1.);
+                    }
+                };
+                ippl::IOWriter writer(settings, comm());
+                bind(writer);
+                writer.open();
+                EXPECT_EQ(writer.nextFieldStep(), step);
+                EXPECT_THROW(writer.nextParticleStep(), IpplException);
+                EXPECT_THROW(writer.write({step + 1, 0., 1.}), IpplException);
+                ippl::H5hutAttributes attrs = {
+                    {"global_step", std::int64_t{42} + step},
+                    {"time", double(step)},
+                    {"path_length_s", 1.},
+                    {"shape", std::vector<std::int64_t>{nx, ny, nz}},
+                    {"mesh_origin", std::vector<double>{-1, 2, 3. + step}},
+                    {"mesh_spacing", std::vector<double>{0.25, 0.5, 1.}},
+                    {"coordinate_frame", "local"},
+                    {"snapshot_kind", "collision"},
+                    {"interaction_window_active", std::int64_t{1}},
+                    {"interaction_point_s", 1.},
+                    {"interaction_point_local_z", 0.},
+                    {"ip_element_s_range", std::vector<double>{0., 2.}},
+                    {"particle_total_num", std::int64_t{17}},
+                    {"particle_total_charge", -1.},
+                    {"particle_mean_r", std::vector<double>{0., 0., 0.}},
+                    {"particle_mean_s", 1.}};
+                if (step)
+                    attrs.emplace("field_stage", "solved");
+                writer.write({step, double(step), 1.}, attrs);
+                EXPECT_EQ(writer.nextFieldStep(), step + 1);
+                writer.close();
+                if (!step) {
+                    ippl::IOWriter duplicate(settings, comm());
+                    bind(duplicate);
+                    EXPECT_THROW(duplicate.open(), IpplException);
+                }
+                if (step && !split) {
+                    ippl::IOWriter incompatible(settings, comm());
+                    incompatible.addCellCenteredField("E", rho, ippl::Units::dimensionless(), 1.);
+                    EXPECT_THROW(incompatible.open(), IpplException);
+                }
+            }
+            // Read the complete global domain on each rank using only the native API.
+            auto props    = H5CreateFileProp();
+            MPI_Comm self = MPI_COMM_SELF;
+            ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+            auto file = H5OpenFile((path_m / output.filename).c_str(), H5_O_RDONLY, props);
+            H5CloseProp(props);
+            ASSERT_NE(file, (h5_file_t)H5_ERR);
+            EXPECT_EQ(H5GetNumSteps(file), 2);
+            EXPECT_EQ(H5GetNumFileAttribs(file), 2);
+            char flavour[32]{};
+            ASSERT_GE(H5ReadFileAttribString(file, "OPAL_flavour", flavour), 0);
+            EXPECT_STREQ(flavour, "OPALX");
+            for (int step = 0; step < 2; ++step) {
+                ASSERT_GE(H5SetStep(file, step), 0);
+                EXPECT_EQ(H5GetNumStepAttribs(file), 16 + step);
+                h5_int64_t shape[3]{}, global = 0;
+                ASSERT_GE(H5ReadStepAttribInt64(file, "shape", shape), 0);
+                EXPECT_EQ(shape[0], nx);
+                EXPECT_EQ(shape[1], ny);
+                EXPECT_EQ(shape[2], nz);
+                ASSERT_GE(H5ReadStepAttribInt64(file, "global_step", &global), 0);
+                EXPECT_EQ(global, 42 + step);
+                EXPECT_EQ(H5BlockGetNumFields(file), split ? 5 : 1);
+                ASSERT_GE(H5Block3dSetView(file, 0, nx - 1, 0, ny - 1, 0, nz - 1), 0);
+                double x, y, z;
+                ASSERT_GE(H5Block3dGetFieldOrigin(file, split ? "Ex" : "E", &x, &y, &z), 0);
+                EXPECT_EQ(x, -1.);
+                EXPECT_EQ(y, 2.);
+                EXPECT_EQ(z, 3. + step);
+                ASSERT_GE(H5Block3dGetFieldSpacing(file, split ? "Ex" : "E", &x, &y, &z), 0);
+                EXPECT_EQ(x, 0.25);
+                EXPECT_EQ(y, 0.5);
+                EXPECT_EQ(z, 1.);
+                double ex[n], ey[n], ez[n], rho[n], phi[n];
+                if (split) {
+                    ASSERT_GE(H5Block3dReadScalarFieldFloat64(file, "rho", rho), 0);
+                    ASSERT_GE(H5Block3dReadScalarFieldFloat64(file, "phi", phi), 0);
+                    ASSERT_GE(H5Block3dReadScalarFieldFloat64(file, "Ex", ex), 0);
+                    ASSERT_GE(H5Block3dReadScalarFieldFloat64(file, "Ey", ey), 0);
+                    ASSERT_GE(H5Block3dReadScalarFieldFloat64(file, "Ez", ez), 0);
+                } else {
+                    ASSERT_GE(H5Block3dReadVector3dFieldFloat64(file, "E", ex, ey, ez), 0);
+                }
+                for (int i = 0; i < n; ++i) {
+                    const double value =
+                        1000 * step + i % nx + 10 * ((i / nx) % ny) + 100 * (i / (nx * ny));
+                    EXPECT_EQ(ex[i], value + 1);
+                    EXPECT_EQ(ey[i], value + 2);
+                    EXPECT_EQ(ez[i], value + 3);
+                    if (split) {
+                        EXPECT_EQ(rho[i], value);
+                        EXPECT_EQ(phi[i], -2.);
+                    }
+                }
+            }
+            ASSERT_GE(H5CloseFile(file), 0);
+            ippl::Comm->barrier();
+            ippl::IOReader reader(path_m / output.filename, comm());
+            reader.open();
+            EXPECT_EQ(reader.info().iterations, (std::vector<std::uint64_t>{0, 1}));
+            EXPECT_EQ(reader.inspect(1).step.time, 1.);
+            EXPECT_EQ(reader.inspect(1).fields.front().meshOrigin[2], 4.);
+            EXPECT_EQ(std::get<std::int64_t>(reader.stepAttributes(1).at("global_step")), 43);
+            EXPECT_EQ(std::get<std::string>(reader.fileAttributes().at("OPAL_flavour")), "OPALX");
+            const ippl::Chunk region{{2, 1, 0}, {1, 2, 2}};
+            EXPECT_EQ(
+                reader.readFieldComponent<double>(1, split ? "Ez" : "E", split ? "" : "z", region),
+                (std::vector<double>{1015, 1115, 1025, 1125}));
+            if (split) {
+                EXPECT_EQ(reader.readFieldComponent<double>(0, "rho", "", region),
+                          (std::vector<double>{12, 112, 22, 122}));
+                EXPECT_THROW(reader.readFieldComponent<double>(0, "rho", "x", region),
+                             IpplException);
+            }
+            reader.close();
+        }
+        ippl::Comm->barrier();
+        EXPECT_EQ(std::distance(std::filesystem::directory_iterator(path_m),
+                                std::filesystem::directory_iterator{}),
+                  2);
+    }
+
+    TEST_F(IOTest, StandaloneFieldPreflight) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        using Mesh = ippl::UniformCartesian<double, 3>;
+        using Field =
+            ippl::Field<ippl::Vector<double, 3>, 3, Mesh, typename Mesh::DefaultCentering>;
+        ippl::NDIndex<3> domain{ippl::Index(7), ippl::Index(4), ippl::Index(3)};
+        ippl::FieldLayout<3> layout(comm(), domain, {true, false, false});
+        Mesh mesh(domain, {1., 1., 1.}, {0., 0., 0.});
+        Field e(mesh, layout);
+        auto& output    = settings.h5hut.fieldFile.emplace();
+        output.filename = "vector.h5";
+        auto reject     = [&] {
+            ippl::IOWriter writer(settings, comm());
+            writer.addCellCenteredField("E", e, ippl::Units::electricField(1.), 1.);
+            EXPECT_THROW(writer.open(), IpplException);
+            EXPECT_FALSE(std::filesystem::exists(path_m));
+        };
+        // Enough for three buffers on each rank, but not a native vector on the largest rank.
+        settings.stagingBytes =
+            3 * ((7 + ippl::Comm->size() - 1) / ippl::Comm->size()) * 4 * 3 * sizeof(double);
+        reject();
+        settings.stagingBytes    = 5 * 7 * 4 * 3 * sizeof(double);
+        output.splitVectors["E"] = {"Ex", "Ex", "Ez"};
+        reject();
+        output.splitVectors.clear();
+        output.splitVectors["missing"] = {"Ex", "Ey", "Ez"};
+        reject();
+        output.splitVectors.clear();
+        settings.h5hut.particleFile.emplace().filename = "other.h5";
+        reject();
+    }
+
+    TEST_F(IOTest, BufferedStandaloneRecords) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        auto& file    = settings.h5hut.particleFile.emplace();
+        file.filename = "loss.h5";
+        file.datasets = {{"momentum", {"px", "py", "pz"}}, {"turn", {"turn"}}, {"charge", {"q"}}};
+        using Vector  = ippl::Vector<double, 3>;
+        std::vector<Vector> positions;
+        Kokkos::View<Vector*> momentum;
+        std::vector<std::int64_t> ids;
+        std::span<const std::int64_t> turns;
+        Kokkos::View<double**, Kokkos::LayoutRight> table("columns", 0, 2);
+        auto charge = Kokkos::subview(table, Kokkos::ALL, 1);
+        ippl::IOWriter writer(settings, comm());
+        auto& loss = writer.addBufferedParticles("loss", positions, {1.});
+        loss.bindIds(ids);
+        EXPECT_THROW(loss.bindIds(ids), IpplException);
+        loss.bindBuffer("charge", charge, {1., {0, 0, 1, 1, 0, 0, 0}});
+        loss.bindBuffer("momentum", momentum, ippl::Units::dimensionless());
+        loss.bindBuffer("turn", turns, ippl::Units::dimensionless());
+        writer.setParticleAttributeSelection(
+            "loss", ippl::ParticleAttributeSelection::all().withRankIds(false));
+        writer.open();
+        const int rank   = ippl::Comm->rank();
+        const int count  = 12 + rank;
+        const auto start = offset(count);
+        std::vector<std::int64_t> storage(count, 37);
+        turns = storage;
+        Kokkos::resize(table, count, 2);
+        auto columns = Kokkos::create_mirror_view(table);
+        charge       = Kokkos::subview(table, Kokkos::ALL, 1);
+        momentum     = Kokkos::View<Vector*>("momentum", count);
+        auto host    = Kokkos::create_mirror_view(momentum);
+        for (int i = 0; i < count; ++i) {
+            const double x = start + i;
+            positions.emplace_back(x, x + 1, x + 2);
+            host(i)       = Vector(-x, 0., x + 0.5);
+            columns(i, 0) = 99.;
+            columns(i, 1) = -x - 1.;
+            ids.push_back((std::int64_t{1} << 40) + start + i);
+        }
+        Kokkos::deep_copy(momentum, host);
+        Kokkos::deep_copy(table, columns);
+        writer.write({0, 0., 1.}, {{"GlobalTrackStep", std::int64_t{7}}});
+        writer.close();
+
+        // Read the physical columns independently of the IPPL reader.
+        auto props    = H5CreateFileProp();
+        MPI_Comm self = MPI_COMM_SELF;
+        ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+        auto handle = H5OpenFile((path_m / file.filename).c_str(), H5_O_RDONLY, props);
+        H5CloseProp(props);
+        ASSERT_NE(handle, (h5_file_t)H5_ERR);
+        ASSERT_GE(H5SetStep(handle, 0), 0);
+        const int ranks = ippl::Comm->size();
+        const int n     = 12 * ranks + ranks * (ranks - 1) / 2;
+        ASSERT_EQ(H5PartGetNumParticles(handle), n);
+        EXPECT_EQ(H5PartGetNumDatasets(handle), 9);
+        h5_int64_t step = 0;
+        EXPECT_GE(H5ReadStepAttribInt64(handle, "GlobalTrackStep", &step), 0);
+        EXPECT_EQ(step, 7);
+        std::vector<double> x(n), pz(n), q(n);
+        std::vector<h5_int64_t> id(n), turn(n);
+        EXPECT_GE(H5PartReadDataFloat64(handle, "x", x.data()), 0);
+        EXPECT_GE(H5PartReadDataFloat64(handle, "q", q.data()), 0);
+        EXPECT_GE(H5PartReadDataFloat64(handle, "pz", pz.data()), 0);
+        EXPECT_GE(H5PartReadDataInt64(handle, "id", id.data()), 0);
+        EXPECT_GE(H5PartReadDataInt64(handle, "turn", turn.data()), 0);
+        EXPECT_GE(H5CloseFile(handle), 0);
+        for (int i = 0; i < n; ++i) {
+            EXPECT_EQ(x[i], i);
+            EXPECT_EQ(q[i], -i - 1.);
+            EXPECT_EQ(pz[i], i + 0.5);
+            EXPECT_EQ(id[i], (std::int64_t{1} << 40) + i);
+            EXPECT_EQ(turn[i], 37);
+        }
+    }
+
+    TEST_F(IOTest, StandaloneParticleFile) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        auto& file    = settings.h5hut.particleFile.emplace();
+        file.filename = "beam.h5";
+        file.datasets = {
+            {"momentum", {"px", "py", "pz"}}, {"bin", {"bin"}}, {"sp", {"sp"}}, {"q", {"q"}}};
+        file.attributes = {{"dump frequency", std::int64_t{5}}, {"xUnit", "m"}};
+
+        Layout layout;
+        ippl::ParticleAttrib<ippl::Vector<double, 3>> momentum;
+        ippl::ParticleAttrib<std::int16_t> bin;
+        ippl::ParticleBase<Layout, Kokkos::HostSpace> particles(layout);
+        momentum.set_name("p");
+        bin.set_name("bin");
+        particles.addAttribute(momentum);
+        particles.addAttribute(bin);
+        particles.create(5, true);
+        auto configure = [&](ippl::IOWriter& writer) {
+            auto& beam = writer.addParticles("beam", particles, {1.0});
+            beam.bind("momentum", momentum, ippl::Units::dimensionless());
+            beam.bindAs<std::int32_t>("bin", bin, {ippl::Units::dimensionless(), {}});
+            beam.bindConstant("sp", std::int32_t{7}, ippl::Units::dimensionless());
+            beam.bindConstant("q", -0.125, SCALAR.units);
+            writer.setParticleAttributeSelection(
+                "beam", ippl::ParticleAttributeSelection::all().withRankIds(false));
+        };
+
+        for (unsigned pass = 0; pass < 2; ++pass) {
+            ippl::IOWriter writer(settings, comm());
+            configure(writer);
+            writer.open();
+            EXPECT_THROW(writer.write({pass ? 1u : 2u, 0., 1.}), IpplException);
+            for (unsigned i = pass ? 2 : 0; i < (pass ? 3u : 2u); ++i) {
+                particles.setLocalNum(ippl::Comm->rank() && i != 1 ? 0 : 5);
+                particles.R = ippl::Vector<double, 3>(i, 2., 3.);
+                momentum    = ippl::Vector<double, 3>(1., 2., 3. + i);
+                bin         = std::int16_t(-17);
+                if (ippl::Comm->size() > 1) {
+                    EXPECT_THROW(writer.write({i, 0., 1.}, {{"TIME", double(ippl::Comm->rank())}}),
+                                 IpplException);
+                }
+                writer.write({i, i * 0.5, 0.5},
+                             {{"TIME", i * 0.5},
+                              {"Step", std::int64_t(i)},
+                              {"indices", std::vector<std::int64_t>{-1, 1LL << 42}},
+                              {"#varepsilon", std::vector<double>{1., 2., 3.}}},
+                             {{"count", std::int64_t(i + 1)}});
+            }
+            writer.close();
+            file.append = true;
+            file.attributes.clear();
+        }
+        file.append = false;
+        ippl::IOWriter duplicate(settings, comm());
+        configure(duplicate);
+        EXPECT_THROW(duplicate.open(), IpplException);
+        file.append        = true;
+        file.datasets["q"] = {"wrong"};
+        ippl::IOWriter incompatible(settings, comm());
+        configure(incompatible);
+        EXPECT_THROW(incompatible.open(), IpplException);
+
+        ippl::Comm->barrier();
+        EXPECT_EQ(std::distance(std::filesystem::directory_iterator(path_m),
+                                std::filesystem::directory_iterator{}),
+                  1);
+        // Finish directory inspection before MPI-IO can create transient files.
+        ippl::Comm->barrier();
+        auto props    = H5CreateFileProp();
+        MPI_Comm self = MPI_COMM_SELF;
+        ASSERT_GE(H5SetPropFileMPIOCollective(props, &self), 0);
+        auto handle = H5OpenFile((path_m / file.filename).c_str(), H5_O_RDONLY, props);
+        ASSERT_NE(handle, (h5_file_t)H5_ERR);
+        EXPECT_EQ(H5GetNumSteps(handle), 3);
+        EXPECT_EQ(H5GetNumFileAttribs(handle), 3);
+        h5_int64_t value;
+        ASSERT_GE(H5ReadFileAttribInt64(handle, "count", &value), 0);
+        EXPECT_EQ(value, 3);
+        char unit[8]{};
+        ASSERT_GE(H5ReadFileAttribString(handle, "xUnit", unit), 0);
+        EXPECT_STREQ(unit, "m");
+        ASSERT_GE(H5ReadFileAttribInt64(handle, "dump frequency", &value), 0);
+        EXPECT_EQ(value, 5);
+        for (int i = 0; i < 3; ++i) {
+            ASSERT_GE(H5SetStep(handle, i), 0);
+            EXPECT_EQ(H5GetNumStepAttribs(handle), 4);
+            EXPECT_EQ(H5PartGetNumDatasets(handle), 10);
+            const int n = 5 * (i == 1 ? ippl::Comm->size() : 1);
+            ASSERT_EQ(H5PartGetNumParticles(handle), n);
+            ASSERT_GE(H5ReadStepAttribInt64(handle, "Step", &value), 0);
+            EXPECT_EQ(value, i);
+            double eps[3], time;
+            ASSERT_GE(H5ReadStepAttribFloat64(handle, "#varepsilon", eps), 0);
+            EXPECT_DOUBLE_EQ(eps[2], 3.);
+            ASSERT_GE(H5ReadStepAttribFloat64(handle, "TIME", &time), 0);
+            EXPECT_DOUBLE_EQ(time, 0.5 * i);
+            std::vector<h5_int32_t> integers(n);
+            std::vector<double> values(n);
+            ASSERT_GE(H5PartReadDataInt32(handle, "bin", integers.data()), 0);
+            EXPECT_EQ(integers, std::vector<h5_int32_t>(n, -17));
+            ASSERT_GE(H5PartReadDataInt32(handle, "sp", integers.data()), 0);
+            EXPECT_EQ(integers, std::vector<h5_int32_t>(n, 7));
+            ASSERT_GE(H5PartReadDataFloat64(handle, "pz", values.data()), 0);
+            EXPECT_EQ(values, std::vector<double>(n, 3. + i));
+            ASSERT_GE(H5PartReadDataFloat64(handle, "q", values.data()), 0);
+            EXPECT_EQ(values, std::vector<double>(n, -0.125));
+        }
+        EXPECT_GE(H5CloseFile(handle), 0);
+        EXPECT_GE(H5CloseProp(props), 0);
+        ippl::IOReader reader(path_m / file.filename, comm());
+        reader.open();
+        EXPECT_EQ(reader.info().iterations, (std::vector<std::uint64_t>{0, 1, 2}));
+        const auto header = reader.fileAttributes();
+        EXPECT_EQ(std::get<std::string>(header.at("xUnit")), "m");
+        EXPECT_EQ(std::get<std::int64_t>(header.at("count")), 3);
+        const auto step = reader.inspect(1);
+        EXPECT_DOUBLE_EQ(step.step.time, 0.5);
+        EXPECT_TRUE(std::isnan(step.step.dt));
+        EXPECT_EQ(step.particles.at(0).name, "particles");
+        EXPECT_EQ(step.particles.at(0).records.at("bin").dataType, ippl::DataType::INT32);
+        EXPECT_EQ(step.particles.at(0).count, 5u * ippl::Comm->size());
+        const auto attrs = reader.stepAttributes(1);
+        EXPECT_EQ(std::get<std::vector<std::int64_t>>(attrs.at("indices")),
+                  (std::vector<std::int64_t>{-1, 1LL << 42}));
+        EXPECT_EQ(std::get<std::vector<double>>(attrs.at("#varepsilon")),
+                  (std::vector<double>{1., 2., 3.}));
+        EXPECT_EQ(reader.readParticleComponent<double>(1, "particles", "pz", "", offset(5), 5),
+                  std::vector<double>(5, 4.));
+        const unsigned count = ippl::Comm->rank() ? 0 : 5;
+        EXPECT_EQ(reader.readParticleComponent<std::int32_t>(2, "particles", "bin", "", 0, count),
+                  std::vector<std::int32_t>(count, -17));
+        EXPECT_THROW(reader.readParticleComponent<double>(0, "particles", "id", "", 0, 1),
+                     IpplException);
+        EXPECT_THROW(reader.readParticleComponent<double>(0, "particles", "x", "", 4, 2),
+                     IpplException);
+        EXPECT_THROW(reader.stepAttributes(3), IpplException);
+        reader.close();
+        EXPECT_THROW(reader.fileAttributes(), IpplException);
+    }
+
+    TEST_F(IOTest, OptionalColumnsOnAppend) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        auto& file    = settings.h5hut.particleFile.emplace();
+        file.filename = "optional.h5";
+        std::vector<ippl::Vector<double, 3>> position(1);
+        std::vector<double> values{2.5};
+        auto append = [&](std::uint64_t step, bool extra) {
+            file.append = step != 0;
+            file.datasets.clear();
+            if (extra)
+                file.datasets["charge"] = {"q"};
+            ippl::IOWriter writer(settings, comm());
+            auto& output = writer.addBufferedParticles("beam", position, {1.});
+            if (extra)
+                output.bindBuffer("charge", values, {1., {0, 0, 1, 1, 0, 0, 0}});
+            EXPECT_THROW(writer.nextParticleStep(), IpplException);
+            writer.open();
+            EXPECT_EQ(writer.nextParticleStep(), step);
+            writer.write({step, 0., 1.});
+            EXPECT_EQ(writer.nextParticleStep(), step + 1);
+            writer.close();
+            EXPECT_THROW(writer.nextParticleStep(), IpplException);
+        };
+        append(0, false);
+        EXPECT_THROW(append(1, true), IpplException);
+        file.optionalDatasets["q"] = ippl::DataType::FLOAT64;
+        append(1, true);
+        file.optionalDatasets["q"] = ippl::DataType::INT64;
+        EXPECT_THROW(append(2, false), IpplException);
+        file.optionalDatasets["q"] = ippl::DataType::FLOAT64;
+        append(2, false);
+        ippl::IOReader reader(path_m / file.filename, comm());
+        reader.open();
+        for (unsigned i = 0; i < 3; ++i)
+            EXPECT_EQ(reader.inspect(i).particles.at(0).records.contains("q"), i == 1);
+        reader.close();
+    }
+
+    TEST_F(IOTest, StandaloneRestartRewind) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        namespace fs        = std::filesystem;
+        auto& file          = settings.h5hut.particleFile.emplace();
+        file.filename       = "phase.h5";
+        file.attributes     = {{"unit", "m"},
+                               {"scale", 0.125},
+                               {"flags", std::int64_t{5}},
+                               {"origin", std::vector<double>{1., 2., 3.}}};
+        const auto original = file.attributes;
+        const auto path     = path_m / file.filename;
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        particles.create(96, true);
+        settings.stagingBytes = 4096;
+        auto write            = [&](unsigned first, unsigned end, double base) {
+            ippl::IOWriter writer(settings, comm());
+            writer.addParticles("beam", particles, {1.0});
+            writer.open();
+            for (unsigned i = first; i < end; ++i) {
+                particles.R = ippl::Vector<double, 3>(base + i, 0., 0.);
+                writer.write({i, 0.25 * i, 0.25},
+                                        {{"TIME", 0.25 * i}, {"DT", 0.25}, {"label", "beam"}});
+            }
+            writer.close();
+            file.append = true;
+            file.attributes.clear();
+        };
+        write(0, 4, 10.);
+        ippl::IOReader reader(path, comm());
+        reader.open();
+        const auto bytes = fs::file_size(path);
+        EXPECT_THROW(reader.rewind(5), IpplException);
+        if (ippl::Comm->size() > 1) {
+            EXPECT_THROW(reader.rewind(ippl::Comm->rank()), IpplException);
+        }
+        // A pre-existing temporary belongs to someone else. Preserve both files.
+        const auto occupied = path.string() + ".rewind";
+        if (!ippl::Comm->rank())
+            std::ofstream(occupied) << "busy";
+        ippl::Comm->barrier();
+        EXPECT_THROW(reader.rewind(2), IpplException);
+        EXPECT_EQ(reader.info().iterations.size(), 4u);
+        EXPECT_EQ(fs::file_size(path), bytes);
+        EXPECT_EQ(reader.readParticleComponent<double>(3, "particles", "x", "", 0, 1),
+                  std::vector<double>(1, 13.));
+        if (!ippl::Comm->rank()) {
+            EXPECT_EQ(fs::file_size(occupied), 4u);
+            fs::remove(occupied);
+        }
+        ippl::Comm->barrier();
+        reader.rewind(2);
+        reader.rewind(2);
+        EXPECT_LT(fs::file_size(path), bytes);
+        EXPECT_FALSE(fs::exists(occupied));
+        EXPECT_THROW(reader.inspect(2), IpplException);
+        EXPECT_THROW(reader.stepAttributes(3), IpplException);
+        EXPECT_EQ(reader.readParticleComponent<double>(1, "particles", "x", "", 1, 2),
+                  std::vector<double>(2, 11.));
+        reader.close();
+        write(2, 3, 20.);
+        ippl::IOReader resumed(path, comm());
+        resumed.open();
+        EXPECT_EQ(resumed.fileAttributes(), original);
+        EXPECT_EQ(resumed.info().iterations, (std::vector<std::uint64_t>{0, 1, 2}));
+        EXPECT_DOUBLE_EQ(resumed.inspect(1).step.dt, 0.25);
+        const auto retained = resumed.stepAttributes(1);
+        EXPECT_EQ(std::get<std::string>(retained.at("label")), "beam");
+        EXPECT_EQ(resumed.readParticleComponent<double>(2, "particles", "x", "", 0, 2),
+                  std::vector<double>(2, 22.));
+        resumed.rewind(0);
+        resumed.close();
+        ippl::IOReader empty(path, comm());
+        empty.open();
+        EXPECT_TRUE(empty.info().iterations.empty());
+        EXPECT_EQ(empty.fileAttributes(), original);
+        empty.close();
+        write(0, 1, 30.);
+        ippl::IOReader fresh(path, comm());
+        fresh.open();
+        EXPECT_EQ(fresh.fileAttributes(), original);
+        EXPECT_EQ(fresh.readParticleComponent<double>(0, "particles", "x", "", 0, 1),
+                  std::vector<double>(1, 30.));
+        fresh.close();
+    }
+
+    TEST_F(IOTest, RejectNoncontiguousStandaloneFile) {
+        if (options().backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        // Construct independently of IOWriter. Missing Step#0 must never be synthesized.
+        if (!ippl::Comm->rank()) {
+            auto file  = H5Fcreate(path_m.c_str(), H5F_ACC_EXCL, H5P_DEFAULT, H5P_DEFAULT);
+            auto group = H5Gcreate2(file, "Step#1", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+            EXPECT_GE(H5Gclose(group), 0);
+            EXPECT_GE(H5Fclose(file), 0);
+        }
+        ippl::Comm->barrier();
+        ippl::IOReader reader(path_m, comm());
+        EXPECT_THROW(reader.open(), IpplException);
+        EXPECT_THROW(reader.rewind(0), IpplException);
+        auto settings      = options();
+        settings.directory = ".";
+        auto& file         = settings.h5hut.particleFile.emplace();
+        file.filename      = path_m;
+        file.append        = true;
+        Layout layout;
+        ippl::ParticleBase<Layout> p(layout);
+        ippl::IOWriter writer(settings, comm());
+        writer.addParticles("beam", p, {1.0});
+        EXPECT_THROW(writer.open(), IpplException);
+    }
+
+    TEST_F(IOTest, StandaloneRejectsInvalidOutputBeforeCreation) {
+        auto settings = options();
+        if (settings.backend != ippl::IOBackend::H5hut)
+            GTEST_SKIP();
+        Layout layout;
+        ippl::ParticleBase<Layout> particles(layout);
+        auto& file  = settings.h5hut.particleFile.emplace();
+        auto reject = [&] {
+            ippl::IOWriter writer(settings, comm());
+            writer.addParticles("beam", particles, {1.0});
+            EXPECT_THROW(writer.open(), IpplException);
+            EXPECT_FALSE(std::filesystem::exists(path_m));
+        };
+        file.filename = "../escape.h5";
+        reject();
+        file.filename             = "beam.h5";
+        file.datasets["position"] = {"x", "y", "x"};
+        reject();
+        file.datasets["position"] = {"x", "y"};
+        reject();
+        file.datasets.clear();
+        settings.overwrite = true;
+        reject();
+    }
+#endif
+
+    // The same staging bindings must work through the standard IPPL series reader.
+    TEST_F(IOTest, BufferedChangingCountsAndPreflight) {
+        using Vector = ippl::Vector<double, 3>;
+        Kokkos::View<Vector*> positions;
+        std::vector<Vector> velocity;
+        std::vector<std::int32_t> tags, excluded;
+        const auto unit = ippl::Units::dimensionless();
+        ippl::IOWriter writer(options(), comm());
+        auto& beam = writer.addBufferedParticles("beam", positions, {1.});
+        beam.bindBuffer("velocity", velocity, ippl::Units::velocity(1.));
+        beam.bindBuffer("tag", tags, unit);
+        beam.bindBuffer("unused", excluded, unit);
+        EXPECT_THROW(beam.bindBuffer("tag", tags, unit), IpplException);
+        EXPECT_THROW(beam.bindBuffer("id", tags, unit), IpplException);
+        writer.setParticleAttributeSelection(
+            "beam", ippl::ParticleAttributeSelection::minimal({"velocity", "tag"}));
+        writer.open();
+        EXPECT_THROW(beam.bindIds(tags), IpplException);
+        EXPECT_THROW(beam.bindBuffer("extra", tags, unit), IpplException);
+        const int rank  = ippl::Comm->rank();
+        auto localCount = [rank](int step) -> std::size_t {
+            if (step == 1)
+                return 0;
+            return rank == step % ippl::Comm->size() ? 14 + step : 0;
+        };
+        for (int step : {0, 1, 3}) {
+            const auto n = localCount(step);
+            positions    = Kokkos::View<Vector*>("positions", n);
+            Kokkos::deep_copy(positions, Vector(1., 2., 3. + step));
+            velocity.assign(n, Vector(-1., -2. - step, -3.));
+            tags.assign(n, -42 - step);
+            ippl::StepInfo info{static_cast<std::uint64_t>(step), double(step), 1.};
+            if (step == 0) {
+                if (!rank)
+                    tags.pop_back();
+                EXPECT_THROW(writer.write(info), IpplException);
+                if (!rank)
+                    tags.push_back(-42);
+            }
+            writer.write(info);
+        }
+        writer.close();
+        ippl::IOReader reader(path_m, comm());
+        reader.open();
+        for (int step : {0, 1, 3}) {
+            const auto n       = localCount(step);
+            const auto start   = offset(n);
+            const auto records = reader.inspect(step).particles.at(0).records;
+            EXPECT_FALSE(records.contains("unused"));
+            EXPECT_FALSE(records.contains("id"));
+            EXPECT_EQ(reader.readParticleComponent<double>(step, "beam", "position", "z", start, n),
+                      std::vector<double>(n, 3. + step));
+            EXPECT_EQ(reader.readParticleComponent<double>(step, "beam", "velocity", "y", start, n),
+                      std::vector<double>(n, -2. - step));
+            EXPECT_EQ(reader.readParticleComponent<std::int32_t>(step, "beam", "tag", "", start, n),
+                      std::vector<std::int32_t>(n, -42 - step));
+        }
+        reader.close();
+    }
+
+    TEST_F(IOTest, ConstantAndWidenedRecords) {
+        Layout layout;
+        Particles p(layout);
+        p.create(3, true);
+        fill(p, 23);
+        auto settings = options();
+        ippl::IOWriter writer(settings, comm());
+        auto& binding = writer.addParticles("beam", p, {1.0});
+        binding.bindAs<std::int64_t>("wide", p.tag32, {ippl::Units::dimensionless(), {}});
+        binding.bindConstant("species", std::int32_t{4}, ippl::Units::dimensionless());
+        writer.setParticleAttributeSelection(
+            "beam", ippl::ParticleAttributeSelection::minimal({"tag32", "species"}));
+        writer.open();
+        EXPECT_THROW(writer.nextParticleStep(), IpplException);
+        EXPECT_THROW(writer.write({0, 0., 1.}, {{"extra", 1.}}), IpplException);
+        writer.write({0, 0., 1.});
+        writer.close();
+        ippl::IOReader reader(settings.directory, comm());
+        reader.open();
+        EXPECT_THROW(reader.fileAttributes(), IpplException);
+        EXPECT_THROW(reader.rewind(0), IpplException);
+        const auto start = offset(3);
+        EXPECT_EQ(reader.readParticleComponent<std::int64_t>(0, "beam", "wide", "", start, 3),
+                  (std::vector<std::int64_t>{23, 24, 25}));
+        EXPECT_EQ(reader.readParticleComponent<std::int32_t>(0, "beam", "species", "", start, 3),
+                  std::vector<std::int32_t>(3, 4));
+        reader.close();
+    }
 
     // A writer with no options selects a compiled backend and creates a fixed directory.
     // Reopening it must preserve the first series and fail on every rank without adding a suffix.

@@ -59,6 +59,54 @@ namespace ippl {
                          detail::io::attributeSource(attribute, std::move(metadata)));
         }
 
+        /// Borrow a named scalar or Cartesian vector column. The array object must
+        /// outlive the binding. Its length must match the local positions at each write.
+        template <class Array>
+        void bindBuffer(std::string name, Array& array, Units units) {
+            using Value = detail::io::BufferValue<Array>;
+            auto source =
+                detail::io::bufferSource(name, array, detail::io::cartesianRecord<Value>(units));
+            addAttribute(std::move(name), std::move(source));
+        }
+
+        /// Supply the optional built-in ID column for buffered particles.
+        template <class Array>
+        void bindIds(Array& ids) {
+            using Value = detail::io::BufferValue<Array>;
+            static_assert(std::is_integral_v<Value>, "Particle IDs must be integers");
+            detail::io::require(!frozen_m && !attributes_m,
+                                "IDs require an unfrozen buffered species");
+            auto source = detail::io::bufferSource("id", ids, {Units::dimensionless(), {}});
+            detail::io::require(records_m.emplace("id", std::move(source)).second,
+                                "Duplicate particle IDs");
+        }
+
+        /// Widen an integer attribute while packing, preserving its registered identity.
+        template <class Output, class Attribute>
+        void bindAs(std::string_view name, const Attribute& attribute, RecordMetadata metadata) {
+            addAttribute(std::string(name),
+                         detail::io::attributeSource<Output>(attribute, std::move(metadata)));
+        }
+
+        /// Broadcast a scalar into each local output chunk. The value is copied at binding.
+        /// Selection uses the supplied name, which must not shadow a registered attribute.
+        template <class T>
+        void bindConstant(std::string name, T value, Units units) {
+            using namespace detail::io;
+            RecordSource source{{dataType<T>(), {units, {}}},
+                                1,
+                                false,
+                                nullptr,
+                                [name] {
+                                    return name;
+                                },
+                                count_m,
+                                [value](unsigned, const Chunk& chunk, ArrayOrder) -> Buffer {
+                                    return std::vector<T>(chunk.extent[0], value);
+                                }};
+            addAttribute(std::move(name), std::move(source));
+        }
+
     private:
         friend class IOWriter;
         ParticleOutputBinding() = default;
@@ -116,6 +164,29 @@ namespace ippl {
                     "id", detail::io::attributeSource(particles.ID, RecordMetadata{{1.0, {}}, {}}));
             return addParticleSource(std::move(speciesName), std::move(binding));
         }
+        /** Borrow a contiguous host array (e.g. std::vector or std::span) or rank-one
+         * Kokkos view of ippl::Vector<float/double, Dim> positions. Its current length
+         * defines the local count, including zero. Register other columns with bindBuffer
+         * and optional IDs with bindIds. Keep array objects alive until close(). Storage
+         * may change between writes. Finish asynchronous producers before write().
+         */
+        template <class Array>
+        ParticleOutputBinding& addBufferedParticles(std::string speciesName, Array& positions,
+                                                    PositionMetadata units) {
+            using Vector = detail::io::BufferValue<Array>;
+            using Traits = detail::io::Components<Vector>;
+            static_assert(Traits::VECTOR && std::is_floating_point_v<typename Traits::scalar_type>,
+                          "Positions must be floating-point IPPL vectors");
+            auto binding = std::unique_ptr<ParticleOutputBinding>(new ParticleOutputBinding);
+            auto metadata =
+                detail::io::cartesianRecord<Vector>({units.lengthUnitSI, {1, 0, 0, 0, 0, 0, 0}});
+            metadata.timeOffset = units.timeOffset;
+            auto source      = detail::io::bufferSource("position", positions, std::move(metadata));
+            binding->count_m = source.size_m;
+            binding->records_m.emplace("position", std::move(source));
+            return addParticleSource(std::move(speciesName), std::move(binding));
+        }
+
         /// Register a cell-centred Cartesian field. The grid scale is in metres per mesh unit.
         template <class Field>
         void addCellCenteredField(std::string recordName, const Field& field, Units units,
@@ -134,10 +205,19 @@ namespace ippl {
         void setParticleAttributeSelection(
             std::string_view speciesName,
             ParticleAttributeSelection selection = ParticleAttributeSelection::all());
-        /// Freeze registration and create the series directory. Existing output requires
+        /// Freeze registration and open the selected output. Standalone files never use overwrite.
+        /// For directory series, existing output requires
         /// IOOptions::overwrite and a recognized IPPL series.
         void open();
+        /// Next contiguous step for an open standalone particle file, including on append.
+        /// Uses the cached index so the caller need not inspect prior steps with IOReader.
+        std::uint64_t nextParticleStep() const;
+        /// Next contiguous step for an open standalone field file, including on append.
+        std::uint64_t nextFieldStep() const;
         void write(const StepInfo& step);  // Source memory can be reused when this returns.
+        /// Standalone H5hut files only. All ranks must supply identical attributes.
+        void write(const StepInfo& step, H5hutAttributes stepAttributes,
+                   H5hutAttributes fileUpdates = {});
         void flush();
         void close();
 

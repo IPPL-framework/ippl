@@ -23,20 +23,27 @@ namespace ippl::detail::io {
         StepInfo step_m;
         std::vector<ParticleData> particles_m;
         std::vector<FieldData> fields_m;
+        H5hutAttributes stepAttributes_m, fileUpdates_m;
     };
     class WriterBackend {
     public:
-        virtual ~WriterBackend()                     = default;
+        virtual ~WriterBackend() = default;
+        /// Preflight the logical schema before creating output or opening files.
+        virtual void prepare(const Snapshot& schema) { validate(schema); }
         virtual void validate(const Snapshot&) const = 0;
         virtual void open()                          = 0;
-        virtual void write(const Snapshot&)          = 0;
-        virtual void flush()                         = 0;
-        virtual void close()                         = 0;
+        virtual std::uint64_t nextStandaloneStep() const { return 0; }
+        virtual void write(const Snapshot&) = 0;
+        virtual void flush()                = 0;
+        virtual void close()                = 0;
     };
     class ReaderBackend {
     public:
         IOSeriesInfo info_m;
         std::map<std::uint64_t, IterationInfo> iterations_m;
+        bool standaloneFields_m = false;
+        std::optional<H5hutAttributes> fileAttributes_m;
+        std::map<std::uint64_t, H5hutAttributes> stepAttributes_m;
         virtual ~ReaderBackend() = default;
         virtual void open()      = 0;
         virtual Buffer read(std::uint64_t step, std::string_view species, std::string_view record,
@@ -49,7 +56,12 @@ namespace ippl::detail::io {
 #endif
 #ifdef IPPL_ENABLE_H5HUT
     std::unique_ptr<WriterBackend> h5hutWriter(IOOptions&, const Session&);
-    std::unique_ptr<ReaderBackend> h5hutReader(const std::filesystem::path&, const Session&);
+    std::unique_ptr<ReaderBackend> h5hutReader(const std::filesystem::path&, const Session&, bool);
+    std::uint64_t standaloneSteps(const std::filesystem::path&);
+    void inspectStandaloneFile(const std::filesystem::path&, ReaderBackend&);
+    void readBlockComponent(const std::filesystem::path&, const Session&, std::uint64_t,
+                            const FieldInfo&, unsigned, const Chunk&, Buffer&);
+    void compactParticleFile(const std::filesystem::path&, std::uint64_t, std::uint64_t);
 #endif
 }  // namespace ippl::detail::io
 #endif

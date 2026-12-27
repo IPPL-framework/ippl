@@ -49,6 +49,33 @@ namespace ippl {
                         || descriptor == OPENPMD_BP5_DESCRIPTOR || descriptor == H5HUT_DESCRIPTOR),
                 "Invalid IPPL series descriptor: " + marker.string());
         }
+        void attributeSignature(std::ostream& out, const H5hutAttributes& attributes) {
+            out << attributes.size() << ' ';
+            for (const auto& [name, value] : attributes) {
+                require(!name.empty() && name.find('\0') == std::string::npos,
+                        "Invalid H5hut attribute name");
+                out << std::quoted(name) << ' ' << value.index() << ' ';
+                std::visit(
+                    [&](const auto& item) {
+                        using T = std::decay_t<decltype(item)>;
+                        if constexpr (std::is_same_v<T, std::string>) {
+                            require(item.find('\0') == std::string::npos,
+                                    "Embedded NUL in attribute");
+                            out << std::quoted(item);
+                        } else if constexpr (std::is_same_v<T, std::vector<double>>
+                                             || std::is_same_v<T, std::vector<std::int64_t>>) {
+                            require(!item.empty(), "Empty numeric attribute");
+                            out << item.size();
+                            for (auto v : item)
+                                out << ' ' << v;
+                        } else {
+                            out << item;
+                        }
+                    },
+                    value);
+                out << ' ';
+            }
+        }
     }  // namespace
 
     struct IOWriter::Impl {
@@ -77,6 +104,43 @@ namespace ippl {
                 << static_cast<int>(options_m.backend) << ' ' << options_m.timeUnitSI << ' '
                 << std::quoted(options_m.openPMD.backendConfig) << ' ' << options_m.stagingBytes
                 << ' ';
+            out << options_m.h5hut.collectiveMetadata << ' '
+                << options_m.h5hut.particleFile.has_value() << ' '
+                << options_m.h5hut.fieldFile.has_value() << ' ';
+            require(!options_m.h5hut.particleFile || !options_m.h5hut.fieldFile,
+                    "Choose one standalone file type");
+            auto standalone = [&](const auto& file) {
+                require(!options_m.overwrite, "Standalone H5hut files cannot overwrite output");
+                require(!file->append || file->attributes.empty(),
+                        "Initial attributes require a new file");
+                require(file->filename.has_filename() && !file->filename.has_parent_path()
+                            && file->filename != "." && file->filename != ".."
+                            && file->filename.string().find('\0') == std::string::npos
+                            && options_m.directory.string().find('\0') == std::string::npos,
+                        "Expected a standalone H5hut filename");
+                out << std::quoted(file->filename.string()) << ' ' << file->append << ' ';
+                attributeSignature(out, file->attributes);
+            };
+            if (const auto& file = options_m.h5hut.fieldFile) {
+                standalone(file);
+                out << file->splitVectors.size() << ' ';
+                for (const auto& [record, names] : file->splitVectors) {
+                    out << std::quoted(record) << ' ';
+                    for (const auto& name : names)
+                        out << std::quoted(name) << ' ';
+                }
+            }
+            if (const auto& file = options_m.h5hut.particleFile) {
+                standalone(file);
+                out << file->optionalDatasets.size() << ' ';
+                for (const auto& [name, type] : file->optionalDatasets)
+                    out << std::quoted(name) << ' ' << static_cast<int>(type) << ' ';
+                for (const auto& [record, names] : file->datasets) {
+                    out << std::quoted(record) << ' ' << names.size() << ' ';
+                    for (const auto& name : names)
+                        out << std::quoted(name) << ' ';
+                }
+            }
             require(std::isfinite(options_m.timeUnitSI) && options_m.timeUnitSI > 0,
                     "Invalid timeUnitSI");
             require(options_m.stagingBytes >= 3 * sizeof(double),
@@ -85,14 +149,21 @@ namespace ippl {
             for (const auto& [species, ptr] : particles_m) {
                 const auto& binding = *ptr;
                 require(validName(species), "Invalid species name: " + species);
-                const auto attributes = binding.attributes_m();
                 std::map<std::string, const void*> names;
-                for (const auto& [identity, name] : attributes) {
-                    require(validName(name) && !reserved(name),
-                            species + ": invalid/reserved attribute " + name);
-                    require(names.emplace(name, identity).second,
-                            species + ": duplicate attribute " + name);
+                if (binding.attributes_m) {
+                    for (const auto& [identity, name] : binding.attributes_m()) {
+                        require(validName(name) && !reserved(name),
+                                species + ": invalid/reserved attribute " + name);
+                        require(names.emplace(name, identity).second,
+                                species + ": duplicate attribute " + name);
+                    }
                 }
+                // Constants and custom buffers are selectable records without a ParticleAttrib
+                // identity.
+                for (const auto& [name, source] : binding.records_m)
+                    if (!source.identity_m && !reserved(name))
+                        require(validName(name) && names.emplace(name, nullptr).second,
+                                species + ": invalid or shadowed record " + name);
                 for (const auto& name : binding.selection_m.names())
                     require(names.contains(name),
                             species + ": unknown selected/excluded attribute " + name);
@@ -162,6 +233,10 @@ namespace ippl {
             if (session_m.rank_m)
                 return;
             const auto& path = options_m.directory;
+            if (options_m.h5hut.standalone()) {
+                fs::create_directories(path);
+                return;
+            }
             require(path.has_filename() && path.filename() != "." && path.filename() != ".."
                         && path.string().find('\0') == std::string::npos,
                     "Invalid output directory: " + path.string());
@@ -233,6 +308,9 @@ namespace ippl {
         bool creatingOutput = false;
         try {
             collective(self.session_m, [&] {
+                require(!self.options_m.h5hut.standalone()
+                            || self.options_m.backend == IOBackend::H5hut,
+                        "Standalone files require H5hut");
                 switch (self.options_m.backend) {
 #ifdef IPPL_ENABLE_OPENPMD
                     case IOBackend::OpenPMD:
@@ -259,11 +337,14 @@ namespace ippl {
                     for (const auto& [record, source] : binding->records_m)
                         if (self.selected(*binding, record, source.name_m()))
                             data.info_m.records.emplace(record, source.info_m);
+                    if (binding->selection_m.includesRankIds())
+                        data.info_m.records.emplace("ippl_rank",
+                                                    RecordInfo{DataType::INT32, {{1.0, {}}, {}}});
                     schema.particles_m.push_back(std::move(data));
                 }
                 for (const auto& [name, source] : self.fields_m)
                     schema.fields_m.push_back({source.info_m(), source.owned_m(), source.values_m});
-                self.backend_m->validate(schema);
+                self.backend_m->prepare(schema);
             });
             agree(self.session_m, self.schema_m, "Output schema/options");
             creatingOutput = true;
@@ -281,11 +362,34 @@ namespace ippl {
         }
     }
 
+    std::uint64_t IOWriter::nextParticleStep() const {
+        require(impl_m->backend_m && impl_m->options_m.h5hut.particleFile,
+                "nextParticleStep() requires an open standalone particle file");
+        return impl_m->backend_m->nextStandaloneStep();
+    }
+
+    std::uint64_t IOWriter::nextFieldStep() const {
+        require(impl_m->backend_m && impl_m->options_m.h5hut.fieldFile,
+                "nextFieldStep() requires an open standalone field file");
+        return impl_m->backend_m->nextStandaloneStep();
+    }
+
     void IOWriter::write(const StepInfo& step) {
+        write(step, {});
+    }
+
+    void IOWriter::write(const StepInfo& step, H5hutAttributes stepAttributes,
+                         H5hutAttributes fileUpdates) {
         auto& self = *impl_m;
         require(bool(self.backend_m) && !self.closed_m, "write() requires an open writer");
         auto& session = self.session_m;
+        auto stamp    = stream();
         collective(session, [&] {
+            require(self.options_m.h5hut.standalone()
+                        || (stepAttributes.empty() && fileUpdates.empty()),
+                    "Custom attributes require a standalone H5hut file");
+            attributeSignature(stamp, stepAttributes);
+            attributeSignature(stamp, fileUpdates);
             require(std::isfinite(step.time) && std::isfinite(step.dt) && step.dt >= 0,
                     "Invalid iteration time/dt");
             require(!self.lastStep_m || step.step > *self.lastStep_m,
@@ -305,9 +409,8 @@ namespace ippl {
                         name + ": time offset overflow");
             }
         });
-        auto stamp = stream();
         stamp << step.step << ' ' << step.time << ' ' << step.dt;
-        agree(session, stamp.str(), "Iteration time/step");
+        agree(session, stamp.str(), "Iteration time/step/attributes");
         // Validate/count every species before opening an iteration on any rank.
         std::map<std::string, std::pair<std::uint64_t, std::uint64_t>> counts;
         for (const auto& [name, binding] : self.particles_m) {
@@ -327,7 +430,7 @@ namespace ippl {
             counts.emplace(name, std::make_pair(total, offset));
         }
 
-        Snapshot snapshot{step, {}, {}};
+        Snapshot snapshot{step, {}, {}, std::move(stepAttributes), std::move(fileUpdates)};
         collective(session, [&] {
             for (const auto& [name, binding] : self.particles_m) {
                 const auto [total, offset] = counts.at(name);
@@ -387,15 +490,15 @@ namespace ippl {
     }
 
     struct IOReader::Impl {
-        std::filesystem::path directory_m;
+        std::filesystem::path path_m;
         MPI_Comm requested_m;
         Session session_m;
         std::unique_ptr<ReaderBackend> backend_m;
         bool closed_m = false;
     };
-    IOReader::IOReader(std::filesystem::path directory, MPI_Comm communicator)
+    IOReader::IOReader(std::filesystem::path path, MPI_Comm communicator)
         : impl_m(std::make_unique<Impl>()) {
-        impl_m->directory_m = std::move(directory);
+        impl_m->path_m      = std::move(path);
         impl_m->requested_m = communicator;
     }
     IOReader::~IOReader() {
@@ -409,10 +512,17 @@ namespace ippl {
         require(!self.backend_m && !self.closed_m, "Reader cannot be reopened");
         self.session_m.start(self.requested_m);
         try {
-            agree(self.session_m, self.directory_m.string(), "Input directory");
+            agree(self.session_m, self.path_m.string(), "Input path");
+            bool standalone = false;
+            collective(self.session_m, [&] {
+                standalone = fs::is_regular_file(self.path_m);
+            });
+            agree(self.session_m, standalone ? "file" : "series", "Input layout");
             std::string descriptor;
             collective(self.session_m, [&] {
-                std::ifstream file(self.directory_m / "ippl-series.txt");
+                if (standalone)
+                    return;
+                std::ifstream file(self.path_m / "ippl-series.txt");
                 std::getline(file, descriptor);
                 require(bool(file) && descriptor.size() < 4096, "Invalid series descriptor");
             });
@@ -420,11 +530,11 @@ namespace ippl {
             collective(self.session_m, [&] {
 #ifdef IPPL_ENABLE_OPENPMD
                 if (descriptor.starts_with("IPPL_OPENPMD "))
-                    self.backend_m = openPMDReader(self.directory_m, self.session_m);
+                    self.backend_m = openPMDReader(self.path_m, self.session_m);
 #endif
 #ifdef IPPL_ENABLE_H5HUT
-                if (descriptor == H5HUT_DESCRIPTOR)
-                    self.backend_m = h5hutReader(self.directory_m, self.session_m);
+                if (standalone || descriptor == H5HUT_DESCRIPTOR)
+                    self.backend_m = h5hutReader(self.path_m, self.session_m, standalone);
 #endif
                 require(bool(self.backend_m), "Invalid series descriptor or unavailable backend");
             });
@@ -445,6 +555,41 @@ namespace ippl {
         const auto it = impl_m->backend_m->iterations_m.find(step);
         require(it != impl_m->backend_m->iterations_m.end(), "Unknown iteration");
         return it->second;
+    }
+    H5hutAttributes IOReader::fileAttributes() const {
+        require(impl_m->backend_m && impl_m->backend_m->fileAttributes_m,
+                "File attributes require an open standalone file");
+        return *impl_m->backend_m->fileAttributes_m;
+    }
+    H5hutAttributes IOReader::stepAttributes(std::uint64_t step) const {
+        require(impl_m->backend_m && impl_m->backend_m->stepAttributes_m.contains(step),
+                "Unknown standalone step");
+        return impl_m->backend_m->stepAttributes_m.at(step);
+    }
+    void IOReader::rewind(std::uint64_t keepSteps) {
+        auto& self = *impl_m;
+        require(self.backend_m && self.backend_m->fileAttributes_m
+                    && !self.backend_m->standaloneFields_m,
+                "Rewind requires an open standalone particle file");
+#ifdef IPPL_ENABLE_H5HUT
+        auto& reader = *self.backend_m;
+        agree(self.session_m, std::to_string(keepSteps), "Restart step count");
+        const auto total = reader.info_m.iterations.size();
+        require(keepSteps <= total, "Cannot extend a particle file during rewind");
+        if (keepSteps == total)
+            return;
+        collective(self.session_m, [&] {
+            if (!self.session_m.rank_m)
+                compactParticleFile(self.path_m, total, keepSteps);
+        });
+        reader.info_m.iterations.resize(keepSteps);
+        reader.iterations_m.erase(reader.iterations_m.lower_bound(keepSteps),
+                                  reader.iterations_m.end());
+        reader.stepAttributes_m.erase(reader.stepAttributes_m.lower_bound(keepSteps),
+                                      reader.stepAttributes_m.end());
+#else
+        (void)keepSteps;
+#endif
     }
     Buffer IOReader::read(std::uint64_t step, std::string_view species, std::string_view record,
                           std::string_view component, const Chunk& region, DataType type,

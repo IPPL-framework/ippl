@@ -8,6 +8,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace ippl {
@@ -31,6 +32,40 @@ namespace ippl {
 #endif
         std::string backendConfig = "{}";
     };
+    /// Native H5hut attributes. Numeric scalars are stored as one-element arrays.
+    using H5hutAttributes =
+        std::map<std::string, std::variant<std::string, std::int64_t, double, std::vector<double>,
+                                           std::vector<std::int64_t>>>;
+
+    enum class DataType;
+
+    /// Opt in to a standalone H5Part file for one particle species, without IPPL sidecars.
+    /// Steps are contiguous from zero. Pass the file path to IOReader to read it.
+    struct H5hutParticleFile {
+        std::filesystem::path filename;  ///< Leaf name relative to IOOptions::directory.
+        bool append = false;  ///< Require an existing compatible file instead of creating.
+        /// Optional physical dataset names in component order, keyed by logical record.
+        std::map<std::string, std::vector<std::string>> datasets;
+        H5hutAttributes attributes;  ///< Initial file attributes, create mode only.
+        /// Physical columns allowed to appear or disappear between appended steps.
+        /// All other names, types and lengths retain strict append validation.
+        std::map<std::string, DataType> optionalDatasets;
+    };
+
+    /// Single H5Block file, contiguous steps from zero, without IPPL series metadata.
+    /// Register 3-D scalars or three-component vectors on the same mesh and layout.
+    /// Geometry uses the mesh origin and spacing in mesh units without a half-cell shift.
+    /// Reopen with append=true for a moving mesh. Names, types and component counts
+    /// must match the last step. Supply application-specific metadata via attributes.
+    struct H5hutFieldFile {
+        std::filesystem::path filename;  ///< Leaf name relative to IOOptions::directory.
+        bool append = false;
+        H5hutAttributes attributes;  ///< Initial file attributes, create mode only.
+        /// By default vectors use one native H5Block group. Map a vector record
+        /// to three scalar field names here to store its components separately.
+        std::map<std::string, std::array<std::string, 3>> splitVectors;
+    };
+
     struct H5hutSettings {
         H5hutTransferMode transferMode = H5hutTransferMode::Collective;
         // Collective metadata operations (H5Pset_all_coll_metadata_ops /
@@ -40,6 +75,10 @@ namespace ippl {
         // H5hut versions without the API fall back to independent metadata
         // with a warning.
         bool collectiveMetadata = true;
+        std::optional<H5hutParticleFile> particleFile;
+        std::optional<H5hutFieldFile> fieldFile;
+
+        bool standalone() const { return particleFile || fieldFile; }
     };
     struct IOOptions {
         /// Empty selects the fixed path returned by defaultDirectory().
