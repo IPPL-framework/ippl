@@ -29,6 +29,10 @@ project(IPPL VERSION 3.6.0 LANGUAGES CXX)
 # was compiled against, causing ABI breakage. Old-style DT_RPATH is searched BEFORE LD_LIBRARY_PATH,
 # so force it globally and give every installed artifact an $ORIGIN-based RPATH: the libraries we
 # build always win, in the build tree and after install.
+#
+# Apple's ld has no --disable-new-dtags. There, installed artifacts get the equivalent
+# @loader_path-based RPATH, which keeps the install relocatable, but DYLD_LIBRARY_PATH still takes
+# precedence over it.
 # ------------------------------------------------------------------------------
 include(GNUInstallDirs)
 if(APPLE)
