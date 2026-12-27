@@ -61,8 +61,15 @@ function(ippl_resolve_hdf5)
     set(HDF5_${_option} OFF CACHE BOOL "" FORCE)
   endforeach()
   set(HDF5_INSTALL_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/hdf5")
+  # Limit release fetches to shallow history. An arbitrary commit may be
+  # unreachable from the tips fetched by a shallow clone.
+  set(_hdf5Shallow OFF)
+  if(_hdf5Revision MATCHES "^(hdf5_)?[0-9]+[.][0-9]+[.][0-9]+([.][0-9]+)?$"
+     OR _hdf5Revision MATCHES "^hdf5-[0-9]+_[0-9]+_[0-9]+(-[0-9]+)?$")
+    set(_hdf5Shallow ON)
+  endif()
   FetchContent_Declare(hdf5 GIT_REPOSITORY https://github.com/HDFGroup/hdf5.git
-    GIT_TAG "${_hdf5Revision}" OVERRIDE_FIND_PACKAGE)
+    GIT_TAG "${_hdf5Revision}" GIT_SHALLOW ${_hdf5Shallow} OVERRIDE_FIND_PACKAGE)
   FetchContent_MakeAvailable(hdf5)
   if(NOT TARGET hdf5-static)
     message(FATAL_ERROR "Fetched HDF5 did not provide its static C target")
