@@ -26,12 +26,9 @@ namespace ippl {
     KOKKOS_INLINE_FUNCTION void UniformCartesian<T, Dim>::initialize(const NDIndex<Dim>& ndi,
                                                                      const vector_type& hx,
                                                                      const vector_type& origin) {
-        meshSpacing_m = hx;
-
-        volume_m = 1.0;
+        setMeshSpacing(hx);
         for (unsigned d = 0; d < Dim; ++d) {
             this->gridSizes_m[d] = ndi[d].length();
-            volume_m *= meshSpacing_m[d];
         }
 
         this->setOrigin(origin);
@@ -72,11 +69,7 @@ namespace ippl {
 
     template <typename T, unsigned Dim>
     KOKKOS_INLINE_FUNCTION void UniformCartesian<T, Dim>::updateCellVolume_m() {
-        // update cell volume
-        volume_m = 1.0;
-        for (unsigned i = 0; i < Dim; ++i) {
-            volume_m *= meshSpacing_m[i];
-        }
+        volume_m = meshSpacing_m.prod();
     }
 
 }  // namespace ippl

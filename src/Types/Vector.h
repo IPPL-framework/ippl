@@ -100,8 +100,16 @@ namespace ippl {
         KOKKOS_INLINE_FUNCTION constexpr const_iterator begin() const;
         KOKKOS_INLINE_FUNCTION constexpr const_iterator end() const;
 
+        // Local component reductions, matching the names on fields and particle attributes.
+        KOKKOS_INLINE_FUNCTION T sum() const;
+        KOKKOS_INLINE_FUNCTION T prod() const;
+
         KOKKOS_INLINE_FUNCTION T dot(const Vector<T, Dim>& rhs) const;
-        
+
+        // The unconjugated dot product gives the squared Euclidean norm for real values.
+        KOKKOS_INLINE_FUNCTION T squaredNorm() const
+            requires std::is_arithmetic_v<T>;
+
         KOKKOS_INLINE_FUNCTION T Pnorm(const int p = 2) const;
 
         // Needs to be public to be a standard-layout type

@@ -1,6 +1,6 @@
 //
 // Unit test UniformCartesianTest
-//   Test functionality of the class UniformCartesian.
+//   Check cell and mesh volumes after construction, initialization and spacing changes.
 //
 #include "Ippl.h"
 
@@ -47,6 +47,7 @@ using Ranks      = TestParams::Ranks<1, 2, 3, 4, 5, 6>;
 using Tests      = TestForTypes<CreateCombinations<Precisions, Ranks>::type>::type;
 TYPED_TEST_SUITE(UniformCartesianTest, Tests);
 
+// Nonuniform spacing across axes must give the product of spacings as the cell volume.
 TYPED_TEST(UniformCartesianTest, Constructor) {
     using T                = typename TestFixture::value_type;
     constexpr unsigned Dim = TestFixture::dim;
@@ -64,6 +65,7 @@ TYPED_TEST(UniformCartesianTest, Constructor) {
     assertEqual(mesh.getMeshVolume(), meshVol);
 }
 
+// Explicit initialization must give the same volumes as construction with a domain.
 TYPED_TEST(UniformCartesianTest, Initialize) {
     using T                = typename TestFixture::value_type;
     constexpr unsigned Dim = TestFixture::dim;
@@ -79,6 +81,21 @@ TYPED_TEST(UniformCartesianTest, Initialize) {
 
     assertEqual(mesh.getCellVolume(), cellVol);
     assertEqual(mesh.getMeshVolume(), meshVol);
+}
+
+// Updating one spacing must refresh the cached cell volume without changing the grid.
+TYPED_TEST(UniformCartesianTest, UpdateCellVolume) {
+    using T                = typename TestFixture::value_type;
+    constexpr unsigned Dim = TestFixture::dim;
+    ippl::Vector<T, Dim> hx, origin;
+    T cellVol, meshVol;
+    const auto owned = this->createMesh(hx, origin, cellVol, meshVol);
+    ippl::UniformCartesian<T, Dim> mesh(owned, hx, origin);
+
+    hx[0] *= T(2);
+    mesh.setMeshSpacing(hx);
+    assertEqual(mesh.getCellVolume(), T(2) * cellVol);
+    assertEqual(mesh.getMeshVolume(), T(2) * meshVol);
 }
 
 int main(int argc, char* argv[]) {
