@@ -100,6 +100,9 @@ namespace ippl {
         KOKKOS_INLINE_FUNCTION constexpr const_iterator begin() const;
         KOKKOS_INLINE_FUNCTION constexpr const_iterator end() const;
 
+        // Local component reductions, matching the names on fields and particle attributes.
+        KOKKOS_INLINE_FUNCTION T sum() const;
+
         KOKKOS_INLINE_FUNCTION T dot(const Vector<T, Dim>& rhs) const;
         
         KOKKOS_INLINE_FUNCTION T Pnorm(const int p = 2) const;
