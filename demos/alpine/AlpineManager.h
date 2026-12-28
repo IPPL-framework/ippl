@@ -67,7 +67,7 @@ protected:
     bool isFirstRepartition_m;
     ippl::NDIndex<Dim> domain_m;
     std::array<bool, Dim> decomp_m;
-    double rhoNorm_m;
+    double rhoNorm_m = 0.0;
 
 public:
     size_type getTotalP() const { return totalP_m; }
@@ -241,6 +241,9 @@ public:
             }
             *rho = *rho - (Q / size);
         }
+
+        // Save the global L2 norm of the solver input before the solve reuses rho.
+        rhoNorm_m = ippl::norm(*rho);
     }
 };
 #endif
