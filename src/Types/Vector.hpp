@@ -22,14 +22,14 @@
 
 namespace ippl {
 
-template<class T>
-struct is_vector : std::false_type {};
+    template <class T>
+    struct is_vector : std::false_type {};
 
-template<class V, unsigned Dim>
-struct is_vector<ippl::Vector<V, Dim>> : std::true_type {};
+    template <class V, unsigned Dim>
+    struct is_vector<ippl::Vector<V, Dim>> : std::true_type {};
 
-template<class T>
-inline constexpr bool is_vector_v = is_vector<typename std::decay<T>::type>::value;
+    template <class T>
+    inline constexpr bool is_vector_v = is_vector<typename std::decay<T>::type>::value;
 
     namespace detail {
         template <typename T, unsigned Dim>
@@ -237,15 +237,16 @@ inline constexpr bool is_vector_v = is_vector<typename std::decay<T>::type>::val
     }
 
     template <typename T, unsigned Dim>
-    KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::squaredNorm() const requires std::is_arithmetic_v<T> {
+    KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::squaredNorm() const
+        requires std::is_arithmetic_v<T>
+    {
         return dot(*this);
     }
 
     template <typename T, unsigned Dim>
     KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::Pnorm(const int p) const {
-
         T val = 0.0;
-        for(unsigned i = 0; i < Dim; ++i) {
+        for (unsigned i = 0; i < Dim; ++i) {
             val += Kokkos::pow(Kokkos::abs(data_m[i]), p);
         }
 
