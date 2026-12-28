@@ -237,6 +237,11 @@ inline constexpr bool is_vector_v = is_vector<typename std::decay<T>::type>::val
     }
 
     template <typename T, unsigned Dim>
+    KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::squaredNorm() const requires std::is_arithmetic_v<T> {
+        return dot(*this);
+    }
+
+    template <typename T, unsigned Dim>
     KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::Pnorm(const int p) const {
 
         T val = 0.0;

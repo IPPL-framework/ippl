@@ -12,6 +12,7 @@ namespace {
         const ippl::Vector<float, 4> zero(0.5f, 1.0f, -2.0f, 0.0f);
         static_assert(std::is_same_v<decltype(zero.sum()), float>);
         static_assert(std::is_same_v<decltype(zero.prod()), float>);
+        static_assert(std::is_same_v<decltype(zero.squaredNorm()), float>);
         if (v.sum() != 3 || single.sum() != -2.5 || zero.sum() != -0.5f) {
             std::cerr << "Vector::sum() failed on the host\n";
             return false;
@@ -20,21 +21,26 @@ namespace {
             std::cerr << "Vector::prod() failed on the host\n";
             return false;
         }
+        if (v.squaredNorm() != 29 || single.squaredNorm() != 6.25 || zero.squaredNorm() != 5.25f) {
+            std::cerr << "Vector::squaredNorm() failed on the host\n";
+            return false;
+        }
         return true;
     }
 
     // Evaluate (3, -4) in the default execution space and check the results on the host.
     bool checkKernelReductions() {
-        Kokkos::View<double[2]> result("vector reductions");
+        Kokkos::View<double[3]> result("vector reductions");
         Kokkos::parallel_for(
             "VectorReductions", 1, KOKKOS_LAMBDA(int) {
                 const ippl::Vector<double, 2> a(1.5, -2.0);
                 const ippl::Vector<double, 2> v = a + a;
                 result(0)                       = v.sum();
                 result(1)                       = v.prod();
+                result(2)                       = v.squaredNorm();
             });
         const auto host = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace{}, result);
-        return host(0) == -1.0 && host(1) == -12.0;
+        return host(0) == -1.0 && host(1) == -12.0 && host(2) == 25.0;
     }
 }  // namespace
 

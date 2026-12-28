@@ -105,7 +105,10 @@ namespace ippl {
         KOKKOS_INLINE_FUNCTION T prod() const;
 
         KOKKOS_INLINE_FUNCTION T dot(const Vector<T, Dim>& rhs) const;
-        
+
+        // The unconjugated dot product gives the squared Euclidean norm for real values.
+        KOKKOS_INLINE_FUNCTION T squaredNorm() const requires std::is_arithmetic_v<T>;
+
         KOKKOS_INLINE_FUNCTION T Pnorm(const int p = 2) const;
 
         // Needs to be public to be a standard-layout type
