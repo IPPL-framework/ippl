@@ -219,6 +219,15 @@ inline constexpr bool is_vector_v = is_vector<typename std::decay<T>::type>::val
     }
 
     template <typename T, unsigned Dim>
+    KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::prod() const {
+        T result = T(1);
+        for (unsigned i = 0; i < Dim; ++i) {
+            result *= data_m[i];
+        }
+        return result;
+    }
+
+    template <typename T, unsigned Dim>
     KOKKOS_INLINE_FUNCTION T Vector<T, Dim>::dot(const Vector<T, Dim>& rhs) const {
         T res = 0.0;
         for (unsigned i = 0; i < Dim; ++i) {
