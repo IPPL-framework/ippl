@@ -109,7 +109,6 @@ namespace ippl {
                 pcg_preconditioner_defaults::mg_omega,  // This is a dummy default parameter, actual
                                                         // default parameter should be set in main
             int mg_min_cells_per_rank_per_dim = pcg_preconditioner_defaults::mg_min_cells,
-            bool mg_communication             = pcg_preconditioner_defaults::mg_communication,
             std::string mg_coarse_solver      = pcg_preconditioner_defaults::mg_coarse_solver,
             int mg_coarse_max_iterations = pcg_preconditioner_defaults::mg_coarse_max_iterations,
             double mg_coarse_tolerance =
@@ -158,8 +157,7 @@ namespace ippl {
                 preconditioner_m =
                     std::move(std::make_unique<multigrid_preconditioner<FieldLHS, OperatorF>>(
                         std::move(op), mg_pre, mg_post, mg_omega, mg_min_cells_per_rank_per_dim,
-                        mg_communication, mg_coarse_solver, mg_coarse_max_iterations,
-                        mg_coarse_tolerance));
+                        mg_coarse_solver, mg_coarse_max_iterations, mg_coarse_tolerance));
             } else {
                 preconditioner_m = std::move(std::make_unique<preconditioner<FieldLHS>>());
             }

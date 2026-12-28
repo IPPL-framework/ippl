@@ -26,7 +26,6 @@ namespace ippl {
         inline constexpr int mg_post_smooth           = 2;
         inline constexpr double mg_omega              = 0.8;
         inline constexpr int mg_min_cells             = 4;
-        inline constexpr bool mg_communication        = false;
         inline constexpr const char* mg_coarse_solver = "jacobi";
         inline constexpr int mg_coarse_max_iterations = 50;
         inline constexpr double mg_coarse_tolerance   = 1e-12;
@@ -129,7 +128,6 @@ namespace ippl {
                                                         // default parameter should be set in main
             [[maybe_unused]] int mg_min_cells_per_rank_per_dim =
                 pcg_preconditioner_defaults::mg_min_cells,
-            [[maybe_unused]] bool mg_communication = pcg_preconditioner_defaults::mg_communication,
             [[maybe_unused]] std::string mg_coarse_solver =
                 pcg_preconditioner_defaults::mg_coarse_solver,
             [[maybe_unused]] int mg_coarse_max_iterations =
